@@ -42,7 +42,7 @@ export default function Home() {
       spacing={15}
     >
       <Stack spacing={1}> 
-        <Title>Financial Portfolio</Title>
+        <Title>BudgetBuddy</Title>
         <Subtitle>Track your finances.</Subtitle>
       </Stack>
       <Stack spacing={2} sx={{ width: '100%', maxWidth: '300px' }}>
