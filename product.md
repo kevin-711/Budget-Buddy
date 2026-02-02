@@ -1,0 +1,63 @@
+# Product Specification
+
+## Project Name
+Subscription & Personal Finance Tracker
+
+## Team Name
+KungFuPandas
+
+## Overview
+Our application is a personal finance tracker that helps users manage subscriptions, daily spending, and monthly budgeting. The app will offer personalized features for different user types, such as university students or working adults. Users can log expenses, track subscriptions, receive alerts, and visualize their spending trends.
+
+---
+
+## Target Users
+
+- **University Students:** Track tuition, school-related expenses, subscriptions, and daily spending.
+- **Working Adults:** Track subscriptions, bills, and everyday expenses.
+- **Young Adults without Job:** Track expenses and plan budgets to manage limited income.
+
+---
+
+## Key Features
+
+### Priority 1: Must Have
+These features form the core functionality of the application and are required for basic financial tracking.
+
+- User registration & profile selection (student, working adult, etc.)
+- Add, edit, and delete subscriptions with cost and billing cycle
+- Log, edit, and delete day-to-day expenses
+- Budget per category and alerts when budget is exceeded
+- Analytics dashboard showing spending by category & date range
+
+### Priority 2: Should Have
+These features enhance usability and provide additional financial clarity.
+
+- Tuition tracking for student users
+- Income tracking with frequency and amount
+- Subscription renewal alerts
+- Personal finance tips & guidance
+
+### Priority 3: Nice to Have
+These features add long-term value but are not required for the initial release.
+
+- AI-powered advice for saving money or planning major expenses
+- Integration with banks or payment platforms for automated tracking
+- Multi-user support for shared expenses (roommates, family)
+
+---
+
+## Market Sizing Analysis
+
+Our market sizing is informed by existing research on financial application usage. According to Advisor.ca, a majority of Canadians already use financial apps for budgeting, tracking, and investing, indicating strong demand for digital financial tools. Additionally, TD Bank reports high engagement with personal finance and budgeting features among its clients.
+
+Based on this existing user base, we assume a conservative adoption rate of 2–5% for a new subscription and personal finance tracking application. This accounts for user preferences, competition, and varying financial needs. Under these assumptions, the potential user base is estimated at approximately 3 million users in North America initially, with opportunities for future expansion into global markets as smartphone and internet adoption continue to grow.
+
+---
+
+## Insights from User Research
+
+- Users lose track of recurring costs (subscriptions + bills)
+- Students often overlook large obligatory spending (tuition, rent)
+- Visualizations help users understand spending faster
+- Alerts reduce surprise charges and help avoid overdrafts
