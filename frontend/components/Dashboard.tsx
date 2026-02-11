@@ -37,7 +37,7 @@ export default function Dashboard() {
               </button>
 
               <button
-                onClick={() => handleSelect("/subscriptions")}
+                onClick={() => handleSelect("/subscription")}
                 className="px-4 py-2 border-2 border-gray-400 text-gray-600 hover:border-gray-800"
               >
                 Subscriptions
@@ -51,7 +51,7 @@ export default function Dashboard() {
               </button>
 
               <button
-                onClick={() => handleSelect("/user-type")}
+                onClick={() => handleSelect("/userType")}
                 className="px-4 py-2 border-2 border-gray-400 text-gray-600 hover:border-gray-800"
               >
                 Change Profile
@@ -174,14 +174,14 @@ export default function Dashboard() {
         {/* Action Buttons */}
         <div className="flex gap-4 justify-center">
           <button
-            onClick={() => handleSelect("/add-expense")}
+            onClick={() => handleSelect("/addexpense")}
             className="flex items-center gap-2 border-4 border-gray-800 bg-gray-800 text-white px-8 py-4 hover:bg-gray-700 transition-colors"
           >
             <Plus className="w-5 h-5" />
             ADD EXPENSE
           </button>
           <button
-            onClick={() => handleSelect("/subscriptions")}
+            onClick={() => handleSelect("/subscription")}
             className="flex items-center gap-2 border-4 border-gray-800 bg-white text-gray-800 px-8 py-4 hover:bg-gray-100 transition-colors"
           >
             <CreditCard className="w-5 h-5" />
