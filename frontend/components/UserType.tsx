@@ -4,8 +4,8 @@ import { GraduationCap, Briefcase } from "lucide-react";
 
 export default function UserType() {
   const router = useRouter();
-  const handleSelect = () => {
-    router.push("/dashboard");
+  const handleSelect = (path: string) => {
+    router.push(path);
   };
 
   return (
@@ -26,7 +26,7 @@ export default function UserType() {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {/* Student Option */}
           <button
-            onClick={handleSelect}
+            onClick={() => handleSelect("/dashboard")}
             className="border-4 border-gray-400 p-8 hover:border-gray-800 hover:bg-gray-50 transition-all"
           >
             <div className="flex flex-col items-center text-center">
@@ -42,7 +42,7 @@ export default function UserType() {
 
           {/* Working Adult Option */}
           <button
-            onClick={handleSelect}
+            onClick={() => handleSelect("/dashboard")}
             className="border-4 border-gray-400 p-8 hover:border-gray-800 hover:bg-gray-50 transition-all"
           >
             <div className="flex flex-col items-center text-center">
@@ -60,7 +60,7 @@ export default function UserType() {
         {/* Skip Button */}
         <div className="mt-8 text-center">
           <button
-            onClick={handleSelect}
+            onClick={() => handleSelect("/dashboard")}
             className="text-gray-500 underline text-sm hover:text-gray-800"
           >
             Skip for now
