@@ -7,7 +7,6 @@ import * as mongoDB from "mongodb";
 import { serialize } from "cookie";
 import { genSalt, hash, compare } from "bcrypt";
 import { body, validationResult } from 'express-validator';
-import { Types } from 'mongoose';
 
 const PORT = 4000;
 const app = express();
