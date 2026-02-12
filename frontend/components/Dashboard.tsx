@@ -1,5 +1,6 @@
 "use client";
 import { useRouter } from "next/navigation";
+import { useState, useEffect } from "react";
 import {
   Plus,
   CreditCard,
@@ -8,6 +9,15 @@ import {
   TrendingUp,
 } from "lucide-react";
 import SpendingByCategory from "./Data/SpendingByCategory";
+import { signout, getSubscriptions } from '../api/api';
+
+interface ExpenseProps {
+  _id: string;
+  name: string;
+  amount: number;
+  category: string;
+  date: string;
+}
 
 // TEMPORARY MOCKED DATA, REPLACE WITH BACKEND FETCH/PROP LATER ON
 const MOCK_EXPENSE_DATA = [
@@ -40,10 +50,17 @@ const MOCK_EXPENSE_DATA = [
 
 export default function Dashboard() {
   const router = useRouter();
+  const [subs, setSubs] = useState<ExpenseProps[]>([]);
+  const [total, setTotal] = useState(0);
 
   const handleSelect = (path: string) => {
     router.push(path);
   };
+
+  const handleLogout = async function () {
+    await signout();
+    handleSelect("/");
+  }
 
   const allExpenses = MOCK_EXPENSE_DATA.flatMap((c) => c.expenses);
   const totalTransactions = allExpenses.length;
@@ -53,6 +70,19 @@ export default function Dashboard() {
     0,
   );
   const budgetRemaining = totalBudget - totalSpent;
+
+  useEffect(function () {
+    (async () => {
+      const e = await getSubscriptions();
+      if (e){
+        setSubs(e.subs);
+        for (const sub of e.subs) {
+          setTotal(prevTotal => prevTotal + sub.amount);
+        }
+        setTotal(prevTotal => prevTotal + 80.47);
+      }
+    })();
+  }, []);
 
   return (
     <div className="min-h-screen bg-gray-100">
@@ -99,6 +129,12 @@ export default function Dashboard() {
                 className="px-4 py-2 border-2 border-gray-400 text-gray-600 hover:border-gray-800"
               >
                 Change Profile
+              </button>
+              <button
+                onClick={() => handleLogout()}
+                className="px-4 py-2 border-2 border-gray-400 text-gray-600 hover:border-gray-800"
+              >
+                Logout
               </button>
             </div>
           </div>
@@ -186,12 +222,20 @@ export default function Dashboard() {
                 </div>
                 <div className="text-gray-800">$54.99</div>
               </div>
+              {subs.map((s) => (
+                <div className="border-2 border-gray-400 p-4 flex justify-between items-center">
+                <div>
+                  <div className="text-gray-800">{s.name}</div>
+                  <div className="text-sm text-gray-500">Monthly</div>
+                </div>
+                <div className="text-gray-800">${s.amount.toFixed(2)}</div>
+              </div>
+              ))}
             </div>
-
             {/* Total Subscriptions */}
             <div className="mt-4 pt-4 border-t-2 border-gray-300 flex justify-between">
               <span className="text-gray-800">Total Monthly</span>
-              <span className="text-xl text-gray-800">$80.47</span>
+              <span className="text-xl text-gray-800">${total.toFixed(2)}</span>
             </div>
           </div>
         </div>
