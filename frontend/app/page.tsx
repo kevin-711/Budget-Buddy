@@ -53,11 +53,6 @@ export default function Home() {
         <LoginButton onClick={handleLogin}>Sign In</LoginButton>
         <LoginButton onClick={handleSkip}>Skip</LoginButton>
       </Stack>
-
-      {/* <div>
-        <h1>Dashboard</h1>
-        <Dash />
-      </div> */}
     </Stack>
   );
 }
