@@ -34,6 +34,10 @@ export default function Home() {
     router.push("/login");
   }
 
+  const handleExpenses = function () {
+    router.push("/expenses");
+  }
+
   return (
     <Stack 
       justifyContent="center" 
@@ -44,6 +48,7 @@ export default function Home() {
       <Stack spacing={1}> 
         <Title>Financial Portfolio</Title>
         <Subtitle>Track your finances.</Subtitle>
+        <LoginButton onClick={handleExpenses} >View Expenses</LoginButton>
       </Stack>
     </Stack>
   );

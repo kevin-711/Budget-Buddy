@@ -7,6 +7,7 @@ import * as mongoDB from "mongodb";
 import { serialize } from "cookie";
 import { genSalt, hash, compare } from "bcrypt";
 import { body, validationResult } from 'express-validator';
+import { Types } from 'mongoose';
 
 const PORT = 4000;
 const app = express();
@@ -25,6 +26,14 @@ interface User {
   name: string;
   email: string;
   password: string;
+}
+
+interface Expense {
+  amount: number;
+  name: string;
+  category: string;
+  date: Date;
+  user: string;
 }
 
 const isValid = function (req: Request, res: Response, next: Function) {
@@ -60,6 +69,7 @@ const client: mongoDB.MongoClient = new mongoDB.MongoClient(db_url);
 client.connect();
 const db: mongoDB.Db = client.db("db");
 const users: mongoDB.Collection = db.collection("users");
+const expenses: mongoDB.Collection = db.collection("expenses");
 
 app.use(express.urlencoded({ extended: false }));
 app.use(express.json());
@@ -192,6 +202,54 @@ app.get("/api/signout/", function (req: Request, res: Response, next: Function) 
     })
   );
   return res.status(200).json({ success: true });
+});
+
+app.post("/api/expense/", async function (req: Request, res: Response, next: Function) {
+  const user = req.session.username;
+  if (!req.session.username) {
+    return res.status(400).json({error: "Unauthorized"});
+  }
+  const { amount, name, category, date } = req.body;
+  if (!amount || !name || !category || !date) {
+    return res.status(400).json({error: "Missing information"});
+  }
+  const newExpense = { amount, name, category, date, user };
+  await expenses.insertOne(newExpense);
+  return res.status(200).json({ expense: newExpense });
+});
+
+app.get("/api/expense/", async function (req: Request, res: Response, next: Function) {
+  const user = req.session.username;
+  if (!req.session.username) {
+    return res.status(400).json({error: "Unauthorized"});
+  }
+  const total = await expenses.countDocuments({ user: user });
+  const allExpenses = await expenses
+      .find({ user: user })
+      .sort({ date: 1 })
+      .toArray();
+      return res.status(200).json({ expenses: allExpenses, total: total });
+});
+
+app.delete("/api/expense/:id/", async function (req: Request, res: Response, next: Function) {
+  const user = req.session.username;
+  if (!req.session.username) {
+    return res.status(400).json({error: "Unauthorized"});
+  }
+  const id = req.params.id;
+  if (!id) {
+    return res.status(400).json({error: "Missing information"});
+  }
+  let cleanId = Array.isArray(id) ? id[0] : id;
+  if (cleanId) {
+    const objId = new mongoDB.ObjectId(cleanId);
+    const result = await expenses
+      .deleteOne({ _id: objId });
+      return res.status(200).json({ success: true, result });
+  }
+  else {
+    return res.status(400).json({error: "Incorrect information"});
+  }
 });
 
 app.get("/", function (req: Request, res: Response, next: Function) {
