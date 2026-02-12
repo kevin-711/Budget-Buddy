@@ -1,10 +1,10 @@
-'use client';
+"use client";
 
-import { Stack, Button, Typography, TextField } from '@mui/material';
-import { styled } from '@mui/material/styles';
+import { Stack, Button, Typography, TextField } from "@mui/material";
+import { styled } from "@mui/material/styles";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
-import { signin } from '../api/api';
+import { signin } from "../api/api";
 
 const Title = styled(Typography)(({ theme }) => ({
   ...theme.typography.h2,
@@ -16,10 +16,10 @@ const Subtitle = styled(Typography)(({ theme }) => ({
 }));
 
 const LoginButton = styled(Button)(({ theme }) => ({
-  ...theme.typography.h5, 
-  backgroundColor: "#000000", 
+  ...theme.typography.h5,
+  backgroundColor: "#000000",
   color: "#FFFFFF",
-  '&:hover': {
+  "&:hover": {
     backgroundColor: theme.palette.grey[800],
   },
 }));
@@ -33,19 +33,20 @@ export default function Login() {
 
   const handleRegister = function () {
     router.push("/register");
-  }
+  };
 
   const handleHome = function () {
     router.push("/dashboard");
-  }
+  };
 
   const handleSubmit = async function (e: React.FormEvent<HTMLFormElement>) {
-    try{
+    try {
       e.preventDefault();
 
       const form = e.currentTarget;
 
-      const submitButton = (e.nativeEvent as SubmitEvent).submitter as HTMLButtonElement;
+      const submitButton = (e.nativeEvent as SubmitEvent)
+        .submitter as HTMLButtonElement;
       const action = submitButton.value;
       const email = emailRef.current?.value || "";
       const pass = passRef.current?.value || "";
@@ -57,39 +58,45 @@ export default function Login() {
       console.log(err);
       if (err.message) {
         setErrorMessage(err.message);
-      } 
-      else if (err?.errors) {
+      } else if (err?.errors) {
         setErrorMessage(err.errors[0]?.msg);
-      } 
-      else if (err?.error) {
+      } else if (err?.error) {
         setErrorMessage(err.error);
-      } 
-      else {
-        setErrorMessage('An unexpected error occurred.');
+      } else {
+        setErrorMessage("An unexpected error occurred.");
       }
     }
   };
 
   return (
-    <Stack 
-      justifyContent="center" 
-      alignItems="center" 
-      sx={{ height: '100vh', textAlign: 'center' }}
+    <Stack
+      justifyContent="center"
+      alignItems="center"
+      sx={{ height: "100vh", textAlign: "center" }}
       spacing={5}
-      component="form" 
+      component="form"
       onSubmit={handleSubmit}
     >
-      <Stack spacing={0.5} sx={{ width: '100%'}}>
+      <Stack spacing={0.5} sx={{ width: "100%" }}>
         <Title>Sign In</Title>
         <Typography color="red">{errorMessage}</Typography>
       </Stack>
-      <Stack spacing={2} sx={{ width: '100%', maxWidth: '300px' }}>
+      <Stack spacing={2} sx={{ width: "100%", maxWidth: "300px" }}>
         <TextField size="medium" required label="Email" inputRef={emailRef} />
-        <TextField size="medium" required label="Password" type="password" inputRef={passRef} />
+        <TextField
+          size="medium"
+          required
+          label="Password"
+          type="password"
+          inputRef={passRef}
+        />
       </Stack>
-      <Stack spacing={2} sx={{ width: '100%', maxWidth: '300px' }}>
-        <LoginButton type="submit" >Sign In</LoginButton>
-        <Button sx={{ color: "#000000", textTransform: 'none' }} onClick={handleRegister} >
+      <Stack spacing={2} sx={{ width: "100%", maxWidth: "300px" }}>
+        <LoginButton type="submit">Sign In</LoginButton>
+        <Button
+          sx={{ color: "#000000", textTransform: "none" }}
+          onClick={handleRegister}
+        >
           Don't have an account? Register.
         </Button>
       </Stack>
