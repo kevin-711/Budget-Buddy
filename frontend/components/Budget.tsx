@@ -47,7 +47,7 @@ export default function Budget() {
                 Dashboard
               </button>
               <button
-                onClick={() => handleSelect("/subscriptions")}
+                onClick={() => handleSelect("/subscription")}
                 className="px-4 py-2 border-2 border-gray-400 text-gray-600 hover:border-gray-800"
               >
                 Subscriptions
@@ -59,7 +59,7 @@ export default function Budget() {
                 Budget
               </button>
               <button
-                onClick={() => handleSelect("/user-type")}
+                onClick={() => handleSelect("/userType")}
                 className="px-4 py-2 border-2 border-gray-400 text-gray-600 hover:border-gray-800"
               >
                 Change Profile
