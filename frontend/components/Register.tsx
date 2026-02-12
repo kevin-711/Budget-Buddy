@@ -24,7 +24,7 @@ const LoginButton = styled(Button)(({ theme }) => ({
   },
 }));
 
-export default function Home() {
+export default function Register() {
 
   const nameRef = useRef<HTMLInputElement>(null);
   const emailRef = useRef<HTMLInputElement>(null);
@@ -37,7 +37,7 @@ export default function Home() {
   }
 
    const handleHome = function () {
-    router.push("/home");
+    router.push("/dashboard");
   }
 
   const router = useRouter();
@@ -57,7 +57,7 @@ export default function Home() {
       form.reset();
       if (pass === confirm){
         await signup(name, email, pass);
-        router.push("/home");
+        router.push("/dashboard");
       }
       else {
         throw new Error("Passwords don't match.");

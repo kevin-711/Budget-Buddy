@@ -24,7 +24,8 @@ const LoginButton = styled(Button)(({ theme }) => ({
   },
 }));
 
-export default function Home() {
+export default function Login() {
+
   const emailRef = useRef<HTMLInputElement>(null);
   const passRef = useRef<HTMLInputElement>(null);
   const [errorMessage, setErrorMessage] = useState("");
@@ -35,7 +36,7 @@ export default function Home() {
   };
 
   const handleHome = function () {
-    router.push("/home");
+    router.push("/dashboard");
   };
 
   const handleSubmit = async function (e: React.FormEvent<HTMLFormElement>) {
@@ -50,9 +51,10 @@ export default function Home() {
       const email = emailRef.current?.value || "";
       const pass = passRef.current?.value || "";
       form.reset();
-      await signin(email, pass);
-      router.push("/home");
-    } catch (err: any) {
+       await signin(email, pass);
+      router.push("/dashboard");
+    }
+    catch (err: any){
       console.log(err);
       if (err.message) {
         setErrorMessage(err.message);

@@ -51,7 +51,6 @@ export default function Home() {
       <Stack spacing={2} sx={{ width: "100%", maxWidth: "300px" }}>
         <LoginButton onClick={handleRegister}>Create Account</LoginButton>
         <LoginButton onClick={handleLogin}>Sign In</LoginButton>
-        <LoginButton onClick={handleSkip}>Skip</LoginButton>
       </Stack>
     </Stack>
   );
