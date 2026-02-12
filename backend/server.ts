@@ -226,7 +226,7 @@ app.get("/api/expense/", async function (req: Request, res: Response, next: Func
   const total = await expenses.countDocuments({ user: user });
   const allExpenses = await expenses
       .find({ user: user })
-      .sort({ date: 1 })
+      .sort({ date: -1 })
       .toArray();
       return res.status(200).json({ expenses: allExpenses, total: total });
 });

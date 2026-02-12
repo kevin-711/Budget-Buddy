@@ -2,7 +2,7 @@ import { Stack, Typography, Card, Box, IconButton, Divider } from '@mui/material
 import { styled } from '@mui/material/styles';
 import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
 import dayjs from 'dayjs';
-//import { deleteExpense } from '../api/api';
+import { deleteExpense } from '../api/api';
 
 const StyledCard = styled(Card)({
   borderRadius: 0,

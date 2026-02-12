@@ -15,7 +15,7 @@ import dayjs, { Dayjs } from 'dayjs';
 import { styled } from '@mui/material/styles';
 import { useState, useRef, useEffect } from "react";
 import { useRouter } from "next/navigation";
-//import { addExpense, getExpenses } from '../api/api';
+import { addExpense, getExpenses } from '../api/api';
 
 const Title = styled(Typography)(({ theme }) => ({
   ...theme.typography.h2,

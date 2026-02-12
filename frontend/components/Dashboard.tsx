@@ -49,7 +49,12 @@ export default function Dashboard() {
               >
                 Budget
               </button>
-
+              <button
+                onClick={() => handleSelect("/expenses")}
+                className="px-4 py-2 border-2 border-gray-400 text-gray-600 hover:border-gray-800"
+              >
+                Expenses
+              </button>
               <button
                 onClick={() => handleSelect("/userType")}
                 className="px-4 py-2 border-2 border-gray-400 text-gray-600 hover:border-gray-800"
@@ -174,7 +179,7 @@ export default function Dashboard() {
         {/* Action Buttons */}
         <div className="flex gap-4 justify-center">
           <button
-            onClick={() => handleSelect("/addexpense")}
+            onClick={() => handleSelect("/expenses")}
             className="flex items-center gap-2 border-4 border-gray-800 bg-gray-800 text-white px-8 py-4 hover:bg-gray-700 transition-colors"
           >
             <Plus className="w-5 h-5" />
