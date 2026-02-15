@@ -230,6 +230,19 @@ app.get("/api/expense/", async function (req: Request, res: Response, next: Func
       return res.status(200).json({ expenses: allExpenses, total: total });
 });
 
+app.get("/api/expense/subscriptions", async function (req: Request, res: Response, next: Function) {
+  const user = req.session.username;
+  if (!req.session.username) {
+    return res.status(400).json({error: "Unauthorized"});
+  }
+  const total = await expenses.countDocuments({ user: user, category: "Subscription" });
+  const allSubs = await expenses
+      .find({ user: user, category: "Subscription" })
+      .sort({ date: -1 })
+      .toArray();
+      return res.status(200).json({ subs: allSubs, total: total });
+});
+
 app.delete("/api/expense/:id/", async function (req: Request, res: Response, next: Function) {
   const user = req.session.username;
   if (!req.session.username) {
