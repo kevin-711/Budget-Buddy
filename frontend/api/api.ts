@@ -22,6 +22,10 @@ export function signin(email: string, password: string) {
     return send("POST", `/api/signin/`, {email, password});
 }
 
+export function signout() {
+    return send("GET", `/api/signout/`);
+}
+
 export function addExpense(name: string, amount: number, category: string, date: Date) {
     return send("POST", `/api/expense/`, {name, amount, category, date});
 }
@@ -32,4 +36,8 @@ export function getExpenses() {
 
 export function deleteExpense(id: string) {
     return send("DELETE", `/api/expense/${id}/`);
+}
+
+export function getSubscriptions() {
+    return send("GET", `/api/expense/subscriptions`);
 }
