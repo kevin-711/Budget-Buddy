@@ -1,0 +1,81 @@
+import { Stack, Typography, Card, Box, IconButton, Divider } from '@mui/material';
+import { styled } from '@mui/material/styles';
+import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
+import dayjs from 'dayjs';
+import { deleteExpense } from '../api/api';
+
+const StyledCard = styled(Card)({
+  borderRadius: 0,
+  border: '1px solid #e0e0e0',
+  boxShadow: 'none',
+  transition: '0.2s',
+  '&:hover': {
+    borderColor: '#222d3a',
+    backgroundColor: '#f9fafb',
+  },
+});
+
+const CategoryTag = styled(Box)({
+  fontSize: '0.75rem',
+  fontWeight: 'bold',
+  textTransform: 'uppercase',
+  color: '#4b5563',
+  backgroundColor: '#f3f4f6',
+  padding: '2px 8px',
+  display: 'inline-block',
+  marginBottom: '4px',
+});
+
+interface ExpenseProps {
+  _id: string;
+  name: string;
+  amount: number;
+  category: string;
+  date: string;
+}
+
+export default function ExpenseCard({ _id, name, amount, category, date, setUpdate, setMesDialog, setMessage }: ExpenseProps) {
+
+  const handleDelete = async function () {
+    const del = await deleteExpense(_id);
+    if (del) {
+      setUpdate(prevUpdate => prevUpdate + 1);
+      setMessage("Successfully deleted expense!");
+    }
+    else {
+      setMessage("Could not delete expense.");
+    }
+    setMesDialog(true);
+  }
+
+  return (
+    <StyledCard sx={{ width: '100%', maxWidth: '700px', mb: 2 }}>
+      <Stack direction="row" alignItems="center" spacing={3} sx={{ p: 2 }}>
+        <Box sx={{ textAlign: 'center', minWidth: '60px', borderRight: '1px solid #e0e0e0', pr: 2 }}>
+          <Typography variant="caption" fontWeight="bold" color="text.secondary">
+            {dayjs(date).format('MMM')}
+          </Typography>
+          <Typography variant="h5" fontWeight="bold">
+            {dayjs(date).format('DD')}
+          </Typography>
+        </Box>
+        <Box sx={{ flexGrow: 1 }}>
+          <CategoryTag>{category}</CategoryTag>
+          <Typography variant="h6" fontWeight="bold" sx={{ lineHeight: 1.2 }}>
+            {name}
+          </Typography>
+        </Box>
+        <Box sx={{ textAlign: 'right', minWidth: '100px' }}>
+          <Typography variant="h5" fontWeight="bold" color="#222d3a">
+            ${amount.toFixed(2)}
+          </Typography>
+        </Box>
+        <Stack direction="row" spacing={1}>
+          <IconButton size="small" sx={{ color: '#9ca3af', '&:hover': { color: '#ef4444' } }}>
+            <DeleteOutlineIcon onClick={handleDelete} fontSize="small" />
+          </IconButton>
+        </Stack>
+      </Stack>
+    </StyledCard>
+  );
+}
