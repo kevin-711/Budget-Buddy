@@ -17,7 +17,8 @@
         "express-validator": "^7.2.1",
         "fs": "^0.0.1-security",
         "http": "^0.0.1-security",
-        "sequelize": "^6.37.7"
+        "sequelize": "^6.37.7",
+        "sqlite3": "^5.1.7"
     },
     "devDependencies": {
         "@types/bcrypt": "^6.0.0",
