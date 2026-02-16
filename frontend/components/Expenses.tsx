@@ -75,7 +75,7 @@ const SecondaryButton = styled(Button)({
 });
 
 interface ExpenseProps {
-  _id: string;
+  id: string;
   name: string;
   amount: number;
   category: string;
@@ -243,8 +243,8 @@ export default function Expenses() {
       <Stack spacing={2} alignItems="center" sx={{ width: '100%', mt: 5 }}>
         {expenses.map((exp) => (
           <ExpenseCard 
-            key={exp._id}
-            _id={exp._id}
+            key={exp.id}
+            id={exp.id}
             name={exp.name}
             amount={exp.amount}
             category={exp.category}

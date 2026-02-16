@@ -1,7 +1,7 @@
 {
     "name": "src",
     "version": "1.0.0",
-    "types": "dist/index",
+    "types": "module",
     "scripts": {
         "dev": "nodemon --exec ts-node server.ts",
         "prod": "ts-node server.ts"
@@ -17,8 +17,7 @@
         "express-validator": "^7.2.1",
         "fs": "^0.0.1-security",
         "http": "^0.0.1-security",
-        "mongodb": "^6.20.0",
-        "multer": "^2.0.2"
+        "sequelize": "^6.37.7"
     },
     "devDependencies": {
         "@types/bcrypt": "^6.0.0",

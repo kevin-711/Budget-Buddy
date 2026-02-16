@@ -12,7 +12,7 @@ import SpendingByCategory from "./Data/SpendingByCategory";
 import { signout, getSubscriptions } from '../api/api';
 
 interface ExpenseProps {
-  _id: string;
+  id: string;
   name: string;
   amount: number;
   category: string;
@@ -223,7 +223,7 @@ export default function Dashboard() {
                 <div className="text-gray-800">$54.99</div>
               </div>
               {subs.map((s) => (
-                <div key={s._id || s.id} className="border-2 border-gray-400 p-4 flex justify-between items-center">
+                <div key={s.id} className="border-2 border-gray-400 p-4 flex justify-between items-center">
                 <div>
                   <div className="text-gray-800">{s.name}</div>
                   <div className="text-sm text-gray-500">Monthly</div>

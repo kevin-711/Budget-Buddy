@@ -27,17 +27,17 @@ const CategoryTag = styled(Box)({
 });
 
 interface ExpenseProps {
-  _id: string;
+  id: string;
   name: string;
   amount: number;
   category: string;
   date: string;
 }
 
-export default function ExpenseCard({ _id, name, amount, category, date, setUpdate, setMesDialog, setMessage }: ExpenseProps) {
+export default function ExpenseCard({ id, name, amount, category, date, setUpdate, setMesDialog, setMessage }: ExpenseProps) {
 
   const handleDelete = async function () {
-    const del = await deleteExpense(_id);
+    const del = await deleteExpense(id);
     if (del) {
       setUpdate(prevUpdate => prevUpdate + 1);
       setMessage("Successfully deleted expense!");
