@@ -3,36 +3,32 @@ import { createServer } from "http";
 import express from "express";
 import type { Request, Response } from "express";
 import session from "express-session";
-import * as mongoDB from "mongodb";
+import { sequelize, User, Expense } from './database';
 import { serialize } from "cookie";
 import { genSalt, hash, compare } from "bcrypt";
 import { body, validationResult } from 'express-validator';
 
 const PORT = 4000;
 const app = express();
-const db_url = process.env.MONGO_URL!;
 const CLIENT_ID = process.env.CLIENT_ID;
 const CLIENT_SECRET = process.env.CLIENT_SECRET;
+const startDB = async function (){
+  try {
+    await sequelize.authenticate();
+    await sequelize.sync({ alter: { drop: false } });
+    console.log('Database synced successfully.');
+  }
+  catch (err) {
+    console.error('Failed to sync the database:', err);
+  }
+}
 
-//source: https://stackoverflow.com/questions/38900537/typescript-extend-express-session-interface-with-own-class
+startDB();
+
 declare module 'express-session' {
   interface SessionData {
     username: String;
   }
-}
-
-interface User {
-  name: string;
-  email: string;
-  password: string;
-}
-
-interface Expense {
-  amount: number;
-  name: string;
-  category: string;
-  date: Date;
-  user: string;
 }
 
 const isValid = function (req: Request, res: Response, next: Function) {
@@ -63,12 +59,6 @@ const validUser = [
     .withMessage('Password must be at least 8 characters long')
     .trim(),
 ];
-
-const client: mongoDB.MongoClient = new mongoDB.MongoClient(db_url);
-client.connect();
-const db: mongoDB.Db = client.db("db");
-const users: mongoDB.Collection = db.collection("users");
-const expenses: mongoDB.Collection = db.collection("expenses");
 
 app.use(express.urlencoded({ extended: false }));
 app.use(express.json());
@@ -122,17 +112,18 @@ app.put("/api/signup/", validUser, isValid, async function (req: Request, res: R
   let email = req.body.email;
   let password = req.body.password;
   // check if user already exists in the database
-  const user = await users.findOne({ _id: email });
-  if (user) {
+  const exUser = await User.findByPk(email);
+  if (exUser) {
     return res.status(409).json({error:"An account with this email already exists"});
   }
   // generate a new salt and hash
   const salt = await genSalt(10);
   const hashedPassword = await hash(password, salt);
-  await users.updateOne(
-    { _id: email },
-    { $set: {_id: email, full_name: name, hash: hashedPassword }},
-    { upsert: true });
+  const newUser = await User.create({
+    email,
+    name,
+    hash: hashedPassword
+  });
   //sign in user after signing up
   req.session.username = email;
   res.setHeader(
@@ -163,16 +154,20 @@ app.post("/api/signin/", validUser, isValid, async function (req: Request, res: 
     return res.status(400).json({error: "Password is missing"});
   }
   // retrieve user from the database
-  const user = await users.findOne({ _id: email });
-  if (!user) return res.status(401).json({error: "An account with this email does not exist"});
-  compare(password, user.hash, function (err, valid) {
+  const curUser = await User.findOne({
+    where: {
+      email: email
+    }
+  });
+  if (!curUser) return res.status(401).json({error: "An account with this email does not exist"});
+  compare(password, curUser.hash, function (err, valid) {
     if (err) return res.status(500).json({error: err});
     if (!valid) return res.status(401).json({error: "Password is incorrect"});
     // start a session
     req.session.username = email;
     res.setHeader(
       "Set-Cookie",
-      serialize("username", user._id.toString(), {
+      serialize("username", curUser.email.toString(), {
         path: "/",
         httpOnly: false,
         secure: true,
@@ -204,7 +199,7 @@ app.get("/api/signout/", function (req: Request, res: Response, next: Function) 
 });
 
 app.post("/api/expense/", async function (req: Request, res: Response, next: Function) {
-  const user = req.session.username;
+  const userEmail = req.session.username;
   if (!req.session.username) {
     return res.status(400).json({error: "Unauthorized"});
   }
@@ -212,39 +207,37 @@ app.post("/api/expense/", async function (req: Request, res: Response, next: Fun
   if (!amount || !name || !category || !date) {
     return res.status(400).json({error: "Missing information"});
   }
-  const newExpense = { amount, name, category, date, user };
-  await expenses.insertOne(newExpense);
+  const newExpense = { amount, name, category, date, userEmail };
+  await Expense.create(newExpense);  
   return res.status(200).json({ expense: newExpense });
 });
 
 app.get("/api/expense/", async function (req: Request, res: Response, next: Function) {
-  const user = req.session.username;
+  const userEmail = req.session.username;
   if (!req.session.username) {
     return res.status(400).json({error: "Unauthorized"});
   }
-  const total = await expenses.countDocuments({ user: user });
-  const allExpenses = await expenses
-      .find({ user: user })
-      .sort({ date: -1 })
-      .toArray();
-      return res.status(200).json({ expenses: allExpenses, total: total });
+  const { count, rows } = await Expense.findAndCountAll({
+    where: { userEmail: userEmail },
+    order: [['date', 'DESC']]
+  });
+  return res.status(200).json({ expenses: rows, total: count });
 });
 
 app.get("/api/expense/subscriptions", async function (req: Request, res: Response, next: Function) {
-  const user = req.session.username;
+  const userEmail = req.session.username;
   if (!req.session.username) {
     return res.status(400).json({error: "Unauthorized"});
   }
-  const total = await expenses.countDocuments({ user: user, category: "Subscription" });
-  const allSubs = await expenses
-      .find({ user: user, category: "Subscription" })
-      .sort({ date: -1 })
-      .toArray();
-      return res.status(200).json({ subs: allSubs, total: total });
+  const { count, rows } = await Expense.findAndCountAll({
+    where: { userEmail: userEmail, category: 'Subscription' },
+    order: [['date', 'DESC']]
+  });
+  return res.status(200).json({ subs: rows, total: count });
 });
 
 app.delete("/api/expense/:id/", async function (req: Request, res: Response, next: Function) {
-  const user = req.session.username;
+  const userEmail = req.session.username;
   if (!req.session.username) {
     return res.status(400).json({error: "Unauthorized"});
   }
@@ -252,16 +245,11 @@ app.delete("/api/expense/:id/", async function (req: Request, res: Response, nex
   if (!id) {
     return res.status(400).json({error: "Missing information"});
   }
-  let cleanId = Array.isArray(id) ? id[0] : id;
-  if (cleanId) {
-    const objId = new mongoDB.ObjectId(cleanId);
-    const result = await expenses
-      .deleteOne({ _id: objId });
-      return res.status(200).json({ success: true, result });
-  }
-  else {
-    return res.status(400).json({error: "Incorrect information"});
-  }
+  const deletedCount = await Expense.destroy({
+    where: { id: id, userEmail: userEmail }
+  });
+  if (!deletedCount) return res.status(404).json({ error: "Not found" });
+  return res.status(200).json({ success: true });
 });
 
 app.get("/", function (req: Request, res: Response, next: Function) {

@@ -1,14 +1,14 @@
 {
-    "compilerOptions": {
-      "outDir": "dist",
-      "target": "es5",
-      "module": "commonjs",
-      "strict": true,
-      "esModuleInterop": true,
-      "moduleResolution": "node"
-    },
-    "lib": ["es2015"],
-    "exclude": [
-      "node_modules"
-    ]
-  }
+  "compilerOptions": {
+    "target": "ES2022",           /* Changed from NodeNext to ES2022 */
+    "module": "NodeNext",         /* This can stay NodeNext */
+    "moduleResolution": "NodeNext", /* This must match module */
+    "outDir": "dist",
+    "strict": true,
+    "esModuleInterop": true,
+    "lib": ["ES2022"]             /* Moved inside compilerOptions */
+  },
+  "exclude": [
+    "node_modules"
+  ]
+}
