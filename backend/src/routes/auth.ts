@@ -20,7 +20,6 @@ router.put(
     try {
       const { name, email, password, profileType } = req.body;
 
-      // Check if user already exists
       const existingUser = await User.findOne({ where: { email } });
       if (existingUser) {
         return res
@@ -28,7 +27,6 @@ router.put(
           .json({ error: "An account with this email already exists" });
       }
 
-      // Hash password
       const salt = await genSalt(10);
       const hashedPassword = await hash(password, salt);
 
@@ -37,7 +35,6 @@ router.put(
         ? (profileType as ProfileType)
         : ProfileType.Student;
 
-      // Create new user in SQL
       const newUser = await User.create({
         email,
         fullName: name,
@@ -45,10 +42,8 @@ router.put(
         profileType: finalProfileType as ProfileType,
       });
 
-      // Set session
       req.session.username = email;
 
-      // Set cookie
       res.setHeader(
         "Set-Cookie",
         serialize("username", email, {
@@ -56,7 +51,7 @@ router.put(
           httpOnly: false,
           secure: process.env.NODE_ENV === "prod",
           sameSite: "strict",
-          maxAge: 60 * 60 * 24 * 7, // 1 week
+          maxAge: 60 * 60 * 24 * 7,
         }),
       );
 
@@ -79,7 +74,6 @@ router.post(
     try {
       const { email, password } = req.body;
 
-      // Retrieve user
       const user = await User.findOne({ where: { email } });
 
       if (!user) {
@@ -88,13 +82,11 @@ router.post(
           .json({ error: "An account with this email does not exist" });
       }
 
-      // Verify password
       const isValid = await compare(password, user.passwordHash);
       if (!isValid) {
         return res.status(401).json({ error: "Password is incorrect" });
       }
 
-      // Generate JWT
       const secret = process.env.JWT_SECRET || "default_dev_secret";
 
       const token = jwt.sign(
@@ -103,10 +95,8 @@ router.post(
         { expiresIn: "1h" },
       );
 
-      // Start session
       req.session.username = email;
 
-      // Set cookie
       res.setHeader(
         "Set-Cookie",
         serialize("username", user.email, {

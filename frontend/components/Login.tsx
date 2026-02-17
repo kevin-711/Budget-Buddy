@@ -25,7 +25,6 @@ const LoginButton = styled(Button)(({ theme }) => ({
 }));
 
 export default function Login() {
-
   const emailRef = useRef<HTMLInputElement>(null);
   const passRef = useRef<HTMLInputElement>(null);
   const [errorMessage, setErrorMessage] = useState("");
@@ -44,18 +43,15 @@ export default function Login() {
       e.preventDefault();
 
       const form = e.currentTarget;
-
-      const submitButton = (e.nativeEvent as SubmitEvent)
-        .submitter as HTMLButtonElement;
-      const action = submitButton.value;
       const email = emailRef.current?.value || "";
       const pass = passRef.current?.value || "";
       form.reset();
-       await signin(email, pass);
+
+      await signin(email, pass);
       router.push("/dashboard");
-    }
-    catch (err: any){
+    } catch (err: any) {
       console.log(err);
+
       if (err.message) {
         setErrorMessage(err.message);
       } else if (err?.errors) {
