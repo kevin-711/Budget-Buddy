@@ -1,3 +1,4 @@
+import React, { Dispatch, SetStateAction } from 'react';
 import { Stack, Typography, Card, Box, IconButton, Divider } from '@mui/material';
 import { styled } from '@mui/material/styles';
 import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
@@ -32,6 +33,9 @@ interface ExpenseProps {
   amount: number;
   category: string;
   date: string;
+  setUpdate: Dispatch<SetStateAction<number>>;
+  setMesDialog: Dispatch<SetStateAction<boolean>>;
+  setMessage: Dispatch<SetStateAction<string>>;
 }
 
 export default function ExpenseCard({ id, name, amount, category, date, setUpdate, setMesDialog, setMessage }: ExpenseProps) {

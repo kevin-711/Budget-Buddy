@@ -1,7 +1,7 @@
 import 'dotenv/config';
 
 async function send(method: string, url: string, data?: unknown){
-    const res = await fetch(`${process.env.NEXT_PUBLIC_BACKEND}${url}`, {
+    const res = await fetch(`${url}`, {
         method: method,
         headers: {"Content-Type": "application/json"},
         body: (data)? JSON.stringify(data): null,
