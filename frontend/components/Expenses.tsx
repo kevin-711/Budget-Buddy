@@ -113,7 +113,12 @@ export default function Expenses() {
     const name = nameRef.current?.value || "";
     const amount = Number(amountRef.current?.value) || 0;
     const category = categoryRef.current?.value || "";
-    const date = selectedDate;
+    if (!selectedDate) {
+      setMessage("Please select a date.");
+      setMesDialog(true);
+      return;
+    }
+    const date = selectedDate.toDate();
     const expense = await addExpense(name, amount, category, date);
     if (expense) {
       setMessage("Successfully added expense!");
