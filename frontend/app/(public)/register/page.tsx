@@ -4,7 +4,7 @@ import { Stack, Button, Typography, TextField } from "@mui/material";
 import { styled } from "@mui/material/styles";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
-import { signup } from "../../../api/api";
+import { signup } from "@/api/api";
 
 const Title = styled(Typography)(({ theme }) => ({
   ...theme.typography.h2,
@@ -46,7 +46,6 @@ export default function Register() {
       e.preventDefault();
 
       const form = e.currentTarget;
-
       const submitButton = (e.nativeEvent as SubmitEvent)
         .submitter as HTMLButtonElement;
       const action = submitButton.value;
@@ -63,10 +62,10 @@ export default function Register() {
       }
     } catch (err: any) {
       console.log(err);
-      if (err.message) {
+      if (err?.error) {
+        setErrorMessage(err.error);
+      } else if (err?.message) {
         setErrorMessage(err.message);
-      } else if (err?.errors) {
-        setErrorMessage(err.errors[0]?.msg);
       } else {
         setErrorMessage("An unexpected error occurred.");
       }

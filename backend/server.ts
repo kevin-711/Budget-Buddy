@@ -10,8 +10,8 @@ import { body, validationResult } from "express-validator";
 
 const PORT = 4000;
 const app = express();
-const CLIENT_ID = process.env.CLIENT_ID;
-const CLIENT_SECRET = process.env.CLIENT_SECRET;
+const CLIENT_ID = process.env.CLIENT_ID || 12345;
+const CLIENT_SECRET = process.env.CLIENT_SECRET || 12345;
 const startDB = async function () {
   try {
     await sequelize.authenticate();
@@ -85,7 +85,7 @@ app.set("trust proxy", 1);
 
 app.use(
   session({
-    secret: process.env.SESSION_SECRET!,
+    secret: process.env.SESSION_SECRET || "secret",
     resave: false,
     proxy: true,
     saveUninitialized: true,
@@ -102,7 +102,7 @@ const isAuthenticated = function (req: Request, res: Response, next: Function) {
   next();
 };
 
-app.put(
+app.post(
   "/api/signup/",
   validUser,
   isValid,

@@ -1,7 +1,9 @@
 "use client";
 
 import Link from "next/link";
-
+import { signout } from "@/api/api";
+//logout -> change to logout page -> handles logout
+//Here fetch user that is in session ->
 export default function Navbar() {
   return (
     <div className="bg-white border-b-4 border-gray-800">
@@ -48,10 +50,10 @@ export default function Navbar() {
               Expenses
             </Link>
             <Link
-              href="/"
+              href="/logout"
               className="px-4 py-2 border-2 border-gray-400 text-gray-600 hover:border-gray-800"
             >
-              Logout...
+              Logout
             </Link>
           </div>
         </div>
