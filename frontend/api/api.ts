@@ -1,27 +1,28 @@
 import "dotenv/config";
 
+const api_base = "http://localhost:4000"; //change this later using dotenv instead
+
 async function send(method: string, url: string, data?: unknown) {
-  const res = await fetch(`${process.env.NEXT_PUBLIC_BACKEND}${url}`, {
+  url = `${api_base}${url}`;
+  const res = await fetch(`${url}`, {
     method: method,
     headers: { "Content-Type": "application/json" },
     body: data ? JSON.stringify(data) : null,
     credentials: "include",
   });
-
-  let json = null;
-  try {
-    json = await res.json();
-  } catch {}
-
-  if (!res.ok) {
-    throw new Error(json?.error || "Request failed");
+  const json = await res.json();
+  if (res.status != 200) {
+    throw json;
   }
-
   return json;
 }
 
 export function signup(name: string, email: string, password: string) {
-  return send("PUT", `/api/signup/`, { name, email, password });
+  return send("POST", "/api/signup/", {
+    name,
+    email,
+    password,
+  });
 }
 
 export function signin(email: string, password: string) {

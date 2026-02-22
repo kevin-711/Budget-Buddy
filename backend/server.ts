@@ -2,12 +2,61 @@ import "dotenv/config";
 import { createServer } from "http";
 import express, { Request, Response, NextFunction } from "express";
 import session from "express-session";
-import { sequelize } from "./src/database";
-import authRoutes from "./src/routes/auth";
-import expenseRoutes from "./src/routes/expense";
+import { sequelize, User, Expense } from "./database";
+import { serialize } from "cookie";
+import { genSalt, hash, compare } from "bcrypt";
+import { body, validationResult } from "express-validator";
 
 const PORT = process.env.PORT || 4000;
 const app = express();
+const CLIENT_ID = process.env.CLIENT_ID || 12345;
+const CLIENT_SECRET = process.env.CLIENT_SECRET || 12345;
+const startDB = async function () {
+  try {
+    await sequelize.authenticate();
+    await sequelize.sync({ alter: { drop: false } });
+    console.log("Database synced successfully.");
+  } catch (err) {
+    console.error("Failed to sync the database:", err);
+  }
+};
+
+startDB();
+
+declare module "express-session" {
+  interface SessionData {
+    username: String;
+  }
+}
+
+const isValid = function (req: Request, res: Response, next: Function) {
+  const result = validationResult(req);
+  if (!result.isEmpty()) {
+    return res.status(400).json({ errors: result.array() });
+  }
+  next();
+};
+
+const validAuth = [
+  body("email")
+    .exists()
+    .isEmail()
+    .withMessage("Please provide a valid email address")
+    .normalizeEmail(),
+];
+
+const validUser = [
+  body("email")
+    .exists()
+    .isEmail()
+    .withMessage("Please provide a valid email address")
+    .normalizeEmail(),
+  body("password")
+    .exists()
+    .isLength({ min: 8 })
+    .withMessage("Password must be at least 8 characters long")
+    .trim(),
+];
 
 app.use(express.urlencoded({ extended: false }));
 app.use(express.json());
@@ -50,6 +99,19 @@ app.use("/api/expense", expenseRoutes);
 
 app.get("/", (req: Request, res: Response) => {
   res.status(200).json({ success: true, message: "Backend is running" });
+});
+
+app.get("/api/session", function (req: Request, res: Response) {
+  if (req.session && req.session.username) {
+    return res.status(200).json({
+      loggedIn: true,
+      user: req.session.username,
+    });
+  } else {
+    return res.status(200).json({
+      loggedIn: false,
+    });
+  }
 });
 
 const server = createServer(app);

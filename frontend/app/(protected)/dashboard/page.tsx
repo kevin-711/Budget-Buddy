@@ -9,7 +9,7 @@ import {
   TrendingUp,
 } from "lucide-react";
 import SpendingByCategory from "./Data/SpendingByCategory";
-import { signout, getSubscriptions } from "../../api/api";
+import { signout, getSubscriptions } from "../../../api/api";
 
 interface ExpenseProps {
   _id: string;
