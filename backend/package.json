@@ -17,6 +17,7 @@
         "express-validator": "^7.2.1",
         "fs": "^0.0.1-security",
         "http": "^0.0.1-security",
+        "jsonwebtoken": "^9.0.3",
         "sequelize": "^6.37.7",
         "sqlite3": "^5.1.7"
     },
@@ -25,6 +26,7 @@
         "@types/cookie": "^0.6.0",
         "@types/express": "^5.0.5",
         "@types/express-session": "^1.18.2",
+        "@types/jsonwebtoken": "^9.0.10",
         "@types/node": "^24.10.0",
         "express": "^5.1.0",
         "nodemon": "^3.1.10",

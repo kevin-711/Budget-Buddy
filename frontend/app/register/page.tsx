@@ -46,15 +46,12 @@ export default function Register() {
       e.preventDefault();
 
       const form = e.currentTarget;
-
-      const submitButton = (e.nativeEvent as SubmitEvent)
-        .submitter as HTMLButtonElement;
-      const action = submitButton.value;
       const name = nameRef.current?.value || "";
       const email = emailRef.current?.value || "";
       const pass = passRef.current?.value || "";
       const confirm = confirmRef.current?.value || "";
       form.reset();
+
       if (pass === confirm) {
         await signup(name, email, pass);
         router.push("/dashboard");
@@ -63,6 +60,7 @@ export default function Register() {
       }
     } catch (err: any) {
       console.log(err);
+      console.log("asdsadasd");
       if (err.message) {
         setErrorMessage(err.message);
       } else if (err?.errors) {
