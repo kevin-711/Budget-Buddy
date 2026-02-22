@@ -4,7 +4,7 @@ import { Stack, Button, Typography, TextField } from "@mui/material";
 import { styled } from "@mui/material/styles";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
-import { signin } from "../../../api/api";
+import { signin } from "@/api/api";
 
 const Title = styled(Typography)(({ theme }) => ({
   ...theme.typography.h2,

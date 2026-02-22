@@ -53,3 +53,7 @@ export function deleteExpense(id: string) {
 export function getSubscriptions() {
   return send("GET", `/api/expense/subscriptions`);
 }
+
+export function getUsername() {
+  return send("GET", `/api/user/username`);
+}

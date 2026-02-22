@@ -1,5 +1,4 @@
 import ThemeRegistry from "@/theme/ThemeRegistry";
-
 import "./globals.css";
 
 export default function RootLayout({

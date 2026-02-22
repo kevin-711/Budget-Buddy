@@ -101,17 +101,11 @@ app.get("/", (req: Request, res: Response) => {
   res.status(200).json({ success: true, message: "Backend is running" });
 });
 
-app.get("/api/session", function (req: Request, res: Response) {
-  if (req.session && req.session.username) {
-    return res.status(200).json({
-      loggedIn: true,
-      user: req.session.username,
-    });
-  } else {
-    return res.status(200).json({
-      loggedIn: false,
-    });
+app.get("/api/user/username", (req: Request, res: Response) => {
+  if (!req.session.username) {
+    return res.status(401).json({ error: "Not authenticated" });
   }
+  return res.json({ username: req.session.username });
 });
 
 const server = createServer(app);
