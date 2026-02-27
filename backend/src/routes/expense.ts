@@ -1,15 +1,10 @@
-import express, { Request, Response, NextFunction } from "express";
+import express, { Request, Response } from "express";
 import { Expense } from "../models/Expenses";
+import { isAuthenticated } from "../middleware/authMiddleware";
 
 const router = express.Router();
 
-const isAuthenticated = (req: Request, res: Response, next: NextFunction) => {
-  if (!req.session.username) {
-    return res.status(401).json({ error: "Unauthorized" });
-  }
-  next();
-};
-
+// Route: POST /api/expense/
 router.post("/", isAuthenticated, async (req: Request, res: Response) => {
   try {
     const userEmail = req.session.username!;
@@ -34,6 +29,7 @@ router.post("/", isAuthenticated, async (req: Request, res: Response) => {
   }
 });
 
+// Route: GET /api/expense/
 router.get("/", isAuthenticated, async (req: Request, res: Response) => {
   try {
     const userEmail = req.session.username!;
@@ -49,6 +45,7 @@ router.get("/", isAuthenticated, async (req: Request, res: Response) => {
   }
 });
 
+// Route: GET /api/expense/subscriptions
 router.get(
   "/subscriptions",
   isAuthenticated,
@@ -70,6 +67,7 @@ router.get(
   },
 );
 
+// Route: DELETE /api/expense/:id
 router.delete("/:id", isAuthenticated, async (req: Request, res: Response) => {
   try {
     const userEmail = req.session.username!;
