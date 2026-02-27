@@ -11,8 +11,8 @@ import {
 
 const router = express.Router();
 
-// Route: PUT /api/signup/
-router.put(
+// Route: post /api/signup/
+router.post(
   "/signup/",
   validateRegistration,
   handleValidationErrors,
@@ -65,8 +65,8 @@ router.put(
   },
 );
 
-// Route: POST /api/signin/
-router.post(
+// Route: PUT /api/signin/
+router.put(
   "/signin/",
   validateLogin,
   handleValidationErrors,
@@ -138,6 +138,13 @@ router.get("/signout/", (req: Request, res: Response) => {
   );
 
   return res.status(200).json({ success: true });
+});
+
+router.get("/username", (req: Request, res: Response) => {
+  if (!req.session.username) {
+    return res.status(401).json({ error: "Not authenticated" });
+  }
+  return res.json({ username: req.session.username });
 });
 
 export default router;
