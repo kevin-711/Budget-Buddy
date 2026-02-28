@@ -8,67 +8,64 @@ import {
   DollarSign,
   TrendingUp,
 } from "lucide-react";
-import SpendingByCategory from "./Data/SpendingByCategory";
 import { signout, getSubscriptions } from "../../../api/api";
-
-interface ExpenseProps {
-  _id: string;
-  name: string;
-  amount: number;
-  category: string;
-  date: string;
-}
+import { Expense, Category } from "../../types/types";
+import DataInsights from "./dataInsights/DataInsights";
 
 // TEMPORARY MOCKED DATA, REPLACE WITH BACKEND FETCH/PROP LATER ON
-const MOCK_EXPENSE_DATA = [
+const MOCK_EXPENSE_DATA: Expense[] = [
   {
+    id: 1,
+    name: "Big Mac Meal",
+    amount: 25.5,
+    vendor: "McDonalds",
     category: "Food & Dining",
-    limit: 600,
-    expenses: [
-      { name: "McDonalds", cost: 25.5, date: "Feb 2" },
-      { name: "Groceries", cost: 120, date: "Feb 5" },
-      { name: "Starbucks", cost: 15, date: "Feb 8" },
-    ],
+    date: "2026-02-02",
+    userEmail: "test@example.com",
   },
   {
+    id: 2,
+    name: "Groceries",
+    amount: 120,
+    vendor: "Walmart",
+    category: "Food & Dining",
+    date: "2026-02-05",
+    userEmail: "test@example.com",
+  },
+  {
+    id: 3,
+    name: "Gas Fill",
+    amount: 60,
+    vendor: "Shell",
     category: "Transportation",
-    limit: 400,
-    expenses: [
-      { name: "Gas", cost: 60, date: "Feb 3" },
-      { name: "Uber", cost: 32.5, date: "Feb 7" },
-    ],
+    date: "2026-02-03",
+    userEmail: "test@example.com",
   },
   {
+    id: 4,
+    name: "Movie Ticket",
+    amount: 18,
+    vendor: "Cineplex",
     category: "Entertainment",
-    limit: 300,
-    expenses: [
-      { name: "Movie", cost: 18, date: "Feb 1" },
-      { name: "Video Game", cost: 120, date: "Feb 10" },
-    ],
+    date: "2026-02-01",
+    userEmail: "test@example.com",
   },
 ];
-
 export default function Dashboard() {
   const router = useRouter();
-  const [subs, setSubs] = useState<ExpenseProps[]>([]);
+  const [subs, setSubs] = useState<Expense[]>([]);
   const [total, setTotal] = useState(0);
 
   const handleSelect = (path: string) => {
     router.push(path);
   };
 
-  const handleLogout = async function () {
-    await signout();
-    handleSelect("/");
-  };
-
-  const allExpenses = MOCK_EXPENSE_DATA.flatMap((c) => c.expenses);
-  const totalTransactions = allExpenses.length;
-  const totalSpent = allExpenses.reduce((sum, e) => sum + e.cost, 0);
-  const totalBudget = MOCK_EXPENSE_DATA.reduce(
-    (sum, c) => sum + (c.limit ?? 0),
+  const totalTransactions = MOCK_EXPENSE_DATA.length;
+  const totalSpent = MOCK_EXPENSE_DATA.reduce(
+    (sum, e) => sum + Number(e.amount),
     0,
   );
+  const totalBudget = 1300; // Temporary static budget
   const budgetRemaining = totalBudget - totalSpent;
 
   useEffect(function () {
@@ -135,8 +132,7 @@ export default function Dashboard() {
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
           {/* Spending by Category */}
-          <SpendingByCategory data={MOCK_EXPENSE_DATA} />
-
+          <DataInsights />
           {/* Active Subscriptions */}
           <div className="bg-white border-4 border-gray-800 p-6">
             <h2 className="text-lg text-gray-800 mb-4">Active Subscriptions</h2>

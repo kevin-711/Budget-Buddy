@@ -1,4 +1,5 @@
 import "dotenv/config";
+import { Dayjs } from "dayjs";
 
 const api_base = "http://localhost:4000"; //change this later using dotenv instead
 
@@ -8,6 +9,7 @@ async function send(method: string, url: string, data?: unknown) {
     headers: { "Content-Type": "application/json" },
     body: data ? JSON.stringify(data) : null,
     credentials: "include",
+    cache: "no-store",
   });
 
   let json = null;
@@ -47,8 +49,21 @@ export function addExpense(
   return send("POST", `/api/expense/`, { name, amount, category, date });
 }
 
-export function getExpenses() {
-  return send("GET", `/api/expense/`);
+export function getExpenses(startDate?: Dayjs | null, endDate?: Dayjs | null) {
+  const params = new URLSearchParams();
+
+  if (startDate) {
+    params.append("start", startDate.toISOString());
+  }
+
+  if (endDate) {
+    params.append("end", endDate.toISOString());
+  }
+
+  const queryString = params.toString();
+  const url = queryString ? `/api/expense/?${queryString}` : `/api/expense/`;
+
+  return send("GET", url);
 }
 
 export function deleteExpense(id: string) {

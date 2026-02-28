@@ -1,23 +1,10 @@
 "use client";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Chart as ChartJS, ArcElement, Tooltip, Legend } from "chart.js";
 import { Pie } from "react-chartjs-2";
+import { Category } from "../../../../types/types";
 
 ChartJS.register(ArcElement, Tooltip, Legend);
-
-// Define data types for mocked input
-// TODO: Modify/adapt when real data is incorperated
-type Expense = {
-  name: string;
-  cost: number;
-  date: string;
-};
-
-type Category = {
-  category: string;
-  limit: number | null;
-  expenses: Expense[];
-};
 
 type SpendingByCategoryProps = {
   data: Category[];
@@ -41,14 +28,17 @@ const colorMap: Record<string, string> = {
 };
 
 export default function SpendingByCategory({ data }: SpendingByCategoryProps) {
-  const [activeCategories, setActiveCategories] = useState<string[]>(
-    data.map((c) => c.category),
-  );
+  const [activeCategories, setActiveCategories] = useState<string[]>([]);
 
+  useEffect(() => {
+    setActiveCategories(data.map((c) => c.category));
+  }, [data]);
+
+  // Data processing
   const categoryTotals = data
     .map((c) => ({
       category: c.category,
-      total: c.expenses.reduce((sum, e) => sum + e.cost, 0),
+      total: c.expenses.reduce((sum, e) => sum + Number(e.cost), 0),
     }))
     .filter((c) => activeCategories.includes(c.category));
 
@@ -58,24 +48,24 @@ export default function SpendingByCategory({ data }: SpendingByCategoryProps) {
       {
         label: "Spending",
         data: categoryTotals.map((c) => c.total),
-        backgroundColor: categoryTotals.map((c) => colorMap[c.category]),
+        backgroundColor: categoryTotals.map(
+          (c) => colorMap[c.category] ?? "#CCCCCC",
+        ),
         borderWidth: 1,
       },
     ],
   };
 
   const toggleCategory = (category: string) => {
-    setActiveCategories((prev) => {
-      if (prev.includes(category)) {
-        return prev.filter((c) => c !== category);
-      }
-      return [...prev, category];
-    });
+    setActiveCategories((prev) =>
+      prev.includes(category)
+        ? prev.filter((c) => c !== category)
+        : [...prev, category],
+    );
   };
 
   return (
-    <div className="bg-white border-4 border-gray-800 p-6">
-      <h2 className="text-lg text-gray-800 mb-4">Spending by Category</h2>
+    <div>
       {/* Pie Chart */}
       <div className="aspect-square">
         <Pie data={chartData} options={options} />
@@ -83,7 +73,10 @@ export default function SpendingByCategory({ data }: SpendingByCategoryProps) {
       {/* Category Legend */}
       <div className="mt-4 space-y-2">
         {data.map((c) => {
-          const categoryTotal = c.expenses.reduce((sum, e) => sum + e.cost, 0);
+          const categoryTotal = c.expenses.reduce(
+            (sum, e) => sum + Number(e.cost),
+            0,
+          );
           const isActive = activeCategories.includes(c.category);
           return (
             <div
