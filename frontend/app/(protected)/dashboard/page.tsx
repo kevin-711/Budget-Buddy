@@ -60,11 +60,6 @@ export default function Dashboard() {
     router.push(path);
   };
 
-  const handleLogout = async function () {
-    await signout();
-    handleSelect("/");
-  };
-
   const totalTransactions = MOCK_EXPENSE_DATA.length;
   const totalSpent = MOCK_EXPENSE_DATA.reduce(
     (sum, e) => sum + Number(e.amount),
@@ -72,26 +67,6 @@ export default function Dashboard() {
   );
   const totalBudget = 1300; // Temporary static budget
   const budgetRemaining = totalBudget - totalSpent;
-
-  const groupedExpenses: Category[] = Object.values(
-    MOCK_EXPENSE_DATA.reduce<Record<string, Category>>((acc, expense) => {
-      if (!acc[expense.category]) {
-        acc[expense.category] = {
-          category: expense.category,
-          limit: 0,
-          expenses: [],
-        };
-      }
-
-      acc[expense.category].expenses.push({
-        name: expense.name,
-        cost: expense.amount,
-        date: expense.date,
-      });
-
-      return acc;
-    }, {}),
-  );
 
   useEffect(function () {
     (async () => {
@@ -157,7 +132,7 @@ export default function Dashboard() {
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
           {/* Spending by Category */}
-          <DataInsights data={MOCK_EXPENSE_DATA} />
+          <DataInsights />
           {/* Active Subscriptions */}
           <div className="bg-white border-4 border-gray-800 p-6">
             <h2 className="text-lg text-gray-800 mb-4">Active Subscriptions</h2>

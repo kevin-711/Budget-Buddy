@@ -9,6 +9,7 @@ async function send(method: string, url: string, data?: unknown) {
     headers: { "Content-Type": "application/json" },
     body: data ? JSON.stringify(data) : null,
     credentials: "include",
+    cache: "no-store",
   });
 
   let json = null;
