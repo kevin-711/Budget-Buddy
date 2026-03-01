@@ -10,11 +10,6 @@ const Title = styled(Typography)(({ theme }) => ({
   ...theme.typography.h2,
 }));
 
-const Subtitle = styled(Typography)(({ theme }) => ({
-  ...theme.typography.h6,
-  color: theme.palette.grey[800],
-}));
-
 const LoginButton = styled(Button)(({ theme }) => ({
   ...theme.typography.h5,
   backgroundColor: "#000000",
@@ -32,10 +27,6 @@ export default function Login() {
 
   const handleRegister = function () {
     router.push("/register");
-  };
-
-  const handleHome = function () {
-    router.push("/dashboard");
   };
 
   const handleSubmit = async function (e: React.FormEvent<HTMLFormElement>) {
@@ -94,12 +85,6 @@ export default function Login() {
           onClick={handleRegister}
         >
           Don't have an account? Register.
-        </Button>
-        <Button
-          sx={{ color: "#000000", textTransform: "none" }}
-          onClick={handleHome}
-        >
-          Skip
         </Button>
       </Stack>
     </Stack>
