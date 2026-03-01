@@ -24,11 +24,12 @@ async function send(method: string, url: string, data?: unknown) {
   return json;
 }
 
-export function signup(name: string, email: string, password: string) {
+export function signup(name: string, email: string, password: string, profileType: string) {
   return send("POST", "/api/signup/", {
     name,
     email,
     password,
+    profileType
   });
 }
 

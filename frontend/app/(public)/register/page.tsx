@@ -1,10 +1,10 @@
 "use client";
 
-import { Stack, Button, Typography, TextField } from "@mui/material";
+import { Stack, Button, Typography, TextField, Dialog, DialogContent, DialogActions } from "@mui/material";
+import UserType from '../../../components/UserType';
 import { styled } from "@mui/material/styles";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
-import { signup } from "@/api/api";
 
 const Title = styled(Typography)(({ theme }) => ({
   ...theme.typography.h2,
@@ -30,6 +30,7 @@ export default function Register() {
   const passRef = useRef<HTMLInputElement>(null);
   const confirmRef = useRef<HTMLInputElement>(null);
   const [errorMessage, setErrorMessage] = useState("");
+  const [dialog, setDialog] = useState(false);
 
   const handleLogin = function () {
     router.push("/login");
@@ -39,6 +40,10 @@ export default function Register() {
     router.push("/dashboard");
   };
 
+  const handleClose = function () {
+    setDialog(false);
+  }
+
   const router = useRouter();
 
   const handleSubmit = async function (e: React.FormEvent<HTMLFormElement>) {
@@ -46,15 +51,11 @@ export default function Register() {
       e.preventDefault();
 
       const form = e.currentTarget;
-      const name = nameRef.current?.value || "";
-      const email = emailRef.current?.value || "";
       const pass = passRef.current?.value || "";
       const confirm = confirmRef.current?.value || "";
-      form.reset();
 
       if (pass === confirm) {
-        await signup(name, email, pass);
-        router.push("/dashboard");
+        setDialog(true);
       } else {
         throw new Error("Passwords don't match.");
       }
@@ -72,6 +73,30 @@ export default function Register() {
   };
 
   return (
+    <>
+    <Dialog
+        open={dialog}
+        onClose={handleClose}
+        PaperProps={{
+          sx: {
+            backgroundColor: "#FFFFFF",
+            border: '2px solid #222d3a',
+            color: "#000000",
+          },
+        }}
+      >
+        <DialogContent>
+          <UserType 
+            name={nameRef.current?.value || ""}
+            email={emailRef.current?.value || ""}
+            pass={passRef.current?.value || ""}
+            setErrorMessage={setErrorMessage}
+          />
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={handleClose}>Close</Button>
+        </DialogActions>
+      </Dialog>
     <Stack
       justifyContent="center"
       alignItems="center"
@@ -112,5 +137,6 @@ export default function Register() {
         </Button>
       </Stack>
     </Stack>
+    </>
   );
 }
