@@ -66,11 +66,9 @@ export default function SpendingByCategory({ data }: SpendingByCategoryProps) {
 
   return (
     <div>
-      {/* Pie Chart */}
       <div className="aspect-square">
         <Pie data={chartData} options={options} />
       </div>
-      {/* Category Legend */}
       <div className="mt-4 space-y-2">
         {data.map((c) => {
           const categoryTotal = c.expenses.reduce(
