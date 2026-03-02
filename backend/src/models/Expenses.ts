@@ -1,6 +1,7 @@
 import { DataTypes, Model } from "sequelize";
 import { sequelize } from "../database";
 import { User } from "./Users";
+import { Budget } from "./Budgets";
 
 export class Expense extends Model {
   declare id: number;
@@ -31,3 +32,55 @@ Expense.init(
     modelName: "expense",
   },
 );
+
+Expense.addHook("afterCreate", async (expense: Expense, options) => {
+  const targetBudget = await Budget.findOne({
+    where: {
+      userEmail: expense.userEmail,
+      category: expense.category,
+    },
+    transaction: options.transaction,
+  });
+  if (targetBudget) {
+    const currentSpent = parseFloat(targetBudget.spent.toString());
+    const expenseAmount = parseFloat(expense.amount.toString());
+    const budgetLimit = parseFloat(targetBudget.budget.toString());
+
+    const newSpent = currentSpent + expenseAmount;
+    const isExceeded = newSpent > budgetLimit;
+    await targetBudget.update(
+      {
+        spent: newSpent,
+        exceeded: isExceeded,
+      },
+      { transaction: options.transaction }
+    );
+  }
+});
+
+Expense.addHook("afterDestroy", async (expense: Expense, options) => {
+  const targetBudget = await Budget.findOne({
+    where: {
+      userEmail: expense.userEmail,
+      category: expense.category,
+    },
+    transaction: options.transaction,
+  });
+
+  if (targetBudget) {
+    const currentSpent = parseFloat(targetBudget.spent.toString());
+    const expenseAmount = parseFloat(expense.amount.toString());
+    const budgetLimit = parseFloat(targetBudget.budget.toString());
+
+    const newSpent = Math.max(0, currentSpent - expenseAmount);
+    const isExceeded = newSpent > budgetLimit;
+
+    await targetBudget.update(
+      {
+        spent: newSpent,
+        exceeded: isExceeded,
+      },
+      { transaction: options.transaction }
+    );
+  }
+});

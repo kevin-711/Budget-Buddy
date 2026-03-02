@@ -78,3 +78,15 @@ export function getSubscriptions() {
 export function getUsername() {
   return send("GET", `/api/username`);
 }
+
+export function addBudget(category: string, budget: number) {
+  return send("POST", `/api/budget`, {category, budget});
+}
+
+export function editBudget(category: string, budget: number) {
+  return send("PATCH", `/api/budget`, {category, budget});
+}
+
+export function getBudget() {
+  return send("GET", `/api/budget`);
+}

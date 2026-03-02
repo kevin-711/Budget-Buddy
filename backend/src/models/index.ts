@@ -3,5 +3,6 @@ import { Expense } from "./Expenses";
 
 User.hasMany(Expense, { foreignKey: "userEmail" });
 Expense.belongsTo(User, { foreignKey: "userEmail" });
+Budget.belongsTo(User, { foreignKey: "userEmail" });
 
-export { User, Expense };
+export { User, Expense, Budget };
