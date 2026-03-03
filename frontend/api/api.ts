@@ -4,37 +4,46 @@ import { Dayjs } from "dayjs";
 const api_base = "http://localhost:4000"; //change this later using dotenv instead
 
 async function send(method: string, url: string, data?: unknown) {
-  const res = await fetch(`${process.env.NEXT_PUBLIC_BACKEND}${url}`, {
-    method: method,
-    headers: { "Content-Type": "application/json" },
+  const res = await fetch(`${api_base}${url}`, {
+    method,
+    headers: {
+      "Content-Type": "application/json",
+    },
     body: data ? JSON.stringify(data) : null,
     credentials: "include",
     cache: "no-store",
   });
+  let json: any = null;
 
-  let json = null;
   try {
     json = await res.json();
   } catch {}
 
   if (!res.ok) {
-    throw new Error(json?.error || "Request failed");
+    if (json?.error) {
+      throw new Error(json.error);
+    }
+    throw new Error("Request failed");
   }
-
   return json;
 }
 
-export function signup(name: string, email: string, password: string, profileType: string) {
+export function signup(
+  name: string,
+  email: string,
+  password: string,
+  profileType: string,
+) {
   return send("POST", "/api/signup/", {
     name,
     email,
     password,
-    profileType
+    profileType,
   });
 }
 
 export function signin(email: string, password: string) {
-  return send("PUT", `/api/signin/`, { email, password });
+  return send("POST", `/api/signin/`, { email, password });
 }
 
 export function signout() {
@@ -75,8 +84,12 @@ export function getSubscriptions() {
   return send("GET", `/api/expense/subscriptions`);
 }
 
-export function getUsername() {
-  return send("GET", `/api/username`);
+export function getUser() {
+  return send("GET", "/api/user");
+}
+
+export function updateProfileType(profileType: string) {
+  return send("PUT", "/api/user/profile-type", { profileType });
 }
 
 export function addBudget(category: string, budget: number) {

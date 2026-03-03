@@ -3,6 +3,8 @@
 import { Stack, Button, Typography, TextField } from "@mui/material";
 import { styled } from "@mui/material/styles";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
+
 import { useRef, useState } from "react";
 import { signin } from "@/api/api";
 
@@ -22,23 +24,20 @@ const LoginButton = styled(Button)(({ theme }) => ({
 export default function Login() {
   const emailRef = useRef<HTMLInputElement>(null);
   const passRef = useRef<HTMLInputElement>(null);
-  const [errorMessage, setErrorMessage] = useState("");
+  const [errorMessage, setErrorMessage] = useState(""); //error msg
   const router = useRouter();
-
-  const handleRegister = function () {
-    router.push("/register");
-  };
 
   const handleSubmit = async function (e: React.FormEvent<HTMLFormElement>) {
     try {
       e.preventDefault();
+      setErrorMessage("");
 
       const form = e.currentTarget;
       const email = emailRef.current?.value || "";
       const pass = passRef.current?.value || "";
-      form.reset();
 
       await signin(email, pass);
+      form.reset();
       router.push("/dashboard");
     } catch (err: any) {
       console.log(err);
@@ -80,12 +79,12 @@ export default function Login() {
       </Stack>
       <Stack spacing={2} sx={{ width: "100%", maxWidth: "300px" }}>
         <LoginButton type="submit">Sign In</LoginButton>
-        <Button
-          sx={{ color: "#000000", textTransform: "none" }}
-          onClick={handleRegister}
+        <Link
+          href="/register"
+          className="text-black normal-case hover:text-gray-800"
         >
-          Don't have an account? Register.
-        </Button>
+          Don't have an account? Register
+        </Link>
       </Stack>
     </Stack>
   );
