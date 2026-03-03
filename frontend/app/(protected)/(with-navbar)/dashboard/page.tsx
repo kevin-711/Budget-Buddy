@@ -13,7 +13,7 @@ import {
   TrendingUp,
 } from "lucide-react";
 
-import { getSubscriptions, getExpenses } from "@/api/api";
+import { getSubscriptions, getExpenses, getBudget } from "@/api/api";
 import { Expense } from "../../../types/types";
 import DataInsights from "./dataInsights/DataInsights";
 

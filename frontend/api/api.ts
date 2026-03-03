@@ -1,10 +1,8 @@
 import "dotenv/config";
 import { Dayjs } from "dayjs";
 
-const api_base = "http://localhost:4000"; //change this later using dotenv instead
-
 async function send(method: string, url: string, data?: unknown) {
-  const res = await fetch(`${api_base}${url}`, {
+  const res = await fetch(`${process.env.NEXT_PUBLIC_BACKEND}${url}`, {
     method,
     headers: {
       "Content-Type": "application/json",
