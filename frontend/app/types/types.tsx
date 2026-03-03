@@ -19,3 +19,11 @@ export interface Category {
   limit: number;
   expenses: CategoryExpense[];
 }
+
+export interface BudgetProps {
+  email: string;
+  category: string;
+  budget: number;
+  spent: number;
+  exceeded: boolean;
+}

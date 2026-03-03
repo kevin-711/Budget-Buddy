@@ -16,6 +16,7 @@ import {
 } from "@mui/material";
 import { styled } from "@mui/material/styles";
 import Link from "next/link";
+import { BudgetProps } from "../../../types/types"
 import { addBudget, editBudget, getBudget } from "@/api/api";
 
 const DialogField = styled(TextField)({
@@ -50,20 +51,12 @@ const SecondaryButton = styled(Button)({
   "&:hover": { backgroundColor: "#f5f5f5" },
 });
 
-interface Budget {
-  email: string;
-  category: string;
-  budget: number;
-  spent: number;
-  exceeded: boolean;
-}
-
 export default function Budget() {
   const router = useRouter();
   const categoryRef = useRef<HTMLInputElement>(null);
   const budgetRef = useRef<HTMLInputElement>(null);
   const [open, setOpen] = useState(false);
-  const [budgets, setBudgets] = useState<Budget[]>([]);
+  const [budgets, setBudgets] = useState<BudgetProps[]>([]);
   const [totalBudget, setTotalBudget] = useState(0);
   const [totalSpent, setTotalSpent] = useState(0);
   const [update, setUpdate] = useState(0);
@@ -123,9 +116,9 @@ export default function Budget() {
         const e = await getBudget();
         if (e) {
           setBudgets(e.budgets);
-          setTotalBudget(e.budgets.reduce((sum, item) => sum + item.budget, 0));
-          setTotalSpent(e.budgets.reduce((sum, item) => sum + item.spent, 0));
-          setExceed(e.budgets.some((item) => item.exceeded));
+          setTotalBudget(e.budgets.reduce((sum: number, item: BudgetProps) => sum + item.budget, 0));
+          setTotalSpent(e.budgets.reduce((sum: number, item: BudgetProps) => sum + item.spent, 0));
+          setExceed(e.budgets.some((item: BudgetProps) => item.exceeded));
         }
       })();
     },

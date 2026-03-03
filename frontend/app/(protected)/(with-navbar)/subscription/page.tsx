@@ -19,7 +19,7 @@ export default function Subscription() {
   const [subs, setSubs] = useState<Expense[]>([]);
   const [subscriptionTotal, setSubscriptionTotal] = useState(0);
   const [update, setUpdate] = useState(0);
-  const [message, setMessage] = useState(0);
+  const [message, setMessage] = useState("");
   const [mesDialog, setMesDialog] = useState(false);
 
   const handleSelect = (path: string) => {
@@ -34,7 +34,7 @@ export default function Subscription() {
 
   const handleDelete = async function (id: number) {
     try {
-      const del = await deleteExpense(id);
+      const del = await deleteExpense(String(id));
       if (del) {
         setUpdate((prevUpdate) => prevUpdate + 1);
         setMessage("Successfully deleted expense!");
@@ -141,11 +141,10 @@ export default function Subscription() {
                       <div>
                         <div className="text-gray-800">{subscription.name}</div>
                         <div className="text-sm text-gray-500">
-                          {subscription.cycle} • Next billing:{" "}
+                          Next billing:{" "}
                           {dayjs(subscription.date)
                             .add(1, "month")
                             .format("MMMM D, YYYY")}
-                          {subscription.nextBilling}
                         </div>
                       </div>
                     </div>
