@@ -14,7 +14,7 @@ import {
 } from "lucide-react";
 
 import { getSubscriptions, getExpenses, getBudget } from "@/api/api";
-import { Expense } from "../../../types/types";
+import { Expense, BudgetProps } from "../../../types/types";
 import DataInsights from "./dataInsights/DataInsights";
 
 export default function Dashboard() {
@@ -54,8 +54,8 @@ export default function Dashboard() {
 
       const bud = await getBudget();
       if (bud?.budgets) {
-        const tot = bud.budgets.reduce((sum, item) => sum + item.budget, 0);
-        const spent = bud.budgets.reduce((sum, item) => sum + item.spent, 0);
+        const tot = bud.budgets.reduce((sum: number, item: BudgetProps) => sum + item.budget, 0);
+        const spent = bud.budgets.reduce((sum: number, item: BudgetProps) => sum + item.spent, 0);
         setTotalBudget(tot);
         setTotalSpent(spent);
       }
