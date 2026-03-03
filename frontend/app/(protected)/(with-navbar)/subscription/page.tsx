@@ -3,8 +3,8 @@
 import { useRouter } from "next/navigation";
 import { useState, useEffect } from "react";
 import { Plus, X } from "lucide-react";
-import { Expense } from "../../types/types";
-import { getSubscriptions, deleteExpense } from "../../../api/api";
+import { Expense } from "../../../types/types";
+import { getSubscriptions, deleteExpense } from "@/api/api";
 import {
   Button,
   Dialog,
