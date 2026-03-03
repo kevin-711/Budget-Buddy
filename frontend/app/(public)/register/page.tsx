@@ -48,7 +48,6 @@ export default function Register() {
       await signup(name, email, pass, "student");
       router.push("/usertype");
     } catch (err: any) {
-      //fix this later -> weird structure
       console.log(err);
 
       if (err.message) {
