@@ -12,8 +12,8 @@ import {
   TrendingUp,
 } from "lucide-react";
 
-import { getSubscriptions, getExpenses } from "../../../api/api";
-import { Expense } from "../../types/types";
+import { getSubscriptions, getExpenses } from "@/api/api";
+import { Expense } from "../../../types/types";
 import DataInsights from "./dataInsights/DataInsights";
 
 export default function Dashboard() {

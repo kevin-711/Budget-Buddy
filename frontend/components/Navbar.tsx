@@ -14,9 +14,9 @@ export default function Navbar({ username }: { username: string }) {
         ? "bg-gray-800 text-white border-gray-800"
         : "border-gray-400 text-gray-600 hover:border-gray-800"
     }`;
-  console.log(pathname);
+
   return (
-    <div className="bg-white border-b-4 border-gray-800">
+    <div className="bg-white border-b-4 border-t-4 border-gray-800">
       <div className="max-w-7xl mx-auto px-6 py-4">
         <div className="flex items-center justify-between">
           <div className="text-xl text-gray-800">
@@ -37,6 +37,10 @@ export default function Navbar({ username }: { username: string }) {
 
             <Link href="/expenses" className={linkStyle("/expenses")}>
               Expenses
+            </Link>
+
+            <Link href="/profile" className={linkStyle("/profile")}>
+              Profile
             </Link>
 
             <Link href="/logout" className="px-4 py-2 border-2 border-gray-400">

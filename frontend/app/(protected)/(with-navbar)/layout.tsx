@@ -1,7 +1,7 @@
 "use client";
 import Navbar from "@/components/Navbar";
 import { useEffect, useState } from "react";
-import { getUsername } from "@/api/api";
+import { getUser } from "@/api/api";
 
 export default function ProtectedLayout({
   children,
@@ -13,7 +13,7 @@ export default function ProtectedLayout({
   useEffect(() => {
     const loadUser = async () => {
       try {
-        const data = await getUsername();
+        const data = await getUser();
         setUsername(data.username);
       } catch {
         window.location.href = "/noAuth";

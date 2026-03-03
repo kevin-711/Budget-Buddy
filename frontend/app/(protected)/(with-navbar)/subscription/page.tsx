@@ -53,11 +53,6 @@ export default function Subscription() {
 
   return (
     <div className="min-h-screen bg-gray-100">
-      {/* Screen Label */}
-      <div className="bg-gray-800 text-white px-6 py-3 text-sm">
-        SCREEN: SUBSCRIPTIONS
-      </div>
-
       {/* Main Content */}
       <div className="max-w-7xl mx-auto px-6 py-8">
         <div className="bg-white border-4 border-gray-800 p-8">
