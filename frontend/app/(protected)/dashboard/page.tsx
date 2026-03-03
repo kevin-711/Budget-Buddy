@@ -1,6 +1,7 @@
 "use client";
 import { useRouter } from "next/navigation";
 import { useState, useEffect } from "react";
+import { AlertTriangle } from "lucide-react";
 
 import dayjs from "dayjs";
 
@@ -12,15 +13,16 @@ import {
   TrendingUp,
 } from "lucide-react";
 
-import { getSubscriptions, getExpenses } from "../../../api/api";
+import { getSubscriptions, getExpenses, getBudget } from "../../../api/api";
 import { Expense } from "../../types/types";
 import DataInsights from "./dataInsights/DataInsights";
 
 export default function Dashboard() {
   const router = useRouter();
   const [subs, setSubs] = useState<Expense[]>([]);
-
   const [expenses, setExpenses] = useState<Expense[]>([]);
+  const [totalBudget, setTotalBudget] = useState(0);
+  const [totalSpent, setTotalSpent] = useState(0);
   const [subscriptionTotal, setSubscriptionTotal] = useState(0);
 
   const handleSelect = (path: string) => {
@@ -28,18 +30,14 @@ export default function Dashboard() {
   };
 
   const totalTransactions = expenses.length;
-  const totalSpent = expenses.reduce((sum, e) => sum + Number(e.amount), 0);
-
-  const totalBudget = 1300; // Temporary static budget
   const budgetRemaining = totalBudget - totalSpent;
-
-  const percentUsed = totalSpent / totalBudget;
-
-  // Budget colours
+  const isBudgetExceeded = budgetRemaining < 0;
+  const percentUsed = totalBudget > 0 ? totalSpent / totalBudget : 0;
   let budgetColor = "text-green-600";
   if (percentUsed >= 0.9) {
     budgetColor = "text-red-600";
-  } else if (percentUsed >= 0.6) {
+  } 
+  else if (percentUsed >= 0.6) {
     budgetColor = "text-orange-500";
   }
 
@@ -48,12 +46,19 @@ export default function Dashboard() {
       const res = await getSubscriptions();
       if (res?.subs) {
         setSubs(res.subs);
-
         const total = res.subs.reduce(
           (sum: number, sub: Expense) => sum + Number(sub.amount),
           0,
         );
         setSubscriptionTotal(total);
+      }
+
+      const bud = await getBudget();
+      if (bud?.budgets) {
+        const tot = bud.budgets.reduce((sum, item) => sum + item.budget, 0);
+        const spent = bud.budgets.reduce((sum, item) => sum + item.spent, 0);
+        setTotalBudget(tot);
+        setTotalSpent(spent);
       }
     })();
   }, []);
@@ -64,7 +69,6 @@ export default function Dashboard() {
       const startDate = dayjs().subtract(1, "month");
 
       const res = await getExpenses(startDate, endDate);
-
       if (res?.expenses) {
         setExpenses(res.expenses);
       }
@@ -72,6 +76,20 @@ export default function Dashboard() {
   }, []);
 
   return (
+    <>
+    {budgetRemaining < 0 && (
+      <div className="mb-8 bg-red-50 border-4 border-red-800 p-4 flex items-center justify-between">
+        <div className="flex items-center gap-3">
+          <AlertTriangle className="w-6 h-6 text-red-800" />
+          <div>
+            <h3 className="text-red-800 font-bold text-lg">Budget Exceeded</h3>
+            <p className="text-red-600 text-sm">
+              You are over your monthly budget by ${Math.abs(budgetRemaining).toFixed(2)}.
+            </p>
+          </div>
+        </div>
+      </div>
+    )}
     <div className="min-h-screen bg-gray-100">
       <div className="max-w-7xl mx-auto px-6 py-8">
         <div className="mb-8">
@@ -163,5 +181,6 @@ export default function Dashboard() {
         </div>
       </div>
     </div>
+    </>
   );
 }

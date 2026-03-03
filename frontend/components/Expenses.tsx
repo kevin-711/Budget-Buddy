@@ -119,16 +119,31 @@ export default function Expenses() {
       return;
     }
     const date = selectedDate.toDate();
-    const expense = await addExpense(name, amount, category, date);
-    if (expense) {
-      setMessage("Successfully added expense!");
-      setUpdate(prevUpdate => prevUpdate + 1);
+    try {
+      const expense = await addExpense(name, amount, category, date);
+      if (expense) {
+        setMessage("Successfully added expense!");
+        setUpdate(prevUpdate => prevUpdate + 1);
+      }
+      else{
+        setMessage("Couldn't add expense.");
+      }
+      handleClose();
+      setMesDialog(true);
     }
-    else{
-      setMessage("Couldn't add expense.");
+    catch (err: any) {
+      console.log(err);
+
+      if (err.message) {
+        setMessage(err.message);
+      } else if (err?.errors) {
+        setMessage(err.errors[0]?.msg);
+      } else {
+        setMessage("An unexpected error occurred.");
+      }
+      handleClose();
+      setMesDialog(true);
     }
-    handleClose();
-    setMesDialog(true);
   }
 
   const handleRegister = function () {

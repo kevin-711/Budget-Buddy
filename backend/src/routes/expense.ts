@@ -102,7 +102,7 @@ router.delete("/:id", isAuthenticated, async (req: Request, res: Response) => {
     }
 
     const deletedCount = await Expense.destroy({
-      where: { id, userEmail },
+      where: { id, userEmail }, individualHooks: true
     });
 
     if (!deletedCount) return res.status(404).json({ error: "Not found" });
