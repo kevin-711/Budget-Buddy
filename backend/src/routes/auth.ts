@@ -66,7 +66,7 @@ router.post(
       }
       return res
         .status(500)
-        .json({ error });
+        .json({ error: "Internal Server Error during signup" });
     }
   },
 );
