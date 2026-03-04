@@ -69,28 +69,6 @@ router.get("/", isAuthenticated, async (req: Request, res: Response) => {
   }
 });
 
-// Route: GET /api/expense/subscriptions
-router.get(
-  "/subscriptions",
-  isAuthenticated,
-  async (req: Request, res: Response) => {
-    try {
-      const userEmail = req.session.username!;
-      const { count, rows } = await Expense.findAndCountAll({
-        where: { userEmail, category: "Subscription" },
-        order: [["date", "DESC"]],
-      });
-
-      return res.status(200).json({ subs: rows, total: count });
-    } catch (error) {
-      console.error(error);
-      return res
-        .status(500)
-        .json({ error: "Failed to fetch subscription expenses" });
-    }
-  },
-);
-
 // Route: DELETE /api/expense/:id
 router.delete("/:id", isAuthenticated, async (req: Request, res: Response) => {
   try {
@@ -102,7 +80,8 @@ router.delete("/:id", isAuthenticated, async (req: Request, res: Response) => {
     }
 
     const deletedCount = await Expense.destroy({
-      where: { id, userEmail }, individualHooks: true
+      where: { id, userEmail },
+      individualHooks: true,
     });
 
     if (!deletedCount) return res.status(404).json({ error: "Not found" });
@@ -113,5 +92,49 @@ router.delete("/:id", isAuthenticated, async (req: Request, res: Response) => {
     return res.status(500).json({ error: "Failed to delete expense" });
   }
 });
+
+// Route: GET /api/expense/subscriptions --> should also do a calculation here
+router.get(
+  "/subscriptions",
+  isAuthenticated,
+  async (req: Request, res: Response) => {
+    try {
+      const userEmail = req.session.username; //email
+      const page = Number(req.query.page) || 1;
+      const pageSize = Number(req.query.pageSize) || 5;
+      const offset = (page - 1) * pageSize; //how many to skip
+      const totalMonthly = await Expense.sum("amount", {
+        where: { userEmail, category: "Subscription" },
+      });
+      if (!page && !pageSize) {
+        return res
+          .status(400)
+          .json({ error: "page number or size is missing" });
+      }
+      //this gets the subscription -> base on page
+      const { count, rows } = await Expense.findAndCountAll({
+        where: { userEmail, category: "Subscription" },
+        order: [["date", "DESC"]],
+        limit: pageSize,
+        offset,
+      });
+      const hasMore = offset + rows.length < count;
+
+      return res.status(200).json({
+        subs: rows, //new subs -> no more than 5
+        total: count, //how many subs
+        page,
+        pageSize,
+        hasMore,
+        totalMonthly,
+      });
+    } catch (error) {
+      console.error(error);
+      return res
+        .status(500)
+        .json({ error: "Failed to fetch subscription expenses" });
+    }
+  },
+);
 
 export default router;
