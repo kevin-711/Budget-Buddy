@@ -55,9 +55,7 @@ export default function Dashboard() {
       const bud = await getBudget();
       if (bud?.budgets) {
         const tot = bud.budgets.reduce((sum: number, item: BudgetProps) => sum + item.budget, 0);
-        const spent = bud.budgets.reduce((sum: number, item: BudgetProps) => sum + item.spent, 0);
         setTotalBudget(tot);
-        setTotalSpent(spent);
       }
     })();
   }, []);
@@ -70,13 +68,15 @@ export default function Dashboard() {
       const res = await getExpenses(startDate, endDate);
       if (res?.expenses) {
         setExpenses(res.expenses);
+        const spent = res.expenses.reduce((sum: number, item: Expense) => sum + item.amount, 0);
+        setTotalSpent(spent);
       }
     })();
   }, []);
 
   return (
     <>
-      {budgetRemaining < 0 && (
+      {totalBudget > 0 && budgetRemaining < 0 && (
         <div className="mb-8 bg-red-50 border-4 border-red-800 p-4 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <AlertTriangle className="w-6 h-6 text-red-800" />
@@ -118,7 +118,7 @@ export default function Dashboard() {
                     </span>
                   </div>
                   <div className={`text-2xl ${budgetColor}`}>
-                    ${budgetRemaining.toFixed(2)}
+                    {totalBudget > 0 ? `$ ${budgetRemaining.toFixed(2)}` : "N/A"}
                   </div>
                 </div>
 
