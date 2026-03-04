@@ -15,10 +15,12 @@ async function send(method: string, url: string, data?: unknown) {
 
   try {
     json = await res.json();
-  } catch {}
+  } 
+  catch {}
 
   if (!res.ok) {
     if (json?.error) {
+      console.log(json.error);
       throw new Error(json.error);
     }
     throw new Error("Request failed");
