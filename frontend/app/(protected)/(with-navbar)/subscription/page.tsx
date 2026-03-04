@@ -40,7 +40,6 @@ export default function Subscription() {
 
   const router = useRouter();
   const [subs, setSubs] = useState<Expense[]>([]);
-  const [subscriptionTotal, setSubscriptionTotal] = useState(0);
   const [update, setUpdate] = useState(0);
   const [message, setMessage] = useState("");
   const [mesDialog, setMesDialog] = useState(false);
@@ -49,11 +48,16 @@ export default function Subscription() {
   const [name, setName] = useState("");
   const [amount, setAmount] = useState("");
   const [date, setDate] = useState(dayjs().format("YYYY-MM-DD"));
-
   const handleOpen = () => setOpen(true);
   const handleClose = () => setOpen(false);
+  //page, pagesize
+  const [page, setPage] = useState(1);
 
-  const totalMonthly = subs.reduce((sum, sub) => sum + sub.amount, 0);
+  const pageSize = 5;
+  const [hasMore, setHasMore] = useState(true);
+  //total subs, monthly cost from backend ->
+  const [totalCount, setTotalCount] = useState(0);
+  const [totalMonthly, setTotalMonthly] = useState(0);
 
   const handleCloseMes = async function () {
     setMesDialog(false);
@@ -82,6 +86,7 @@ export default function Subscription() {
       }
       setMesDialog(true);
     } catch (err: any) {
+      //fix this -> messy
       console.log(err);
 
       if (err.message) {
@@ -125,20 +130,23 @@ export default function Subscription() {
       setMesDialog(true);
     }
   };
-
+  //get subscription on mount
   useEffect(() => {
     (async () => {
-      const res = await getSubscriptions();
-      if (res?.subs) {
-        setSubs(res.subs);
-        const total = res.subs.reduce(
-          (sum: number, sub: Expense) => sum + Number(sub.amount),
-          0,
-        );
-        setSubscriptionTotal(total);
-      }
+      try {
+        const res = await getSubscriptions(page, pageSize);
+        if (res?.subs) {
+          setSubs(res.subs);
+          setHasMore(Boolean(res.hasMore));
+          setTotalCount(res.total);
+          setTotalMonthly(res.totalMonthly);
+        } else {
+          setSubs([]);
+          setHasMore(false);
+        }
+      } catch (error) {}
     })();
-  }, [update]);
+  }, [page, update]);
 
   return (
     <>
@@ -160,7 +168,7 @@ export default function Subscription() {
           <Button onClick={handleCloseMes}>Close</Button>
         </DialogActions>
       </Dialog>
-
+      {/* sub form */}
       <Dialog //form cycled from other screen -> catagory is locked
         open={open}
         onClose={handleClose}
@@ -289,7 +297,7 @@ export default function Subscription() {
                   <div className="text-sm text-gray-500 mb-1">
                     Total Subscriptions
                   </div>
-                  <div className="text-2xl text-gray-800">{subs.length}</div>
+                  <div className="text-2xl text-gray-800">{totalCount}</div>
                 </div>
                 <div>
                   <div className="text-sm text-gray-500 mb-1">Monthly Cost</div>
@@ -357,9 +365,30 @@ export default function Subscription() {
               ))}
             </div>
 
-            {/* Footer Note */}
             <div className="mt-8 text-center text-sm text-gray-500">
               Tip: Cancel unused subscriptions to save money
+            </div>
+            <div className="mt-6 flex justify-center items-center gap-4">
+              <button
+                onClick={() => setPage((p) => Math.max(1, p - 1))}
+                disabled={page === 1}
+                className="border-2 border-gray-800 px-6 py-2 disabled:border-gray-300 disabled:text-gray-400"
+              >
+                Previous
+              </button>
+
+              <span className="text-gray-600">
+                Page {page} / {Math.max(1, Math.ceil(totalCount / pageSize))}{" "}
+                {/* max 1, round nearest integer */}
+              </span>
+
+              <button
+                onClick={() => hasMore && setPage((p) => p + 1)}
+                disabled={!hasMore}
+                className="border-2 border-gray-800 px-6 py-2 disabled:border-gray-300 disabled:text-gray-400"
+              >
+                Next
+              </button>
             </div>
           </div>
         </div>

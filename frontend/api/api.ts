@@ -80,8 +80,8 @@ export function deleteExpense(id: string) {
   return send("DELETE", `/api/expense/${id}/`);
 }
 
-export function getSubscriptions() {
-  return send("GET", `/api/expense/subscriptions`);
+export function getSubscriptions(page: number, limit: number) {
+  return send("GET", `/api/expense/subscriptions?page=${page}&limit=${limit}`);
 }
 
 export function getUser() {
