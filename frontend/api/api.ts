@@ -1,8 +1,10 @@
 import "dotenv/config";
 import { Dayjs } from "dayjs";
 
+const api = "http://localhost:4000"; //TAKE THIS OUTTT dont merge it
+
 async function send(method: string, url: string, data?: unknown) {
-  const res = await fetch(`${process.env.NEXT_PUBLIC_BACKEND}${url}`, {
+  const res = await fetch(`${api}${url}`, {
     method,
     headers: {
       "Content-Type": "application/json",
@@ -93,11 +95,11 @@ export function updateProfileType(profileType: string) {
 }
 
 export function addBudget(category: string, budget: number) {
-  return send("POST", `/api/budget`, {category, budget});
+  return send("POST", `/api/budget`, { category, budget });
 }
 
 export function editBudget(category: string, budget: number) {
-  return send("PATCH", `/api/budget`, {category, budget});
+  return send("PATCH", `/api/budget`, { category, budget });
 }
 
 export function getBudget() {

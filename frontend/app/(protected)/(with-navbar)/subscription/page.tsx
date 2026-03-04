@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState, useEffect } from "react";
 import { Plus, X } from "lucide-react";
 import { Expense } from "../../../types/types";
-import { getSubscriptions, deleteExpense } from "@/api/api";
+import { getSubscriptions, deleteExpense, addExpense } from "@/api/api";
 import {
   Button,
   Dialog,
@@ -13,24 +13,63 @@ import {
   DialogActions,
 } from "@mui/material";
 import dayjs from "dayjs";
+import Autocomplete from "@mui/material/Autocomplete";
+import TextField from "@mui/material/TextField";
 
 export default function Subscription() {
+  const popularSubscriptions = [
+    "Netflix",
+    "Spotify",
+    "Apple Music",
+    "YouTube Premium",
+    "Amazon Prime",
+    "Disney+",
+    "Hulu",
+    "Crave",
+    "TSN",
+    "DAZN",
+    "iCloud",
+    "Google One",
+    "Dropbox",
+    "Microsoft 365",
+    "Adobe Creative Cloud",
+    "Notion",
+    "Canva",
+    "ChatGPT Plus",
+  ];
+
   const router = useRouter();
   const [subs, setSubs] = useState<Expense[]>([]);
   const [subscriptionTotal, setSubscriptionTotal] = useState(0);
   const [update, setUpdate] = useState(0);
   const [message, setMessage] = useState("");
   const [mesDialog, setMesDialog] = useState(false);
+  //subscription form
+  const [open, setOpen] = useState(false);
+  const [name, setName] = useState("");
+  const [amount, setAmount] = useState("");
+  const [date, setDate] = useState(dayjs().format("YYYY-MM-DD"));
 
-  const handleSelect = (path: string) => {
-    router.push(path);
-  };
+  const handleOpen = () => setOpen(true);
+  const handleClose = () => setOpen(false);
 
   const totalMonthly = subs.reduce((sum, sub) => sum + sub.amount, 0);
 
   const handleCloseMes = async function () {
     setMesDialog(false);
   };
+
+  function getIconUrl(name?: string) {
+    if (!name) return null;
+
+    const slug = name
+      .toLowerCase()
+      .replace(/\+/g, "plus")
+      .replace(/\s+/g, "")
+      .replace(/\./g, "");
+
+    return `https://cdn.jsdelivr.net/npm/simple-icons@v11/icons/${slug}.svg`;
+  }
 
   const handleDelete = async function (id: number) {
     try {
@@ -52,6 +91,37 @@ export default function Subscription() {
       } else {
         setMessage("An unexpected error occurred.");
       }
+      setMesDialog(true);
+    }
+  };
+
+  const handleSave = async () => {
+    try {
+      if (!name.trim() || !amount || !date) {
+        setMessage("Please fill in name, amount, and date.");
+        setMesDialog(true);
+        return;
+      }
+
+      await addExpense(
+        name.trim(),
+        Number(amount),
+        "Subscription",
+        new Date(date),
+      );
+
+      setMessage("Successfully added subscription!");
+      setMesDialog(true);
+
+      setUpdate((prev) => prev + 1);
+
+      setName("");
+      setAmount("");
+      setDate(dayjs().format("YYYY-MM-DD"));
+      handleClose();
+    } catch (err: any) {
+      console.log(err);
+      setMessage(err?.message || "Failed to add subscription.");
       setMesDialog(true);
     }
   };
@@ -90,6 +160,113 @@ export default function Subscription() {
           <Button onClick={handleCloseMes}>Close</Button>
         </DialogActions>
       </Dialog>
+
+      <Dialog //form cycled from other screen -> catagory is locked
+        open={open}
+        onClose={handleClose}
+        maxWidth="md"
+        PaperProps={{
+          sx: {
+            width: "600px",
+            border: "2px solid #222d3a",
+          },
+        }}
+      >
+        <DialogContent className="flex flex-col gap-6  p-6">
+          <h2 className="text-2xl font-semibold text-gray-800 text-center">
+            Add Subscription
+          </h2>
+
+          <div className="flex flex-col gap-1">
+            <label className="text-sm text-gray-600 font-medium">Name</label>
+            <Autocomplete
+              freeSolo //can type outside of sug
+              options={popularSubscriptions} //sug list
+              value={name}
+              onInputChange={(_, newValue) => setName(newValue)} //change sug every letter
+              renderInput={(params) => (
+                <TextField
+                  {...params} //stuff for autocomplete drop down to work
+                  placeholder="subscription name"
+                  variant="outlined"
+                  sx={{
+                    "& .MuiOutlinedInput-root": {
+                      borderRadius: 0,
+                      fontSize: "1.125rem",
+                      "& fieldset": { borderColor: "#4b5563" },
+                      "&:hover fieldset": { borderColor: "#1f2937" },
+                      "&.Mui-focused fieldset": { borderColor: "#1f2937" },
+                    },
+                  }}
+                />
+              )}
+            />
+          </div>
+
+          <div className="flex flex-col gap-1">
+            <label className="text-sm text-gray-600 font-medium">
+              Amount ($)
+            </label>
+            <input
+              type="number"
+              value={amount}
+              onChange={(e) => setAmount(e.target.value)}
+              className="border-2 border-gray-400 px-4 py-3 text-lg focus:border-gray-800 outline-none"
+            />
+          </div>
+
+          <div className="flex flex-col gap-1">
+            <label className="text-sm text-gray-600 font-medium">
+              Billing Date
+            </label>
+            <input
+              type="date"
+              value={date}
+              onChange={(e) => setDate(e.target.value)}
+              className="border-2 border-gray-400 px-4 py-3 text-lg focus:border-gray-800 outline-none"
+            />
+          </div>
+        </DialogContent>
+
+        <DialogActions className="px-6 pb-6 flex gap-3">
+          <Button
+            onClick={handleClose}
+            sx={{
+              flex: 1,
+              borderRadius: 0,
+              border: "2px solid #222d3a",
+              color: "#222d3a",
+              fontWeight: "bold",
+              py: 1.5,
+              "&:hover": {
+                backgroundColor: "#f5f5f5",
+                border: "2px solid #222d3a",
+              },
+            }}
+            variant="outlined"
+          >
+            CANCEL
+          </Button>
+
+          <Button
+            type="button"
+            onClick={handleSave}
+            sx={{
+              flex: 1,
+              borderRadius: 0,
+              backgroundColor: "#222d3a",
+              color: "#ffffff",
+              fontWeight: "bold",
+              py: 1.5,
+              "&:hover": { backgroundColor: "#1a222c" },
+            }}
+            variant="contained"
+            disableElevation
+          >
+            SAVE
+          </Button>
+        </DialogActions>
+      </Dialog>
       <div className="min-h-screen bg-gray-100">
         {/* Main Content */}
         <div className="max-w-7xl mx-auto px-6 py-8">
@@ -98,7 +275,7 @@ export default function Subscription() {
               <h1 className="text-2xl text-gray-800">Your Subscriptions</h1>
               <button
                 className="flex items-center gap-2 border-2 border-gray-800 bg-gray-800 text-white px-6 py-3 hover:bg-gray-700"
-                onClick={() => handleSelect("/expenses")}
+                onClick={handleOpen}
               >
                 <Plus className="w-5 h-5" />
                 ADD SUBSCRIPTION
@@ -139,7 +316,22 @@ export default function Subscription() {
                   <div className="flex-1">
                     <div className="flex items-center gap-4">
                       <div>
-                        <div className="text-gray-800">{subscription.name}</div>
+                        <div className="flex items-center gap-3">
+                          <img
+                            src={
+                              getIconUrl(subscription.name) ??
+                              "/icons/default-subscription.svg"
+                            }
+                            className="w-5 h-5"
+                            onError={(e) =>
+                              (e.currentTarget.style.display = "none")
+                            }
+                            alt=""
+                          />
+                          <div className="text-gray-800">
+                            {subscription.name}
+                          </div>
+                        </div>
                         <div className="text-sm text-gray-500">
                           Next billing:{" "}
                           {dayjs(subscription.date)
