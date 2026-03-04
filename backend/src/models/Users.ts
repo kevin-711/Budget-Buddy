@@ -21,7 +21,7 @@ User.init(
       allowNull: false,
       primaryKey: true,
       unique: true,
-      validate: { isEmail: true },
+      validate: { isEmail: { msg: "Please enter a valid email address." } },
     },
     fullName: {
       type: DataTypes.STRING,

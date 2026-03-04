@@ -15,7 +15,8 @@ const router = express.Router();
 // Route: post /api/signup/ -> register
 router.post(
   "/signup/",
-
+  validateRegistration,
+  handleValidationErrors,
   async (req: Request, res: Response) => {
     try {
       const { name, email, password, profileType } = req.body;
@@ -56,8 +57,13 @@ router.post(
       );
 
       return res.status(201).json({ email: newUser.email });
-    } catch (error) {
+    } catch (error: any) {
       console.error(error);
+      if (error.name === "SequelizeValidationError" || error.name === "SequelizeUniqueConstraintError") {
+        return res
+          .status(400)
+          .json({ error: error.errors[0].message });
+      }
       return res
         .status(500)
         .json({ error: "Internal Server Error during signup" });
