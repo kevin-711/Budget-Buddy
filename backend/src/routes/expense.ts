@@ -101,7 +101,7 @@ router.get(
     try {
       const userEmail = req.session.username; //email
       const page = Number(req.query.page) || 1;
-      const pageSize = Number(req.query.pageSize) || 5;
+      const pageSize = Number(req.query.pageSize) || 10;
       const offset = (page - 1) * pageSize; //how many to skip
       const totalMonthly = await Expense.sum("amount", {
         where: { userEmail, category: "Subscription" },
