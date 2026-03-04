@@ -81,7 +81,10 @@ export function deleteExpense(id: string) {
 }
 
 export function getSubscriptions(page: number, limit: number) {
-  return send("GET", `/api/expense/subscriptions?page=${page}&limit=${limit}`);
+  return send(
+    "GET",
+    `/api/expense/subscriptions?page=${page}&pageSize=${limit}`,
+  );
 }
 
 export function getUser() {

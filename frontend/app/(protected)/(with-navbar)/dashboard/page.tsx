@@ -39,7 +39,7 @@ export default function Dashboard() {
   }
   //sub mount, sub related stuff
   const [page, setPage] = useState(1);
-  const pageSize = 5;
+  const pageSize = 7;
   const [hasMore, setHasMore] = useState(true);
   const [subs, setSubs] = useState<Expense[]>([]);
   const [subscriptionTotal, setSubscriptionTotal] = useState(0);
@@ -60,6 +60,7 @@ export default function Dashboard() {
     (async () => {
       const res = await getSubscriptions(page, pageSize);
       if (res?.subs) {
+        //catch error?
         setSubs((prev) => (page === 1 ? res.subs : [...prev, ...res.subs])); //not page then add the nre sub to the list
         setHasMore(res.hasMore);
         setTotalCount(res.total);
