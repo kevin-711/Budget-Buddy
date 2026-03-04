@@ -1,10 +1,8 @@
 import "dotenv/config";
 import { Dayjs } from "dayjs";
 
-const api = "http://localhost:4000"; //TAKE THIS OUTTT dont merge it
-
 async function send(method: string, url: string, data?: unknown) {
-  const res = await fetch(`${api}${url}`, {
+  const res = await fetch(`${process.env.NEXT_PUBLIC_BACKEND}${url}`, {
     method,
     headers: {
       "Content-Type": "application/json",
@@ -105,3 +103,4 @@ export function editBudget(category: string, budget: number) {
 export function getBudget() {
   return send("GET", `/api/budget`);
 }
+
