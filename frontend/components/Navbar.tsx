@@ -2,11 +2,25 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useState, useEffect } from "react";
+import { getUser } from "@/api/api"; 
 
-//logout -> change to logout page -> handles logout
-//Here fetch user that is in session -> if not kick them out
 export default function Navbar({ username }: { username: string }) {
   const pathname = usePathname();
+  const [profileType, setProfileType] = useState<string>("");
+
+  useEffect(() => {
+    (async () => {
+      try {
+        const user = await getUser();
+        if (user && user.profileType) {
+          setProfileType(user.profileType);
+        }
+      } catch (error) {
+        console.error("Failed to fetch user profile", error);
+      }
+    })();
+  }, []);
 
   const linkStyle = (path: string) =>
     `px-4 py-2 border-2 ${
@@ -27,6 +41,7 @@ export default function Navbar({ username }: { username: string }) {
             <Link href="/dashboard" className={linkStyle("/dashboard")}>
               Dashboard
             </Link>
+            
             <Link href="/subscription" className={linkStyle("/subscription")}>
               Subscriptions
             </Link>
@@ -38,6 +53,12 @@ export default function Navbar({ username }: { username: string }) {
             <Link href="/expenses" className={linkStyle("/expenses")}>
               Expenses
             </Link>
+
+            {(profileType === 'Student' || profileType === 'University Students') && (
+              <Link href="/tuition" className={linkStyle("/tuition")}>
+                Tuition
+              </Link>
+            )}
 
             <Link href="/profile" className={linkStyle("/profile")}>
               Profile

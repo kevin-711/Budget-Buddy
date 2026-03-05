@@ -1,7 +1,7 @@
 "use client";
 import { useRouter } from "next/navigation";
 import { useState, useEffect } from "react";
-import { AlertTriangle } from "lucide-react";
+import { AlertTriangle, GraduationCap } from "lucide-react";
 
 import dayjs from "dayjs";
 
@@ -13,7 +13,7 @@ import {
   TrendingUp,
 } from "lucide-react";
 
-import { getSubscriptions, getExpenses, getBudget } from "@/api/api";
+import { getSubscriptions, getExpenses, getBudget, getUser } from "@/api/api";
 import { Expense, BudgetProps } from "../../../types/types";
 import DataInsights from "./dataInsights/DataInsights";
 
@@ -22,6 +22,7 @@ export default function Dashboard() {
   const [expenses, setExpenses] = useState<Expense[]>([]);
   const [totalBudget, setTotalBudget] = useState(0);
   const [totalSpent, setTotalSpent] = useState(0);
+  const [profileType, setProfileType] = useState<string>("Student");
 
   const handleSelect = (path: string) => {
     router.push(path);
@@ -37,7 +38,7 @@ export default function Dashboard() {
   } else if (percentUsed >= 0.6) {
     budgetColor = "text-orange-500";
   }
-  //sub mount, sub related stuff
+
   const [page, setPage] = useState(1);
   const pageSize = 7;
   const [hasMore, setHasMore] = useState(true);
@@ -46,7 +47,6 @@ export default function Dashboard() {
   const [totalCount, setTotalCount] = useState(0);
   const [isLoading, setIsLoading] = useState(false);
 
-  //this detect if user is reaching the end of a scroll
   const handleScroll = (e: React.UIEvent<HTMLDivElement>) => {
     const { scrollTop, clientHeight, scrollHeight } = e.currentTarget;
     if (scrollHeight - scrollTop <= clientHeight + 5) {
@@ -58,10 +58,22 @@ export default function Dashboard() {
 
   useEffect(() => {
     (async () => {
+      try {
+        const user = await getUser();
+        if (user && user.profileType) {
+          setProfileType(user.profileType);
+        }
+      } catch (error) {
+        console.error("Failed to fetch user profile", error);
+      }
+    })();
+  }, []);
+
+  useEffect(() => {
+    (async () => {
       const res = await getSubscriptions(page, pageSize);
       if (res?.subs) {
-        //catch error?
-        setSubs((prev) => (page === 1 ? res.subs : [...prev, ...res.subs])); //not page then add the nre sub to the list
+        setSubs((prev) => (page === 1 ? res.subs : [...prev, ...res.subs]));
         setHasMore(res.hasMore);
         setTotalCount(res.total);
         setSubscriptionTotal(res.totalMonthly);
@@ -161,15 +173,14 @@ export default function Dashboard() {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+          <div className={`grid grid-cols-1 ${profileType === 'Student' || profileType === 'University Students' ? 'lg:grid-cols-3' : 'lg:grid-cols-2'} gap-8 mb-8`}>
             <DataInsights />
-            {/* Subscriptions */}
+            
             <div className="bg-white border-4 border-gray-800 p-6 flex flex-col">
               <h2 className="text-lg text-gray-800 mb-4">
                 Active Subscriptions
               </h2>
 
-              {/* Subscriptions scrolling */}
               <div
                 className="space-y-3 max-h-[550px] overflow-y-auto pr-2"
                 onScroll={handleScroll}
@@ -208,6 +219,28 @@ export default function Dashboard() {
                 </span>
               </div>
             </div>
+
+            {(profileType === 'Student' || profileType === 'University Students') && (
+              <div className="bg-white border-4 border-gray-800 p-6 flex flex-col">
+                <div className="flex items-center gap-3 mb-4">
+                  <GraduationCap className="w-6 h-6 text-gray-800" />
+                  <h2 className="text-lg text-gray-800">Tuition & Education</h2>
+                </div>
+                <div className="border-2 border-gray-400 p-4 flex flex-col flex-grow">
+                  <div className="flex justify-between items-center mb-2">
+                    <span className="font-bold text-gray-800">Winter 2026 Semester</span>
+                    <span className="text-sm font-bold text-blue-600">Expected Grad: 2027</span>
+                  </div>
+                  <div className="text-sm text-gray-600 mb-4">
+                    Currently tracking course expenses for: <span className="font-semibold text-gray-800">CSCC69, CSCC01</span>
+                  </div>
+                  <div className="flex items-center justify-between border-t-2 border-dashed border-gray-300 pt-3 mt-auto">
+                    <span className="text-gray-500">Total Education Spent</span>
+                    <span className="text-xl font-bold text-gray-800">$0.00</span>
+                  </div>
+                </div>
+              </div>
+            )}
           </div>
 
           <div className="flex gap-4 justify-center">

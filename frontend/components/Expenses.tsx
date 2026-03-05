@@ -1,6 +1,6 @@
 'use client';
 
-import { Stack, Button, Typography, TextField } from '@mui/material';
+import { Stack, Button, Typography, TextField, MenuItem } from '@mui/material';
 import AddIcon from '@mui/icons-material/Add'
 import DialogTitle from '@mui/material/DialogTitle';
 import DialogContent from '@mui/material/DialogContent';
@@ -27,18 +27,18 @@ const Subtitle = styled(Typography)(({ theme }) => ({
 }));
 
 const AddButton = styled(Button)(({ theme }) => ({
-  backgroundColor: "#1f2937", // Dark navy/charcoal background
+  backgroundColor: "#1f2937",
   color: "#FFFFFF",
   padding: "10px 24px",
   borderRadius: "4px",
-  textTransform: "none", // Keeps text as "Add Expense" instead of "ADD EXPENSE"
+  textTransform: "none",
   fontWeight: 600,
   fontSize: "1rem",
   display: "flex",
   alignItems: "center",
   gap: "8px",
   '&:hover': {
-    backgroundColor: "#111827", // Slightly darker on hover
+    backgroundColor: "#111827",
   },
 }));
 
@@ -83,12 +83,11 @@ interface ExpenseProps {
 }
 
 export default function Expenses() {
-
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const nameRef = useRef<HTMLInputElement>(null);
   const amountRef = useRef<HTMLInputElement>(null);
-  const categoryRef = useRef<HTMLInputElement>(null);
+  const [category, setCategory] = useState("");
   const [mesDialog, setMesDialog] = useState(false);
   const [message, setMessage] = useState("");
   const [selectedDate, setSelectedDate] = useState<Dayjs | null>(dayjs());
@@ -109,29 +108,33 @@ export default function Expenses() {
 
   const handleSubmit = async function (e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    const formData = new FormData(e.currentTarget);
     const name = nameRef.current?.value || "";
     const amount = Number(amountRef.current?.value) || 0;
-    const category = categoryRef.current?.value || "";
+    
     if (!selectedDate) {
       setMessage("Please select a date.");
       setMesDialog(true);
       return;
     }
+
+    if (!category) {
+      setMessage("Please select a category.");
+      setMesDialog(true);
+      return;
+    }
+
     const date = selectedDate.toDate();
     try {
       const expense = await addExpense(name, amount, category, date);
       if (expense) {
         setMessage("Successfully added expense!");
         setUpdate(prevUpdate => prevUpdate + 1);
-      }
-      else{
+      } else {
         setMessage("Couldn't add expense.");
       }
       handleClose();
       setMesDialog(true);
-    }
-    catch (err: any) {
+    } catch (err: any) {
       console.log(err);
 
       if (err.message) {
@@ -146,14 +149,6 @@ export default function Expenses() {
     }
   }
 
-  const handleRegister = function () {
-    router.push("/register");
-  }
-
-  const handleLogin = function () {
-    router.push("/login");
-  }
-
   useEffect(function () {
     (async () => {
       const e = await getExpenses();
@@ -165,7 +160,7 @@ export default function Expenses() {
 
   return (
     <>
-    <Dialog
+      <Dialog
         open={mesDialog}
         onClose={handleCloseMes}
         PaperProps={{
@@ -185,7 +180,8 @@ export default function Expenses() {
           <Button onClick={handleCloseMes}>Close</Button>
         </DialogActions>
       </Dialog>
-    <Dialog
+      
+      <Dialog
         open={open}
         onClose={handleClose}
         maxWidth="md"
@@ -202,80 +198,88 @@ export default function Expenses() {
           {"Add an Expense"}
         </DialogTitle>
         <form onSubmit={handleSubmit}>
-        <DialogContent sx={{ display: 'flex', flexDirection: 'column', gap: 0.5, mt: 1 }}>
-          <Stack spacing={0.5}>
-            <Typography variant="caption" fontWeight="bold">Name</Typography>
-            <DialogField placeholder="Select name" required variant="outlined" inputRef={nameRef} />
-          </Stack>
-          <Stack spacing={0.5}>
-            <Typography variant="caption" fontWeight="bold">Amount ($)</Typography>
-            <DialogField placeholder="0.00" variant="outlined" required inputRef={amountRef} />
-          </Stack>
-          <Stack spacing={0.5}>
-            <Typography variant="caption" fontWeight="bold">Category</Typography>
-            <DialogField placeholder="Select category" variant="outlined" required inputRef={categoryRef} />
-          </Stack>
-          <Stack spacing={0.5}>
-            <Typography variant="caption" fontWeight="bold">Date</Typography>
-            <LocalizationProvider dateAdapter={AdapterDayjs}>
-              <DatePicker
-                value={selectedDate}
-                onChange={(newValue) => setSelectedDate(newValue)}
-                slotProps={{
-                  textField: {
-                    variant: 'outlined',
-                    placeholder: 'MM/DD/YYYY',
-                    fullWidth: true,
-                    sx: {
-                      "& .MuiOutlinedInput-root": {
-                        borderRadius: '0px',
-                        "& fieldset": { borderColor: "#bdc3c7" },
-                        "&:hover fieldset": { borderColor: "#222d3a" },
-                        "&.Mui-focused fieldset": { borderColor: "#222d3a" },
+          <DialogContent sx={{ display: 'flex', flexDirection: 'column', gap: 0.5, mt: 1 }}>
+            <Stack spacing={0.5}>
+              <Typography variant="caption" fontWeight="bold">Name</Typography>
+              <DialogField placeholder="Enter expense name" required variant="outlined" inputRef={nameRef} />
+            </Stack>
+            <Stack spacing={0.5}>
+              <Typography variant="caption" fontWeight="bold">Amount ($)</Typography>
+              <DialogField placeholder="0.00" variant="outlined" required inputRef={amountRef} type="number" inputProps={{ step: "0.01" }} />
+            </Stack>
+            <Stack spacing={0.5}>
+              <Typography variant="caption" fontWeight="bold">Category</Typography>
+              <DialogField 
+                select 
+                value={category}
+                onChange={(e) => setCategory(e.target.value)}
+                required 
+                variant="outlined"
+              >
+                <MenuItem value="Food">Food</MenuItem>
+                <MenuItem value="Transport">Transport</MenuItem>
+                <MenuItem value="Subscription">Subscription</MenuItem>
+                <MenuItem value="Tuition">Tuition</MenuItem>
+                <MenuItem value="Entertainment">Entertainment</MenuItem>
+                <MenuItem value="Shopping">Shopping</MenuItem>
+                <MenuItem value="Other">Other</MenuItem>
+              </DialogField>
+            </Stack>
+            <Stack spacing={0.5}>
+              <Typography variant="caption" fontWeight="bold">Date</Typography>
+              <LocalizationProvider dateAdapter={AdapterDayjs}>
+                <DatePicker
+                  value={selectedDate}
+                  onChange={(newValue) => setSelectedDate(newValue)}
+                  slotProps={{
+                    textField: {
+                      variant: 'outlined',
+                      placeholder: 'MM/DD/YYYY',
+                      fullWidth: true,
+                      sx: {
+                        "& .MuiOutlinedInput-root": {
+                          borderRadius: '0px',
+                          "& fieldset": { borderColor: "#bdc3c7" },
+                          "&:hover fieldset": { borderColor: "#222d3a" },
+                          "&.Mui-focused fieldset": { borderColor: "#222d3a" },
+                        }
                       }
-                    }
-                  },
-                }}
-              />
-            </LocalizationProvider>
-          </Stack>
-        </DialogContent>
-        <DialogActions sx={{ p: 3, gap: 2 }}>
-          <PrimaryButton type="submit">SAVE</PrimaryButton>
-          <SecondaryButton onClick={handleClose}>CANCEL</SecondaryButton>
-        </DialogActions>
-      </form>
+                    },
+                  }}
+                />
+              </LocalizationProvider>
+            </Stack>
+          </DialogContent>
+          <DialogActions sx={{ p: 3, gap: 2 }}>
+            <PrimaryButton type="submit">SAVE</PrimaryButton>
+            <SecondaryButton onClick={handleClose}>CANCEL</SecondaryButton>
+          </DialogActions>
+        </form>
       </Dialog>
-    <Stack 
-      sx={{ height: '100vh' }}
-      spacing={5}>
-      <Stack 
-        justifyContent="center" 
-        alignItems="center" 
-        sx={{ textAlign: 'center' }}
-        spacing={5}
-      >
-        <Stack spacing={10}> 
-          <Title>Expenses</Title>
-          <AddButton onClick={handleOpen} startIcon={<AddIcon sx={{ fontSize: 24 }} />}> Add Expense </AddButton>
+      
+      <Stack sx={{ height: '100vh' }} spacing={5}>
+        <Stack justifyContent="center" alignItems="center" sx={{ textAlign: 'center' }} spacing={5}>
+          <Stack spacing={10}> 
+            <Title>Expenses</Title>
+            <AddButton onClick={handleOpen} startIcon={<AddIcon sx={{ fontSize: 24 }} />}> Add Expense </AddButton>
+          </Stack>
+        </Stack>
+        <Stack spacing={2} alignItems="center" sx={{ width: '100%', mt: 5 }}>
+          {expenses.map((exp) => (
+            <ExpenseCard 
+              key={exp.id}
+              id={exp.id}
+              name={exp.name}
+              amount={exp.amount}
+              category={exp.category}
+              date={exp.date}
+              setUpdate={setUpdate}
+              setMesDialog={setMesDialog}
+              setMessage={setMessage}
+            />
+          ))}
         </Stack>
       </Stack>
-      <Stack spacing={2} alignItems="center" sx={{ width: '100%', mt: 5 }}>
-        {expenses.map((exp) => (
-          <ExpenseCard 
-            key={exp.id}
-            id={exp.id}
-            name={exp.name}
-            amount={exp.amount}
-            category={exp.category}
-            date={exp.date}
-            setUpdate={setUpdate}
-            setMesDialog={setMesDialog}
-            setMessage={setMessage}
-          />
-        ))}
-      </Stack>
-    </Stack>
     </>
   );
 }
