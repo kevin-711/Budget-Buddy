@@ -93,6 +93,8 @@ const CATEGORY_OPTIONS = [
   "Other",
 ]
 
+type CategoryOption = typeof CATEGORY_OPTIONS[number];
+
 interface ExpenseProps {
   id: string;
   name: string;
