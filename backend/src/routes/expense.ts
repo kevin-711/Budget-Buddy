@@ -5,6 +5,36 @@ import { Op } from "sequelize";
 
 const router = express.Router();
 
+// Route: PUT /api/expense/:id
+router.put("/:id", isAuthenticated, async (req: Request, res: Response) => {
+  try {
+    const userEmail = req.session.username!;
+    const { id } = req.params;
+    const { amount, name, category, date } = req.body;
+
+    if (!id) {
+      return res.status(400).json({ error: "Missing expense ID" });
+    }
+
+    // Find the specific expense belonging to the logged-in user
+    const expense = await Expense.findOne({
+      where: { id, userEmail },
+    });
+
+    if (!expense) {
+      return res.status(404).json({ error: "Expense not found or unauthorized to edit" });
+    }
+
+    // Update the record with new values provided in the request body
+    await expense.update({ amount, name, category, date });
+
+    return res.status(200).json({ expense });
+  } catch (error) {
+    console.error(error);
+    return res.status(500).json({ error: "Failed to update expense" });
+  }
+});
+
 // Route: POST /api/expense/
 router.post("/", isAuthenticated, async (req: Request, res: Response) => {
   try {

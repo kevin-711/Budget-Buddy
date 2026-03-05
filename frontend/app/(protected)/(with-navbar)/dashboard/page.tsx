@@ -204,7 +204,7 @@ export default function Dashboard() {
               <div className="mt-4 pt-4 border-t-2 border-gray-300 flex justify-between mt-auto">
                 <span className="text-gray-800">Total Monthly</span>
                 <span className="text-xl text-gray-800">
-                  ${subscriptionTotal.toFixed(2)}
+                  ${(subscriptionTotal || 0).toFixed(2)}
                 </span>
               </div>
             </div>
