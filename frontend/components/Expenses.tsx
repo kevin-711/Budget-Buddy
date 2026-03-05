@@ -83,20 +83,6 @@ const SecondaryButton = styled(Button)({
   "&:hover": { backgroundColor: "#f5f5f5" },
 });
 
-const CATEGORY_OPTIONS = [
-  "Food",
-  "Transportation",
-  "Rent",
-  "Utilities",
-  "Entertainment",
-  "Subscription",
-  "Shopping",
-  "Healthcare",
-  "Other",
-]
-
-type CategoryOption = typeof CATEGORY_OPTIONS[number];
-
 interface ExpenseProps {
   id: string;
   name: string;
@@ -110,7 +96,7 @@ export default function Expenses() {
   const [open, setOpen] = useState(false);
   const nameRef = useRef<HTMLInputElement>(null);
   const amountRef = useRef<HTMLInputElement>(null);
-  const [category, setCategory] = useState<CategoryOption>("Food");
+  const [category, setCategory] = useState<ExpenseCategory>("Food");
   const [mesDialog, setMesDialog] = useState(false);
   const [message, setMessage] = useState("");
   const [selectedDate, setSelectedDate] = useState<Dayjs | null>(dayjs());
@@ -237,7 +223,7 @@ export default function Expenses() {
                 onChange={(e) => setCategory(e.target.value as CategoryOption)}
                 displayEmpty
               >
-                {CATEGORY_OPTIONS.map((c) => (
+                {EXPENSE_CATEGORIES.map((c) => (
                   <MenuItem key={c} value={c}>
                     {c}
                   </MenuItem>
@@ -263,8 +249,9 @@ export default function Expenses() {
                         "&:hover fieldset": { borderColor: "#222d3a" },
                         "&.Mui-focused fieldset": { borderColor: "#222d3a" },
                       }
-                    },
-                  }}
+                    }
+                  }
+                }}
                 />
               </LocalizationProvider>
             </Stack>

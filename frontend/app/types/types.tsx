@@ -30,10 +30,14 @@ export interface BudgetProps {
 
 export const EXPENSE_CATEGORIES = [
   "Food",
-  "Transport",
-  "Subscription",
-  "Tuition",
+  "Transportation",
+  "Rent",
+  "Utilities",
   "Entertainment",
+  "Subscription",
   "Shopping",
-  "Other"
-];
+  "Healthcare",
+  "Other",
+]
+
+export type ExpenseCategory = typeof EXPENSE_CATEGORIES[number];

@@ -17,7 +17,7 @@ import {
 import { styled } from "@mui/material/styles";
 import Link from "next/link";
 import { BudgetProps } from "../../../types/types"
-import { addBudget, editBudget, getBudget } from "@/api/api";
+import { addBudget, editBudget, getBudget, deleteBudget } from "@/api/api";
 
 const DialogField = styled(TextField)({
   width: "100%",
@@ -53,8 +53,8 @@ const SecondaryButton = styled(Button)({
 
 export default function Budget() {
   const router = useRouter();
-  const categoryRef = useRef<HTMLInputElement>(null);
-  const budgetRef = useRef<HTMLInputElement>(null);
+  const [categoryValue, setCategoryValue] = useState("");
+  const [budgetValue, setBudgetValue] = useState<string>("");
   const [open, setOpen] = useState(false);
   const [budgets, setBudgets] = useState<BudgetProps[]>([]);
   const [totalBudget, setTotalBudget] = useState(0);
@@ -63,6 +63,8 @@ export default function Budget() {
   const [mesDialog, setMesDialog] = useState(false);
   const [message, setMessage] = useState("");
   const [exceed, setExceed] = useState(false);
+  const [mode, setMode] = useState<"add" | "edit">("add");
+  const [selectedCategory, setSelectedCategory] = useState<string>("");
 
   const handleClose = function () {
     setOpen(false);
@@ -80,18 +82,49 @@ export default function Budget() {
     router.push(path);
   };
 
+  const openAddDialog = function () {
+    setMode("add");
+    setCategoryValue("");
+    setBudgetValue("");
+    setOpen(true);
+  };
+
+  const openEditDialog = function (item: BudgetProps) {
+    setMode("edit");
+    setSelectedCategory(item.category);
+    setCategoryValue(item.category);
+    setBudgetValue(String(item.budget));
+    setOpen(true);
+  };
+
   const handleSubmit = async function (e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const formData = new FormData(e.currentTarget);
-    const budget = Number(budgetRef.current?.value) || 0;
-    const category = categoryRef.current?.value || "";
+    const category = categoryValue.trim();
+    const budget = Number(budgetValue);
+    if (!category || Number.isNaN(budget)) {
+      setMessage("Please enter a valid category and budget.");
+      setMesDialog(true);
+      return;
+    }
     try {
-      const bud = await addBudget(category, budget);
-      if (bud) {
-        setMessage("Successfully added budget!");
-        setUpdate((prevUpdate) => prevUpdate + 1);
-      } else {
-        setMessage("Couldn't add budget.");
+      if (mode === "add") {
+        const bud = await addBudget(category, budget);
+        if (bud) {
+          setMessage("Successfully added budget!");
+          setUpdate((prevUpdate) => prevUpdate + 1);
+        } else {
+          setMessage("Couldn't add budget.");
+        }
+      }
+      else {
+        const bud = await editBudget(category, budget);
+        if (bud) {
+          setMessage("Successfully updated budget!");
+          setUpdate((p) => p + 1);
+        } else {
+          setMessage("Couldn't update budget.");
+        }
       }
       handleClose();
       setMesDialog(true);
@@ -106,6 +139,19 @@ export default function Budget() {
         setMessage("An unexpected error occurred.");
       }
       handleClose();
+      setMesDialog(true);
+    }
+  };
+
+  const handleDelete = async function (deleteCategory: string) {
+    try {
+      await deleteBudget(deleteCategory);
+      setMessage("Budget deleted successfully.");
+      setUpdate((p) => p + 1);
+    } catch (err: any) {
+      setMessage(err?.message || "Failed to delete budget.");
+    } 
+    finally {
       setMesDialog(true);
     }
   };
@@ -167,7 +213,7 @@ export default function Budget() {
             justifyContent: "center",
           }}
         >
-          {"Edit Budgets"}
+          {mode === "add" ? "Add Budget" : "Edit Budget"}
         </DialogTitle>
         <form onSubmit={handleSubmit}>
           <DialogContent
@@ -181,7 +227,9 @@ export default function Budget() {
                 placeholder="Category"
                 required
                 variant="outlined"
-                inputRef={categoryRef}
+                value={categoryValue}
+                onChange={(e) => setCategoryValue(e.target.value)}
+                disabled={mode === "edit"}
               />
             </Stack>
             <Stack spacing={0.5}>
@@ -192,7 +240,8 @@ export default function Budget() {
                 placeholder="0.00"
                 required
                 variant="outlined"
-                inputRef={budgetRef}
+                value={budgetValue}
+                onChange={(e) => setBudgetValue(e.target.value)}
               />
             </Stack>
           </DialogContent>
@@ -281,6 +330,20 @@ export default function Budget() {
                           </div>
                         )}
                       </div>
+                        <div className="flex gap-2">
+                          <button
+                            onClick={() => openEditDialog(item)}
+                            className="border-2 border-gray-800 bg-white text-gray-800 px-3 py-1 hover:bg-gray-100 text-sm"
+                          >
+                            EDIT
+                          </button>
+                          <button
+                            onClick={() => handleDelete(item.category)}
+                            className="border-2 border-gray-800 bg-white text-gray-800 px-3 py-1 hover:bg-gray-100 text-sm"
+                          >
+                            DELETE
+                          </button>
+                        </div>
                       <div className="text-right">
                         {item.budget !== 0 &&
                           (item.exceeded ? (
@@ -321,13 +384,13 @@ export default function Budget() {
             {/* Action Buttons */}
             <div className="flex gap-4 justify-center mt-8">
               <button
-                onClick={() => handleOpen()}
+                onClick={openAddDialog}
                 className="border-4 border-gray-800 bg-gray-800 text-white px-8 py-4 hover:bg-gray-700"
               >
                 ADD BUDGET
               </button>
               <button
-                onClick={() => handleSelect("/add-expense")}
+                onClick={() => handleSelect("/expense")}
                 className="border-4 border-gray-800 bg-white text-gray-800 px-8 py-4 hover:bg-gray-100"
               >
                 ADD EXPENSE
