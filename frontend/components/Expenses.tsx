@@ -1,6 +1,6 @@
 'use client';
 
-import { Stack, Button, Typography, TextField } from '@mui/material';
+import { Stack, Button, Typography, TextField, Select, FormControl, MenuItem } from '@mui/material';
 import AddIcon from '@mui/icons-material/Add'
 import DialogTitle from '@mui/material/DialogTitle';
 import DialogContent from '@mui/material/DialogContent';
@@ -53,6 +53,14 @@ const DialogField = styled(TextField)({
   "& .MuiInputLabel-root": { color: "#333", fontWeight: 600 },
 });
 
+const DialogSelect = styled(Select)({
+  width: "100%",
+  borderRadius: "0px",
+  "& .MuiOutlinedInput-notchedOutline": { borderColor: "#bdc3c7" },
+  "&:hover .MuiOutlinedInput-notchedOutline": { borderColor: "#222d3a" },
+  "&.Mui-focused .MuiOutlinedInput-notchedOutline": { borderColor: "#222d3a" },
+});
+
 const PrimaryButton = styled(Button)({
   backgroundColor: "#222d3a",
   color: "#ffffff",
@@ -74,6 +82,17 @@ const SecondaryButton = styled(Button)({
   "&:hover": { backgroundColor: "#f5f5f5" },
 });
 
+const CATEGORY_OPTIONS = [
+  "Food",
+  "Transportation",
+  "Rent",
+  "Utilities",
+  "Entertainment",
+  "Shopping",
+  "Healthcare",
+  "Other",
+]
+
 interface ExpenseProps {
   id: string;
   name: string;
@@ -88,7 +107,7 @@ export default function Expenses() {
   const [open, setOpen] = useState(false);
   const nameRef = useRef<HTMLInputElement>(null);
   const amountRef = useRef<HTMLInputElement>(null);
-  const categoryRef = useRef<HTMLInputElement>(null);
+  const [category, setCategory] = useState<CategoryOption>("Food");
   const [mesDialog, setMesDialog] = useState(false);
   const [message, setMessage] = useState("");
   const [selectedDate, setSelectedDate] = useState<Dayjs | null>(dayjs());
@@ -112,7 +131,6 @@ export default function Expenses() {
     const formData = new FormData(e.currentTarget);
     const name = nameRef.current?.value || "";
     const amount = Number(amountRef.current?.value) || 0;
-    const category = categoryRef.current?.value || "";
     if (!selectedDate) {
       setMessage("Please select a date.");
       setMesDialog(true);
@@ -213,7 +231,19 @@ export default function Expenses() {
           </Stack>
           <Stack spacing={0.5}>
             <Typography variant="caption" fontWeight="bold">Category</Typography>
-            <DialogField placeholder="Select category" variant="outlined" required inputRef={categoryRef} />
+            <FormControl fullWidth required>
+              <DialogSelect
+                value={category}
+                onChange={(e) => setCategory(e.target.value as CategoryOption)}
+                displayEmpty
+              >
+                {CATEGORY_OPTIONS.map((c) => (
+                  <MenuItem key={c} value={c}>
+                    {c}
+                  </MenuItem>
+                ))}
+              </DialogSelect>
+            </FormControl>
           </Stack>
           <Stack spacing={0.5}>
             <Typography variant="caption" fontWeight="bold">Date</Typography>
