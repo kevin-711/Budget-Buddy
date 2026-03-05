@@ -103,6 +103,10 @@ export function editBudget(category: string, budget: number) {
   return send("PATCH", `/api/budget`, { category, budget });
 }
 
+export function deleteBudget(category: string) {
+  return send("DELETE", `/api/budget`, { category });
+}
+
 export function getBudget() {
   return send("GET", `/api/budget`);
 }
