@@ -88,6 +88,7 @@ const CATEGORY_OPTIONS = [
   "Rent",
   "Utilities",
   "Entertainment",
+  "Subscription",
   "Shopping",
   "Healthcare",
   "Other",
