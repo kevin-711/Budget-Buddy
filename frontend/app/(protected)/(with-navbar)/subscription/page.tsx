@@ -195,7 +195,7 @@ export default function Subscription() {
               renderInput={(params) => (
                 <TextField
                   {...params} //stuff for autocomplete drop down to work
-                  placeholder="subscription name"
+                  placeholder="Subscription Name"
                   variant="outlined"
                   sx={{
                     "& .MuiOutlinedInput-root": {
