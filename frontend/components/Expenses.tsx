@@ -1,6 +1,6 @@
 'use client';
 
-import { Stack, Button, Typography, TextField, MenuItem } from '@mui/material';
+import { Stack, Button, Typography, TextField, Select, FormControl, MenuItem } from '@mui/material';
 import AddIcon from '@mui/icons-material/Add'
 import DialogTitle from '@mui/material/DialogTitle';
 import DialogContent from '@mui/material/DialogContent';
@@ -54,6 +54,14 @@ const DialogField = styled(TextField)({
   "& .MuiInputLabel-root": { color: "#333", fontWeight: 600 },
 });
 
+const DialogSelect = styled(Select)({
+  width: "100%",
+  borderRadius: "0px",
+  "& .MuiOutlinedInput-notchedOutline": { borderColor: "#bdc3c7" },
+  "&:hover .MuiOutlinedInput-notchedOutline": { borderColor: "#222d3a" },
+  "&.Mui-focused .MuiOutlinedInput-notchedOutline": { borderColor: "#222d3a" },
+});
+
 const PrimaryButton = styled(Button)({
   backgroundColor: "#222d3a",
   color: "#ffffff",
@@ -75,6 +83,20 @@ const SecondaryButton = styled(Button)({
   "&:hover": { backgroundColor: "#f5f5f5" },
 });
 
+const CATEGORY_OPTIONS = [
+  "Food",
+  "Transportation",
+  "Rent",
+  "Utilities",
+  "Entertainment",
+  "Subscription",
+  "Shopping",
+  "Healthcare",
+  "Other",
+]
+
+type CategoryOption = typeof CATEGORY_OPTIONS[number];
+
 interface ExpenseProps {
   id: string;
   name: string;
@@ -88,7 +110,7 @@ export default function Expenses() {
   const [open, setOpen] = useState(false);
   const nameRef = useRef<HTMLInputElement>(null);
   const amountRef = useRef<HTMLInputElement>(null);
-  const [category, setCategory] = useState("");
+  const [category, setCategory] = useState<CategoryOption>("Food");
   const [mesDialog, setMesDialog] = useState(false);
   const [message, setMessage] = useState("");
   const [selectedDate, setSelectedDate] = useState<Dayjs | null>(dayjs());
@@ -111,7 +133,6 @@ export default function Expenses() {
     e.preventDefault();
     const name = nameRef.current?.value || "";
     const amount = Number(amountRef.current?.value) || 0;
-    
     if (!selectedDate) {
       setMessage("Please select a date.");
       setMesDialog(true);
@@ -199,47 +220,48 @@ export default function Expenses() {
           {"Add an Expense"}
         </DialogTitle>
         <form onSubmit={handleSubmit}>
-          <DialogContent sx={{ display: 'flex', flexDirection: 'column', gap: 0.5, mt: 1 }}>
-            <Stack spacing={0.5}>
-              <Typography variant="caption" fontWeight="bold">Name</Typography>
-              <DialogField placeholder="Enter expense name" required variant="outlined" inputRef={nameRef} />
-            </Stack>
-            <Stack spacing={0.5}>
-              <Typography variant="caption" fontWeight="bold">Amount ($)</Typography>
-              <DialogField placeholder="0.00" variant="outlined" required inputRef={amountRef} type="number" inputProps={{ step: "0.01" }} />
-            </Stack>
-            <Stack spacing={0.5}>
-              <Typography variant="caption" fontWeight="bold">Category</Typography>
-              <DialogField 
-                select 
+        <DialogContent sx={{ display: 'flex', flexDirection: 'column', gap: 0.5, mt: 1 }}>
+          <Stack spacing={0.5}>
+            <Typography variant="caption" fontWeight="bold">Name</Typography>
+            <DialogField placeholder="Select name" required variant="outlined" inputRef={nameRef} />
+          </Stack>
+          <Stack spacing={0.5}>
+            <Typography variant="caption" fontWeight="bold">Amount ($)</Typography>
+            <DialogField placeholder="0.00" variant="outlined" required inputRef={amountRef} />
+          </Stack>
+          <Stack spacing={0.5}>
+            <Typography variant="caption" fontWeight="bold">Category</Typography>
+            <FormControl fullWidth required>
+              <DialogSelect
                 value={category}
-                onChange={(e) => setCategory(e.target.value)}
-                required 
-                variant="outlined"
+                onChange={(e) => setCategory(e.target.value as CategoryOption)}
+                displayEmpty
               >
-                {EXPENSE_CATEGORIES.map((cat) => (
-                  <MenuItem key={cat} value={cat}>{cat}</MenuItem>
+                {CATEGORY_OPTIONS.map((c) => (
+                  <MenuItem key={c} value={c}>
+                    {c}
+                  </MenuItem>
                 ))}
-              </DialogField>
-            </Stack>
-            <Stack spacing={0.5}>
-              <Typography variant="caption" fontWeight="bold">Date</Typography>
-              <LocalizationProvider dateAdapter={AdapterDayjs}>
-                <DatePicker
-                  value={selectedDate}
-                  onChange={(newValue) => setSelectedDate(newValue)}
-                  slotProps={{
-                    textField: {
-                      variant: 'outlined',
-                      placeholder: 'MM/DD/YYYY',
-                      fullWidth: true,
-                      sx: {
-                        "& .MuiOutlinedInput-root": {
-                          borderRadius: '0px',
-                          "& fieldset": { borderColor: "#bdc3c7" },
-                          "&:hover fieldset": { borderColor: "#222d3a" },
-                          "&.Mui-focused fieldset": { borderColor: "#222d3a" },
-                        }
+              </DialogSelect>
+            </FormControl>
+          </Stack>
+          <Stack spacing={0.5}>
+            <Typography variant="caption" fontWeight="bold">Date</Typography>
+            <LocalizationProvider dateAdapter={AdapterDayjs}>
+              <DatePicker
+                value={selectedDate}
+                onChange={(newValue) => setSelectedDate(newValue)}
+                slotProps={{
+                  textField: {
+                    variant: 'outlined',
+                    placeholder: 'MM/DD/YYYY',
+                    fullWidth: true,
+                    sx: {
+                      "& .MuiOutlinedInput-root": {
+                        borderRadius: '0px',
+                        "& fieldset": { borderColor: "#bdc3c7" },
+                        "&:hover fieldset": { borderColor: "#222d3a" },
+                        "&.Mui-focused fieldset": { borderColor: "#222d3a" },
                       }
                     },
                   }}
