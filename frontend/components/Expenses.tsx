@@ -16,7 +16,7 @@ import { styled } from '@mui/material/styles';
 import { useState, useRef, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { addExpense, getExpenses } from '../api/api';
-import { EXPENSE_CATEGORIES } from '../app/types/types';
+import { EXPENSE_CATEGORIES, ExpenseCategory } from '../app/types/types';
 
 const Title = styled(Typography)(({ theme }) => ({
   ...theme.typography.h2,
@@ -220,7 +220,7 @@ export default function Expenses() {
             <FormControl fullWidth required>
               <DialogSelect
                 value={category}
-                onChange={(e) => setCategory(e.target.value as CategoryOption)}
+                onChange={(e) => setCategory(e.target.value as ExpenseCategory)}
                 displayEmpty
               >
                 {EXPENSE_CATEGORIES.map((c) => (
