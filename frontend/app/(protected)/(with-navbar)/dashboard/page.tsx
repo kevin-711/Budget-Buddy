@@ -22,7 +22,7 @@ export default function Dashboard() {
   const [expenses, setExpenses] = useState<Expense[]>([]);
   const [totalBudget, setTotalBudget] = useState(0);
   const [totalSpent, setTotalSpent] = useState(0);
-  const [profileType, setProfileType] = useState<string>("Student");
+  const [profileType, setProfileType] = useState<string>("");
 
   const handleSelect = (path: string) => {
     router.push(path);
@@ -220,27 +220,33 @@ export default function Dashboard() {
               </div>
             </div>
 
-            {(profileType === 'Student' || profileType === 'University Students') && (
-              <div className="bg-white border-4 border-gray-800 p-6 flex flex-col">
-                <div className="flex items-center gap-3 mb-4">
-                  <GraduationCap className="w-6 h-6 text-gray-800" />
-                  <h2 className="text-lg text-gray-800">Tuition & Education</h2>
+            {(profileType === 'Student' || profileType === 'University Students') && (() => {
+              const tuitionExpenses = expenses.filter(e => e.category === 'Tuition');
+              const totalTuitionSpent = tuitionExpenses.reduce((sum, item) => sum + item.amount, 0);
+              const recentTuitionNames = tuitionExpenses.slice(0, 2).map(e => e.name).join(", ");
+
+              return (
+                <div className="bg-white border-4 border-gray-800 p-6 flex flex-col">
+                  <div className="flex items-center gap-3 mb-4">
+                    <GraduationCap className="w-6 h-6 text-gray-800" />
+                    <h2 className="text-lg text-gray-800">Tuition & Education</h2>
+                  </div>
+                  <div className="border-2 border-gray-400 p-4 flex flex-col flex-grow">
+                    <div className="flex justify-between items-center mb-2">
+                      <span className="font-bold text-gray-800">Education Tracker</span>
+                      <span className="text-sm font-bold text-blue-600">{tuitionExpenses.length} Transactions</span>
+                    </div>
+                    <div className="text-sm text-gray-600 mb-4">
+                      Recent: <span className="font-semibold text-gray-800">{recentTuitionNames || "No recent expenses"}</span>
+                    </div>
+                    <div className="flex items-center justify-between border-t-2 border-dashed border-gray-300 pt-3 mt-auto">
+                      <span className="text-gray-500">Total Education Spent</span>
+                      <span className="text-xl font-bold text-gray-800">${totalTuitionSpent.toFixed(2)}</span>
+                    </div>
+                  </div>
                 </div>
-                <div className="border-2 border-gray-400 p-4 flex flex-col flex-grow">
-                  <div className="flex justify-between items-center mb-2">
-                    <span className="font-bold text-gray-800">Winter 2026 Semester</span>
-                    <span className="text-sm font-bold text-blue-600">Expected Grad: 2027</span>
-                  </div>
-                  <div className="text-sm text-gray-600 mb-4">
-                    Currently tracking course expenses for: <span className="font-semibold text-gray-800">CSCC69, CSCC01</span>
-                  </div>
-                  <div className="flex items-center justify-between border-t-2 border-dashed border-gray-300 pt-3 mt-auto">
-                    <span className="text-gray-500">Total Education Spent</span>
-                    <span className="text-xl font-bold text-gray-800">$0.00</span>
-                  </div>
-                </div>
-              </div>
-            )}
+              );
+            })()}
           </div>
 
           <div className="flex gap-4 justify-center">

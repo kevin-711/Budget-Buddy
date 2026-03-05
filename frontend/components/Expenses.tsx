@@ -16,6 +16,7 @@ import { styled } from '@mui/material/styles';
 import { useState, useRef, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { addExpense, getExpenses } from '../api/api';
+import { EXPENSE_CATEGORIES } from '../app/types/types';
 
 const Title = styled(Typography)(({ theme }) => ({
   ...theme.typography.h2,
@@ -216,13 +217,9 @@ export default function Expenses() {
                 required 
                 variant="outlined"
               >
-                <MenuItem value="Food">Food</MenuItem>
-                <MenuItem value="Transport">Transport</MenuItem>
-                <MenuItem value="Subscription">Subscription</MenuItem>
-                <MenuItem value="Tuition">Tuition</MenuItem>
-                <MenuItem value="Entertainment">Entertainment</MenuItem>
-                <MenuItem value="Shopping">Shopping</MenuItem>
-                <MenuItem value="Other">Other</MenuItem>
+                {EXPENSE_CATEGORIES.map((cat) => (
+                  <MenuItem key={cat} value={cat}>{cat}</MenuItem>
+                ))}
               </DialogField>
             </Stack>
             <Stack spacing={0.5}>

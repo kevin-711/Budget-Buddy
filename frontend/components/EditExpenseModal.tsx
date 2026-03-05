@@ -5,6 +5,7 @@ import {
 } from '@mui/material';
 import dayjs from 'dayjs';
 import { editExpense } from '../api/api'; 
+import { EXPENSE_CATEGORIES } from '../app/types/types';
 
 interface EditExpenseModalProps {
   open: boolean;
@@ -81,10 +82,9 @@ export default function EditExpenseModal({
               label="Category" 
               onChange={(e) => setCategory(e.target.value)}
             >
-              <MenuItem value="Food">Food</MenuItem>
-              <MenuItem value="Transport">Transport</MenuItem>
-              <MenuItem value="Subscription">Subscription</MenuItem>
-              <MenuItem value="Tuition">Tuition</MenuItem>
+              {EXPENSE_CATEGORIES.map((cat) => (
+                <MenuItem key={cat} value={cat}>{cat}</MenuItem>
+              ))}
             </Select>
           </FormControl>
           <TextField 
