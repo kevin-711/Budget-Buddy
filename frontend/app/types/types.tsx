@@ -27,3 +27,13 @@ export interface BudgetProps {
   spent: number;
   exceeded: boolean;
 }
+
+export const EXPENSE_CATEGORIES = [
+  "Food",
+  "Transport",
+  "Subscription",
+  "Tuition",
+  "Entertainment",
+  "Shopping",
+  "Other"
+];

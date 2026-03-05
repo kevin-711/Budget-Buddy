@@ -107,3 +107,26 @@ export function getBudget() {
   return send("GET", `/api/budget`);
 }
 
+export const editExpense = async (id: string, expenseData: {
+  name: string;
+  amount: number;
+  category: string;
+  date: string;
+}) => {
+  const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND}/api/expense/${id}`, {
+    method: 'PUT',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    // Ensure credentials (cookies) are sent for the isAuthenticated middleware
+    credentials: 'include', 
+    body: JSON.stringify(expenseData),
+  });
+
+  if (!response.ok) {
+    const errorData = await response.json();
+    throw new Error(errorData.error || 'Failed to edit expense');
+  }
+
+  return response.json();
+};
