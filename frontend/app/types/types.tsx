@@ -32,6 +32,7 @@ export const EXPENSE_CATEGORIES = [
   "Food",
   "Transportation",
   "Rent",
+  "Tuition",
   "Utilities",
   "Entertainment",
   "Subscription",
