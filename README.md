@@ -9,7 +9,7 @@ Our application is a personal finance tracker that helps users manage subscripti
 
 **Backend**: Node.js, Express, TypeScript, authentication with JWT with express-session and bcrypt hashing
 
-**Database**: SQLite
+**Database**: MongoDB
 
 ## Git Flow
 
@@ -44,14 +44,15 @@ The project follows the Model-View-Controller architecture:
 
 ## Installation
 
-The project is deployed at www.kungfu-budgetbuddy.me. You can host this project locally as per the below instructions:
+The project is not yet deployed but it can be hosted locally as per the below instructions:
 
 1. Navigate to `/backend`.
-2. Create a `.env` file with a `SESSION_SECRET` and `FRONTEND="http://localhost:3000"`
-3. Run `npm install` followed by `npm run dev`.
-4. Navigate to `/frontend`.
-5. Create a `.env` file with `NEXT_PUBLIC_BACKEND="http://localhost:4000"`
-6. Run `npm install` followed by `npm run dev`.
+2. Ensure a MongoDB instance is running on port 27017 (`docker run -d --name mongo-dev -p 27017:27017 mongo` to run with Docker).
+3. Create a `.env` file with `MONGO_URL="mongodb://localhost:27017/db"`, a `SESSION_SECRET` and `FRONTEND="http://localhost:3000"`.
+4. Run `npm install` followed by `npm run dev`.
+5. Navigate to `/frontend`.
+6. Create a `.env` file with `NEXT_PUBLIC_BACKEND="http://localhost:4000"`.
+7. Run `npm install` followed by `npm run dev`.
 8. Open `http://localhost:3000`.
 
 [![Open in Codespaces](https://classroom.github.com/assets/launch-codespace-2972f46106e565e64193e422d61a12cf1da4916b45550586e14ef0a7c637dd04.svg)](https://classroom.github.com/open-in-codespaces?assignment_repo_id=22262604)

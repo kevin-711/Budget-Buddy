@@ -61,3 +61,9 @@ Based on this existing user base, we assume a conservative adoption rate of 2–
 - Students often overlook large obligatory spending (tuition, rent)
 - Visualizations help users understand spending faster
 - Alerts reduce surprise charges and help avoid overdrafts
+
+## Competition
+
+- **General budgeting apps (e.g. Mint, YNAB):** Offer broad budgeting and account linking; we differentiate by focusing on subscriptions and recurring costs, and on user segments (e.g. students, young adults) with features like tuition tracking and profile-based guidance.
+- **Subscription trackers (e.g. Truebill, Bobby):** Focus on subscription discovery and cancellation; we combine subscription visibility with day-to-day expenses and category budgets in one place.
+- **Bank-native tools:** Often limited to one institution or generic categories; we provide a single view across spending types (expenses, subscriptions, tuition) with user-chosen categories and alerts.

@@ -48,9 +48,9 @@
 
 ### Non-Functional Requirements
 
-* **Security:** The system must ensure data integrity by hashing all user passwords using industry-standard salts and hashes (Bcrypt) before they are persisted.
-* **Usability:** The application must provide immediate visual feedback, such as loading states or success notifications, during the registration and expense logging flows to guide the user.
-* **Concurrency:** The backend architecture must be able to manage multiple simultaneous user sessions without data leakage between accounts.
+* **Security:** The system must ensure data integrity by hashing all user passwords using industry-standard salts and hashes (Bcrypt) before they are persisted. 
+* **Usability:** The application must provide immediate visual feedback, such as loading states or success notifications, during the registration and expense logging flows to guide the user. 
+* **Concurrency:** The backend architecture must be able to manage multiple simultaneous user sessions without data leakage between accounts. 
 * **Maintainability:** The project must utilize environment variables to separate sensitive configuration data from the core logic, ensuring the codebase is portable across different developer environments.
 
 ### Dependencies and Limitations
@@ -61,6 +61,7 @@
 * **Limitations:**
     * **Local Deployment:** The Sprint 1 version is restricted to local execution and has not been deployed to a live production server.
     * **Feature Gaps:** Advanced analytics (Dashboard charts) and subscription management remain partially mocked as they are scheduled for future sprints.
+
 
 ---
 
