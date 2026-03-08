@@ -2,6 +2,7 @@ import express, { Request, Response } from "express";
 import { Expense } from "../models/Expenses";
 import { isAuthenticated } from "../middleware/authMiddleware";
 import { Op } from "sequelize";
+import { TransactionFactory } from "../models/TransactionFactory"; 
 
 const router = express.Router();
 
@@ -15,12 +16,37 @@ router.post("/", isAuthenticated, async (req: Request, res: Response) => {
       return res.status(400).json({ error: "Missing information" });
     }
 
+    let transactionData;
+
+    try {
+      if (category === "Subscription") {
+        transactionData = TransactionFactory.createTransaction('subscription', {
+          amount,
+          name,
+          category,
+          date,
+          userEmail,
+          recurrence: "monthly" 
+        });
+      } else {
+        transactionData = TransactionFactory.createTransaction('expense', {
+          amount,
+          name,
+          category,
+          date,
+          userEmail,
+        });
+      }
+    } catch (factoryErr: any) {
+      return res.status(400).json({ error: factoryErr.message });
+    }
+
     const newExpense = await Expense.create({
-      amount,
-      name,
-      category,
-      date,
-      userEmail,
+      amount: transactionData.amount,
+      name: transactionData.name,
+      category: transactionData.category,
+      date: date,             
+      userEmail: userEmail,   
     });
 
     return res.status(201).json({ expense: newExpense });
@@ -69,6 +95,34 @@ router.get("/", isAuthenticated, async (req: Request, res: Response) => {
   }
 });
 
+// Route: PUT /api/expense/:id
+router.put("/:id", isAuthenticated, async (req: Request, res: Response) => {
+  try {
+    const userEmail = req.session.username!;
+    const { id } = req.params;
+    const { amount, name, category, date } = req.body;
+
+    if (!id) {
+      return res.status(400).json({ error: "Missing expense ID" });
+    }
+
+    const expense = await Expense.findOne({
+      where: { id, userEmail },
+    });
+
+    if (!expense) {
+      return res.status(404).json({ error: "Expense not found or unauthorized to edit" });
+    }
+
+    await expense.update({ amount, name, category, date });
+
+    return res.status(200).json({ expense });
+  } catch (error) {
+    console.error(error);
+    return res.status(500).json({ error: "Failed to update expense" });
+  }
+});
+
 // Route: DELETE /api/expense/:id
 router.delete("/:id", isAuthenticated, async (req: Request, res: Response) => {
   try {
@@ -93,16 +147,16 @@ router.delete("/:id", isAuthenticated, async (req: Request, res: Response) => {
   }
 });
 
-// Route: GET /api/expense/subscriptions --> should also do a calculation here
+// Route: GET /api/expense/subscriptions
 router.get(
   "/subscriptions",
   isAuthenticated,
   async (req: Request, res: Response) => {
     try {
-      const userEmail = req.session.username; //email
+      const userEmail = req.session.username;
       const page = Number(req.query.page) || 1;
       const pageSize = Number(req.query.pageSize) || 10;
-      const offset = (page - 1) * pageSize; //how many to skip
+      const offset = (page - 1) * pageSize;
       const totalMonthly = await Expense.sum("amount", {
         where: { userEmail, category: "Subscription" },
       });
@@ -111,7 +165,7 @@ router.get(
           .status(400)
           .json({ error: "page number or size is missing" });
       }
-      //this gets the subscription -> base on page
+      
       const { count, rows } = await Expense.findAndCountAll({
         where: { userEmail, category: "Subscription" },
         order: [["date", "DESC"]],
@@ -121,8 +175,8 @@ router.get(
       const hasMore = offset + rows.length < count;
 
       return res.status(200).json({
-        subs: rows, //new subs -> no more than 5
-        total: count, //how many subs
+        subs: rows,
+        total: count,
         page,
         pageSize,
         hasMore,

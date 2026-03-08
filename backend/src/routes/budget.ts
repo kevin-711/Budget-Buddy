@@ -73,7 +73,7 @@ router.get("/", isAuthenticated, async (req: Request, res: Response) => {
   }
 });
 
-// Route: PATCH /api/budget
+// Route: GET /api/budget
 router.get("/", isAuthenticated, async function (req: Request, res: Response) {
   try {
     const userEmail = req.session.username!;
@@ -110,5 +110,69 @@ router.get("/", isAuthenticated, async function (req: Request, res: Response) {
     });
   }
 })
+
+// Route: PATCH /api/budget
+router.patch("/", isAuthenticated, async (req: Request, res: Response) => {
+  try {
+    const userEmail = req.session.username!;
+    const { category, budget } = req.body;
+
+    if (!category || budget === undefined) {
+      return res.status(400).json({ error: "Missing information" });
+    }
+
+    const targetBudget = await Budget.findOne({ where: { userEmail, category } });
+    if (!targetBudget) {
+      return res.status(404).json({ error: "Budget not found for this category." });
+    }
+
+    const newBudgetLimit = parseFloat(budget.toString());
+    if (Number.isNaN(newBudgetLimit) || newBudgetLimit < 0) {
+      return res.status(400).json({ error: "Invalid budget amount." });
+    }
+
+    const currentSpent = parseFloat(targetBudget.spent.toString());
+    const isExceeded = currentSpent > newBudgetLimit;
+
+    await targetBudget.update({
+      budget: newBudgetLimit,
+      exceeded: isExceeded,
+    });
+
+    return res.status(200).json({
+      message: "Budget updated successfully",
+      budget: targetBudget,
+    });
+  } catch (error: any) {
+    console.error("Error updating budget:", error);
+    return res.status(500).json({
+      error: "An unexpected error occurred while updating the budget.",
+    });
+  }
+});
+
+// Route: DELETE /api/budget
+router.delete("/", isAuthenticated, async (req: Request, res: Response) => {
+  try {
+    const userEmail = req.session.username!;
+    const { category } = req.body;
+
+    if (!category) {
+      return res.status(400).json({ error: "Missing category" });
+    }
+
+    const targetBudget = await Budget.findOne({ where: { userEmail, category } });
+    if (!targetBudget) {
+      return res.status(404).json({ error: "Budget not found for this category." });
+    }
+
+    await targetBudget.destroy();
+
+    return res.status(200).json({ message: "Budget deleted successfully" });
+  } catch (error) {
+    console.error("Error deleting budget:", error);
+    return res.status(500).json({ error: "Failed to delete budget" });
+  }
+});
 
 export default router;

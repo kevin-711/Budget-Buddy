@@ -195,7 +195,7 @@ export default function Subscription() {
               renderInput={(params) => (
                 <TextField
                   {...params} //stuff for autocomplete drop down to work
-                  placeholder="subscription name"
+                  placeholder="Subscription Name"
                   variant="outlined"
                   sx={{
                     "& .MuiOutlinedInput-root": {
@@ -302,13 +302,13 @@ export default function Subscription() {
                 <div>
                   <div className="text-sm text-gray-500 mb-1">Monthly Cost</div>
                   <div className="text-2xl text-gray-800">
-                    ${totalMonthly.toFixed(2)}
+                    ${(totalMonthly || 0).toFixed(2)}
                   </div>
                 </div>
                 <div>
                   <div className="text-sm text-gray-500 mb-1">Annual Cost</div>
                   <div className="text-2xl text-gray-800">
-                    ${(totalMonthly * 12).toFixed(2)}
+                    ${( (totalMonthly || 0) * 12).toFixed(2)}
                   </div>
                 </div>
               </div>
