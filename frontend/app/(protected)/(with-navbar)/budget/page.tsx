@@ -13,11 +13,15 @@ import {
   DialogContent,
   DialogContentText,
   DialogActions,
+  Select,
+  FormControl, 
+  MenuItem
 } from "@mui/material";
 import { styled } from "@mui/material/styles";
 import Link from "next/link";
-import { BudgetProps } from "../../../types/types"
+import { BudgetProps } from "../../../types/types";
 import { addBudget, editBudget, getBudget, deleteBudget } from "@/api/api";
+import { EXPENSE_CATEGORIES, ExpenseCategory } from "../../../types/types";
 
 const DialogField = styled(TextField)({
   width: "100%",
@@ -28,6 +32,14 @@ const DialogField = styled(TextField)({
     "&.Mui-focused fieldset": { borderColor: "#222d3a" },
   },
   "& .MuiInputLabel-root": { color: "#333", fontWeight: 600 },
+});
+
+const DialogSelect = styled(Select)({
+  width: "100%",
+  borderRadius: "0px",
+  "& .MuiOutlinedInput-notchedOutline": { borderColor: "#bdc3c7" },
+  "&:hover .MuiOutlinedInput-notchedOutline": { borderColor: "#222d3a" },
+  "&.Mui-focused .MuiOutlinedInput-notchedOutline": { borderColor: "#222d3a" },
 });
 
 const PrimaryButton = styled(Button)({
@@ -53,7 +65,7 @@ const SecondaryButton = styled(Button)({
 
 export default function Budget() {
   const router = useRouter();
-  const [categoryValue, setCategoryValue] = useState("");
+  const [categoryValue, setCategoryValue] = useState<ExpenseCategory>("Food");
   const [budgetValue, setBudgetValue] = useState<string>("");
   const [open, setOpen] = useState(false);
   const [budgets, setBudgets] = useState<BudgetProps[]>([]);
@@ -84,7 +96,7 @@ export default function Budget() {
 
   const openAddDialog = function () {
     setMode("add");
-    setCategoryValue("");
+    setCategoryValue("Food");
     setBudgetValue("");
     setOpen(true);
   };
@@ -220,18 +232,22 @@ export default function Budget() {
             sx={{ display: "flex", flexDirection: "column", gap: 0.5, mt: 1 }}
           >
             <Stack spacing={0.5}>
-              <Typography variant="caption" fontWeight="bold">
-                Category
-              </Typography>
-              <DialogField
-                placeholder="Category"
-                required
-                variant="outlined"
-                value={categoryValue}
-                onChange={(e) => setCategoryValue(e.target.value)}
+            <Typography variant="caption" fontWeight="bold">Category</Typography>
+            <FormControl fullWidth required>
+              <DialogSelect
                 disabled={mode === "edit"}
-              />
-            </Stack>
+                value={categoryValue}
+                onChange={(e) => setCategoryValue(e.target.value as ExpenseCategory)}
+                displayEmpty
+              >
+                {EXPENSE_CATEGORIES.map((c) => (
+                  <MenuItem key={c} value={c}>
+                    {c}
+                  </MenuItem>
+                ))}
+              </DialogSelect>
+            </FormControl>
+          </Stack>
             <Stack spacing={0.5}>
               <Typography variant="caption" fontWeight="bold">
                 Budget
