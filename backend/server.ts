@@ -5,6 +5,7 @@ import session from "express-session";
 import { sequelize } from "./src/database";
 import authRoutes from "./src/routes/auth";
 import expenseRoutes from "./src/routes/expense";
+import budgetRoutes from "./src/routes/budget";
 
 const PORT = process.env.PORT || 4000;
 const app = express();
@@ -47,6 +48,8 @@ app.use(
 // Routes
 app.use("/api", authRoutes);
 app.use("/api/expense", expenseRoutes);
+app.use("/api/budget", budgetRoutes);
+
 
 app.get("/", (req: Request, res: Response) => {
   res.status(200).json({ success: true, message: "Backend is running" });

@@ -48,10 +48,10 @@ The project is not yet deployed but it can be hosted locally as per the below in
 
 1. Navigate to `/backend`.
 2. Ensure a MongoDB instance is running on port 27017 (`docker run -d --name mongo-dev -p 27017:27017 mongo` to run with Docker).
-3. Create a `.env` file with `MONGO_URL="mongodb://localhost:27017/db"`, a `SESSION_SECRET` and `FRONTEND="http://localhost:3000"`
+3. Create a `.env` file with `MONGO_URL="mongodb://localhost:27017/db"`, a `SESSION_SECRET` and `FRONTEND="http://localhost:3000"`.
 4. Run `npm install` followed by `npm run dev`.
 5. Navigate to `/frontend`.
-6. Create a `.env` file with `NEXT_PUBLIC_BACKEND="http://localhost:4000"`
+6. Create a `.env` file with `NEXT_PUBLIC_BACKEND="http://localhost:4000"`.
 7. Run `npm install` followed by `npm run dev`.
 8. Open `http://localhost:3000`.
 

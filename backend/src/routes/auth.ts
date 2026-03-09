@@ -7,12 +7,13 @@ import {
   validateRegistration,
   validateLogin,
   handleValidationErrors,
+  isAuthenticated,
 } from "../middleware/authMiddleware";
 
 const router = express.Router();
 
-// Route: PUT /api/signup/
-router.put(
+// Route: post /api/signup/ -> register
+router.post(
   "/signup/",
   validateRegistration,
   handleValidationErrors,
@@ -56,8 +57,13 @@ router.put(
       );
 
       return res.status(201).json({ email: newUser.email });
-    } catch (error) {
+    } catch (error: any) {
       console.error(error);
+      if (error.name === "SequelizeValidationError" || error.name === "SequelizeUniqueConstraintError") {
+        return res
+          .status(400)
+          .json({ error: error.errors[0].message });
+      }
       return res
         .status(500)
         .json({ error: "Internal Server Error during signup" });
@@ -65,7 +71,7 @@ router.put(
   },
 );
 
-// Route: POST /api/signin/
+// Route: post /api/signin/
 router.post(
   "/signin/",
   validateLogin,
@@ -139,5 +145,66 @@ router.get("/signout/", (req: Request, res: Response) => {
 
   return res.status(200).json({ success: true });
 });
+
+router.get("/user", async (req: Request, res: Response) => {
+  try {
+    const email = req.session.username;
+
+    if (!email) {
+      return res.status(401).json({ error: "Not authenticated" });
+    }
+
+    const user = await User.findOne({ where: { email } });
+
+    if (!user) {
+      return res.status(404).json({ error: "User not found" });
+    }
+
+    return res.json({
+      username: user.fullName,
+      email: user.email,
+      profileType: user.profileType,
+    });
+  } catch (error) {
+    console.error(error);
+    return res.status(500).json({ error: "Internal Server Error" });
+  }
+});
+
+router.put(
+  "/user/profile-type",
+  isAuthenticated,
+  async (req: Request, res: Response) => {
+    try {
+      //add a middleware auth check
+      const email = req.session.username; // this is the logged-in email -> maybe name change later
+
+      const profileType = req.body.profileType;
+      if (!profileType) {
+        return res.status(400).json({ error: "profileType is required" });
+      }
+      //this is type check
+      if (!Object.values(ProfileType).includes(profileType)) {
+        return res.status(400).json({
+          error: `invalid student type}`,
+        });
+      }
+
+      const user = await User.findOne({ where: { email } }); //find one baes on email
+      if (!user) return res.status(404).json({ error: "User not found" });
+
+      user.profileType = profileType as ProfileType;
+      await user.save();
+
+      return res.json({
+        success: true,
+        profileType: user.profileType,
+      });
+    } catch (e) {
+      console.error(e);
+      return res.status(500).json({ error: "Internal Server Error" });
+    }
+  },
+);
 
 export default router;

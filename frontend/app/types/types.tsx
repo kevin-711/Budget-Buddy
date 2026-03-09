@@ -1,0 +1,44 @@
+export interface Expense {
+  id: number;
+  name: string;
+  amount: number;
+  vendor: string | null;
+  category: string;
+  date: string;
+  userEmail: string;
+}
+
+export interface CategoryExpense {
+  name: string;
+  cost: number;
+  date: string;
+}
+
+export interface Category {
+  category: string;
+  limit: number;
+  expenses: CategoryExpense[];
+}
+
+export interface BudgetProps {
+  email: string;
+  category: string;
+  budget: number;
+  spent: number;
+  exceeded: boolean;
+}
+
+export const EXPENSE_CATEGORIES = [
+  "Food",
+  "Transportation",
+  "Rent",
+  "Tuition",
+  "Utilities",
+  "Entertainment",
+  "Subscription",
+  "Shopping",
+  "Healthcare",
+  "Other",
+]
+
+export type ExpenseCategory = typeof EXPENSE_CATEGORIES[number];

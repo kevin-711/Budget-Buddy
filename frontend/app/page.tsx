@@ -1,57 +1,30 @@
 "use client";
 
-import { Stack, Button, Typography } from "@mui/material";
-import { styled } from "@mui/material/styles";
-import { useRouter } from "next/navigation";
-
-const Title = styled(Typography)(({ theme }) => ({
-  ...theme.typography.h2,
-}));
-
-const Subtitle = styled(Typography)(({ theme }) => ({
-  ...theme.typography.h6,
-  color: theme.palette.grey[800],
-}));
-
-const LoginButton = styled(Button)(({ theme }) => ({
-  ...theme.typography.h5,
-  backgroundColor: "#000000",
-  color: "#FFFFFF",
-  "&:hover": {
-    backgroundColor: theme.palette.grey[800],
-  },
-}));
+import Link from "next/link";
 
 export default function Home() {
-  const router = useRouter();
-
-  const handleRegister = function () {
-    router.push("/register");
-  };
-
-  const handleLogin = function () {
-    router.push("/login");
-  };
-
-  const handleSkip = function () {
-    router.push("/userType");
-  };
-
   return (
-    <Stack
-      justifyContent="center"
-      alignItems="center"
-      sx={{ height: "100vh", textAlign: "center" }}
-      spacing={15}
-    >
-      <Stack spacing={1}>
-        <Title>BudgetBuddy</Title>
-        <Subtitle>Track your finances.</Subtitle>
-      </Stack>
-      <Stack spacing={2} sx={{ width: "100%", maxWidth: "300px" }}>
-        <LoginButton onClick={handleRegister}>Create Account</LoginButton>
-        <LoginButton onClick={handleLogin}>Sign In</LoginButton>
-      </Stack>
-    </Stack>
+    <div className="flex flex-col items-center justify-center h-screen text-center space-y-20">
+      <div>
+        <h1 className="text-4xl font-bold">BudgetBuddy</h1>
+        <p className="text-lg text-gray-600">Track your finances.</p>
+      </div>
+
+      <div className="flex flex-col w-full max-w-xs space-y-4">
+        <Link
+          href="/register"
+          className="text-lg bg-black text-white py-3 rounded hover:bg-gray-800 transition"
+        >
+          Create Account
+        </Link>
+
+        <Link
+          href="/login"
+          className="text-lg bg-black text-white py-3 rounded hover:bg-gray-800 transition"
+        >
+          Sign In
+        </Link>
+      </div>
+    </div>
   );
 }

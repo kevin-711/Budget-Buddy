@@ -19,7 +19,7 @@ export const handleValidationErrors = (
 ) => {
   const result = validationResult(req);
   if (!result.isEmpty()) {
-    return res.status(400).json({ errors: result.array() });
+    return res.status(400).json({ error: result.array()[0].msg });
   }
   next();
 };
@@ -50,22 +50,16 @@ export const validateRegistration = [
     .normalizeEmail(),
   body("password")
     .exists()
-    .isLength({ min: 1 })
+    .isLength({ min: 8 })
     .withMessage("Password must be at least 8 characters long")
     .trim(),
   body("name").exists().trim().notEmpty().withMessage("Name is required"),
-  body("profileType")
-    .optional()
-    .isIn(Object.values(ProfileType))
-    .withMessage(
-      `Profile Type must be one of: ${Object.values(ProfileType).join(", ")}`,
-    ),
 ];
 
 /**
  * Validation rules for User Login
  */
 export const validateLogin = [
-  body("email").exists().isEmail().normalizeEmail(),
-  body("password").exists().notEmpty(),
+  body("email").exists().isEmail().normalizeEmail().withMessage("Please provide a valid email address"),
+  body("password").exists().notEmpty().withMessage("Password must be at least 8 characters long"),
 ];
