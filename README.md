@@ -9,7 +9,7 @@ Our application is a personal finance tracker that helps users manage subscripti
 
 **Backend**: Node.js, Express, TypeScript, authentication with JWT with express-session and bcrypt hashing
 
-**Database**: MongoDB
+**Database**: SQLite
 
 ## Git Flow
 
@@ -36,7 +36,7 @@ In terms of opening and managing tasks and issues, we use Jira to manage the iss
 
 The project follows the Model-View-Controller architecture:
 
-**Model**: MongoDB collections (e.g., users) managed via the Node.js backend.
+**Model**: SQLite database tables (e.g., users) managed via Sequelize in the Node.js backend.
 
 **View**: React components providing the user interface.
 
@@ -47,8 +47,7 @@ The project follows the Model-View-Controller architecture:
 The project is not yet deployed but it can be hosted locally as per the below instructions:
 
 1. Navigate to `/backend`.
-2. Ensure a MongoDB instance is running on port 27017 (`docker run -d --name mongo-dev -p 27017:27017 mongo` to run with Docker).
-3. Create a `.env` file with `MONGO_URL="mongodb://localhost:27017/db"`, a `SESSION_SECRET` and `FRONTEND="http://localhost:3000"`.
+3. Create a `.env` file with a `SESSION_SECRET` and `FRONTEND="http://localhost:3000"`.
 4. Run `npm install` followed by `npm run dev`.
 5. Navigate to `/frontend`.
 6. Create a `.env` file with `NEXT_PUBLIC_BACKEND="http://localhost:4000"`.
