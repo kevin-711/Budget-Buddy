@@ -47,7 +47,7 @@ The project follows the Model-View-Controller architecture:
 The project is not yet deployed but it can be hosted locally as per the below instructions:
 
 1. Navigate to `/backend`.
-3. Create a `.env` file with a `SESSION_SECRET` and `FRONTEND="http://localhost:3000"`.
+3. Create a `.env` file with a `JWT_SECRET` and `FRONTEND="http://localhost:3000"`.
 4. Run `npm install` followed by `npm run dev`.
 5. Navigate to `/frontend`.
 6. Create a `.env` file with `NEXT_PUBLIC_BACKEND="http://localhost:4000"`.

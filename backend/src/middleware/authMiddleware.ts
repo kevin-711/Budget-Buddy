@@ -1,12 +1,16 @@
-import type { Request, Response, NextFunction } from "express";
+import { Request, Response, NextFunction } from "express";
 import { body, validationResult } from "express-validator";
-import { ProfileType } from "../models/Users";
+import { ProfileType } from "../models/Users.js";
+import jwt from "jsonwebtoken";
+import { JWT_SECRET } from "../config";
 
-// Extend session interface to include username
-declare module "express-session" {
-  interface SessionData {
-    username: string;
-  }
+export interface UserPayload {
+  email: string;
+  profileType: ProfileType;
+}
+
+export interface AuthRequest extends Request {
+  user?: UserPayload;
 }
 
 /**
@@ -24,18 +28,25 @@ export const handleValidationErrors = (
   next();
 };
 
-/**
- * Middleware to check if the user is authenticated via session
- */
 export const isAuthenticated = (
-  req: Request,
+  req: AuthRequest,
   res: Response,
   next: NextFunction,
 ) => {
-  if (!req.session.username) {
-    return res.status(401).json({ error: "No authentication session found" });
+  const token = req.cookies?.token;
+
+  if (!token) {
+    return res.status(401).json({ error: "No authentication token found" });
   }
-  next();
+
+  try {
+    const decoded = jwt.verify(token, JWT_SECRET) as UserPayload;
+    req.user = decoded;
+
+    next();
+  } catch (error) {
+    return res.status(401).json({ error: "Invalid or expired token" });
+  }
 };
 
 /**
@@ -60,6 +71,13 @@ export const validateRegistration = [
  * Validation rules for User Login
  */
 export const validateLogin = [
-  body("email").exists().isEmail().normalizeEmail().withMessage("Please provide a valid email address"),
-  body("password").exists().notEmpty().withMessage("Password must be at least 8 characters long"),
+  body("email")
+    .exists()
+    .isEmail()
+    .normalizeEmail()
+    .withMessage("Please provide a valid email address"),
+  body("password")
+    .exists()
+    .notEmpty()
+    .withMessage("Password must be at least 8 characters long"),
 ];

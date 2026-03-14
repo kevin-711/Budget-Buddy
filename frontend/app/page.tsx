@@ -1,8 +1,36 @@
 "use client";
 
 import Link from "next/link";
+import { useEffect, useState } from "react";
+import { getUser } from "@/api/api";
+import { useRouter } from "next/navigation";
 
 export default function Home() {
+  const router = useRouter();
+  const [isLoading, setIsLoading] = useState(true);
+
+  // Navigate to dashboard if user is already logged in
+  useEffect(() => {
+    const checkAuth = async () => {
+      try {
+        await getUser();
+        router.push("/dashboard");
+      } catch (error) {
+        setIsLoading(false);
+      }
+    };
+
+    checkAuth();
+  }, [router]);
+
+  if (isLoading) {
+    return (
+      <div className="flex h-screen items-center justify-center">
+        <p>Loading...</p>
+      </div>
+    );
+  }
+
   return (
     <div className="flex flex-col items-center justify-center h-screen text-center space-y-20">
       <div>

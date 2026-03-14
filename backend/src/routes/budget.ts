@@ -1,25 +1,27 @@
 import express, { Request, Response } from "express";
 import { Budget } from "../models/Budgets";
 import { Expense } from "../models/Expenses";
-import { isAuthenticated } from "../middleware/authMiddleware";
-import { Op } from "sequelize";
+import { isAuthenticated, AuthRequest } from "../middleware/authMiddleware";
 
 const router = express.Router();
 
 // Route: POST /api/budget
-router.post("/", isAuthenticated, async (req: Request, res: Response) => {
+router.post("/", isAuthenticated, async (req: AuthRequest, res: Response) => {
   try {
-    const userEmail = req.session.username!;
+    const userEmail = req.user?.email;
     const { category, budget } = req.body;
 
     if (!category || !budget) {
       return res.status(400).json({ error: "Missing information" });
     }
 
-    const existingBudget = await Budget.findOne({ where: { userEmail, category } });
+    const existingBudget = await Budget.findOne({
+      where: { userEmail, category },
+    });
     if (existingBudget) {
-      return res.status(400).json({ 
-        error: "A budget for this category already exists. Please update it instead." 
+      return res.status(400).json({
+        error:
+          "A budget for this category already exists. Please update it instead.",
       });
     }
 
@@ -51,9 +53,9 @@ router.post("/", isAuthenticated, async (req: Request, res: Response) => {
 });
 
 // Route: GET /api/budget
-router.get("/", isAuthenticated, async (req: Request, res: Response) => {
+router.get("/", isAuthenticated, async (req: AuthRequest, res: Response) => {
   try {
-    const userEmail = req.session.username!;
+    const userEmail = req.user?.email;
     const whereClause: any = {
       userEmail,
     };
@@ -74,56 +76,64 @@ router.get("/", isAuthenticated, async (req: Request, res: Response) => {
 });
 
 // Route: GET /api/budget
-router.get("/", isAuthenticated, async function (req: Request, res: Response) {
-  try {
-    const userEmail = req.session.username!;
-    const { category, budget } = req.body;
+router.get(
+  "/",
+  isAuthenticated,
+  async function (req: AuthRequest, res: Response) {
+    try {
+      const userEmail = req.user?.email;
+      const { category, budget } = req.body;
 
-    if (!category || !budget) {
-      return res.status(400).json({ error: "Missing information" });
+      if (!category || !budget) {
+        return res.status(400).json({ error: "Missing information" });
+      }
+      const targetBudget = await Budget.findOne({
+        where: { userEmail, category },
+      });
+
+      if (!targetBudget) {
+        return res
+          .status(404)
+          .json({ error: "Budget not found for this category." });
+      }
+      const currentSpent = parseFloat(targetBudget.spent.toString());
+      const newBudgetLimit = parseFloat(budget.toString());
+      const isExceeded = currentSpent > newBudgetLimit;
+
+      await targetBudget.update({
+        budget: newBudgetLimit,
+        exceeded: isExceeded,
+      });
+      return res.status(200).json({
+        message: "Budget updated successfully",
+        budget: targetBudget,
+      });
+    } catch (error: any) {
+      console.error("Error updating budget:", error);
+      return res.status(500).json({
+        error: "An unexpected error occurred while updating the budget.",
+      });
     }
-    const targetBudget = await Budget.findOne({
-      where: { userEmail, category },
-    });
-
-    if (!targetBudget) {
-      return res.status(404).json({ error: "Budget not found for this category." });
-    }
-    const currentSpent = parseFloat(targetBudget.spent.toString());
-    const newBudgetLimit = parseFloat(budget.toString());
-    const isExceeded = currentSpent > newBudgetLimit;
-
-    await targetBudget.update({
-      budget: newBudgetLimit,
-      exceeded: isExceeded,
-    });
-    return res.status(200).json({ 
-      message: "Budget updated successfully", 
-      budget: targetBudget 
-    });
-
-  } 
-  catch (error: any) {
-    console.error("Error updating budget:", error);
-    return res.status(500).json({ 
-      error: "An unexpected error occurred while updating the budget." 
-    });
-  }
-})
+  },
+);
 
 // Route: PATCH /api/budget
-router.patch("/", isAuthenticated, async (req: Request, res: Response) => {
+router.patch("/", isAuthenticated, async (req: AuthRequest, res: Response) => {
   try {
-    const userEmail = req.session.username!;
+    const userEmail = req.user?.email;
     const { category, budget } = req.body;
 
     if (!category || budget === undefined) {
       return res.status(400).json({ error: "Missing information" });
     }
 
-    const targetBudget = await Budget.findOne({ where: { userEmail, category } });
+    const targetBudget = await Budget.findOne({
+      where: { userEmail, category },
+    });
     if (!targetBudget) {
-      return res.status(404).json({ error: "Budget not found for this category." });
+      return res
+        .status(404)
+        .json({ error: "Budget not found for this category." });
     }
 
     const newBudgetLimit = parseFloat(budget.toString());
@@ -152,18 +162,22 @@ router.patch("/", isAuthenticated, async (req: Request, res: Response) => {
 });
 
 // Route: DELETE /api/budget
-router.delete("/", isAuthenticated, async (req: Request, res: Response) => {
+router.delete("/", isAuthenticated, async (req: AuthRequest, res: Response) => {
   try {
-    const userEmail = req.session.username!;
+    const userEmail = req.user?.email;
     const { category } = req.body;
 
     if (!category) {
       return res.status(400).json({ error: "Missing category" });
     }
 
-    const targetBudget = await Budget.findOne({ where: { userEmail, category } });
+    const targetBudget = await Budget.findOne({
+      where: { userEmail, category },
+    });
     if (!targetBudget) {
-      return res.status(404).json({ error: "Budget not found for this category." });
+      return res
+        .status(404)
+        .json({ error: "Budget not found for this category." });
     }
 
     await targetBudget.destroy();

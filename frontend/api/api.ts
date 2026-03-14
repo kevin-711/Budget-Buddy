@@ -1,4 +1,3 @@
-import "dotenv/config";
 import { Dayjs } from "dayjs";
 
 async function send(method: string, url: string, data?: unknown) {
@@ -15,8 +14,7 @@ async function send(method: string, url: string, data?: unknown) {
 
   try {
     json = await res.json();
-  } 
-  catch {}
+  } catch {}
 
   if (!res.ok) {
     if (json?.error) {
@@ -71,7 +69,7 @@ export function getExpenses(startDate?: Dayjs | null, endDate?: Dayjs | null) {
   }
 
   const queryString = params.toString();
-  const url = queryString ? `/api/expense/?${queryString}` : `/api/expense/`;
+  const url = queryString ? `/api/expense/?${queryString}` : `/api/expense`;
 
   return send("GET", url);
 }
@@ -111,26 +109,14 @@ export function getBudget() {
   return send("GET", `/api/budget`);
 }
 
-export const editExpense = async (id: string, expenseData: {
-  name: string;
-  amount: number;
-  category: string;
-  date: string;
-}) => {
-  const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND}/api/expense/${id}`, {
-    method: 'PUT',
-    headers: {
-      'Content-Type': 'application/json',
-    },
-    // Ensure credentials (cookies) are sent for the isAuthenticated middleware
-    credentials: 'include', 
-    body: JSON.stringify(expenseData),
-  });
-
-  if (!response.ok) {
-    const errorData = await response.json();
-    throw new Error(errorData.error || 'Failed to edit expense');
-  }
-
-  return response.json();
-};
+export function editExpense(
+  id: string,
+  expenseData: {
+    name: string;
+    amount: number;
+    category: string;
+    date: string;
+  },
+) {
+  return send("PUT", `/api/expense/${id}`, expenseData);
+}
