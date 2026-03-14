@@ -1,15 +1,15 @@
 import express, { Request, Response } from "express";
 import { Expense } from "../models/Expenses";
-import { isAuthenticated } from "../middleware/authMiddleware";
+import { isAuthenticated, AuthRequest } from "../middleware/authMiddleware";
 import { Op } from "sequelize";
-import { TransactionFactory } from "../models/TransactionFactory"; 
+import { TransactionFactory } from "../models/TransactionFactory";
 
 const router = express.Router();
 
 // Route: POST /api/expense/
-router.post("/", isAuthenticated, async (req: Request, res: Response) => {
+router.post("/", isAuthenticated, async (req: AuthRequest, res: Response) => {
   try {
-    const userEmail = req.session.username!;
+    const userEmail = req.user?.email;
     const { amount, name, category, date } = req.body;
 
     if (!amount || !name || !category || !date) {
@@ -20,16 +20,16 @@ router.post("/", isAuthenticated, async (req: Request, res: Response) => {
 
     try {
       if (category === "Subscription") {
-        transactionData = TransactionFactory.createTransaction('subscription', {
+        transactionData = TransactionFactory.createTransaction("subscription", {
           amount,
           name,
           category,
           date,
           userEmail,
-          recurrence: "monthly" 
+          recurrence: "monthly",
         });
       } else {
-        transactionData = TransactionFactory.createTransaction('expense', {
+        transactionData = TransactionFactory.createTransaction("expense", {
           amount,
           name,
           category,
@@ -45,8 +45,8 @@ router.post("/", isAuthenticated, async (req: Request, res: Response) => {
       amount: transactionData.amount,
       name: transactionData.name,
       category: transactionData.category,
-      date: date,             
-      userEmail: userEmail,   
+      date: date,
+      userEmail: userEmail,
     });
 
     return res.status(201).json({ expense: newExpense });
@@ -57,9 +57,9 @@ router.post("/", isAuthenticated, async (req: Request, res: Response) => {
 });
 
 // Route: GET /api/expense?start=...&end=...
-router.get("/", isAuthenticated, async (req: Request, res: Response) => {
+router.get("/", isAuthenticated, async (req: AuthRequest, res: Response) => {
   try {
-    const userEmail = req.session.username!;
+    const userEmail = req.user?.email;
     const { start, end } = req.query;
 
     const whereClause: any = {
@@ -96,9 +96,9 @@ router.get("/", isAuthenticated, async (req: Request, res: Response) => {
 });
 
 // Route: PUT /api/expense/:id
-router.put("/:id", isAuthenticated, async (req: Request, res: Response) => {
+router.put("/:id", isAuthenticated, async (req: AuthRequest, res: Response) => {
   try {
-    const userEmail = req.session.username!;
+    const userEmail = req.user?.email;
     const { id } = req.params;
     const { amount, name, category, date } = req.body;
 
@@ -111,7 +111,9 @@ router.put("/:id", isAuthenticated, async (req: Request, res: Response) => {
     });
 
     if (!expense) {
-      return res.status(404).json({ error: "Expense not found or unauthorized to edit" });
+      return res
+        .status(404)
+        .json({ error: "Expense not found or unauthorized to edit" });
     }
 
     await expense.update({ amount, name, category, date });
@@ -124,36 +126,40 @@ router.put("/:id", isAuthenticated, async (req: Request, res: Response) => {
 });
 
 // Route: DELETE /api/expense/:id
-router.delete("/:id", isAuthenticated, async (req: Request, res: Response) => {
-  try {
-    const userEmail = req.session.username!;
-    const { id } = req.params;
+router.delete(
+  "/:id",
+  isAuthenticated,
+  async (req: AuthRequest, res: Response) => {
+    try {
+      const userEmail = req.user?.email;
+      const { id } = req.params;
 
-    if (!id) {
-      return res.status(400).json({ error: "Missing information" });
+      if (!id) {
+        return res.status(400).json({ error: "Missing information" });
+      }
+
+      const deletedCount = await Expense.destroy({
+        where: { id, userEmail },
+        individualHooks: true,
+      });
+
+      if (!deletedCount) return res.status(404).json({ error: "Not found" });
+
+      return res.status(200).json({ success: true });
+    } catch (error) {
+      console.error(error);
+      return res.status(500).json({ error: "Failed to delete expense" });
     }
-
-    const deletedCount = await Expense.destroy({
-      where: { id, userEmail },
-      individualHooks: true,
-    });
-
-    if (!deletedCount) return res.status(404).json({ error: "Not found" });
-
-    return res.status(200).json({ success: true });
-  } catch (error) {
-    console.error(error);
-    return res.status(500).json({ error: "Failed to delete expense" });
-  }
-});
+  },
+);
 
 // Route: GET /api/expense/subscriptions
 router.get(
   "/subscriptions",
   isAuthenticated,
-  async (req: Request, res: Response) => {
+  async (req: AuthRequest, res: Response) => {
     try {
-      const userEmail = req.session.username;
+      const userEmail = req.user?.email;
       const page = Number(req.query.page) || 1;
       const pageSize = Number(req.query.pageSize) || 10;
       const offset = (page - 1) * pageSize;
@@ -165,7 +171,7 @@ router.get(
           .status(400)
           .json({ error: "page number or size is missing" });
       }
-      
+
       const { count, rows } = await Expense.findAndCountAll({
         where: { userEmail, category: "Subscription" },
         order: [["date", "DESC"]],

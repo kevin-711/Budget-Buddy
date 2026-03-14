@@ -1,17 +1,17 @@
-import "dotenv/config";
 import { createServer } from "http";
 import express, { Request, Response, NextFunction } from "express";
-import session from "express-session";
 import { sequelize } from "./src/database";
 import authRoutes from "./src/routes/auth";
 import expenseRoutes from "./src/routes/expense";
 import budgetRoutes from "./src/routes/budget";
+import cookieParser from "cookie-parser";
 
 const PORT = process.env.PORT || 4000;
 const app = express();
 
 app.use(express.urlencoded({ extended: false }));
 app.use(express.json());
+app.use(cookieParser());
 
 app.use((req: Request, res: Response, next: NextFunction) => {
   console.log("HTTP request", req.method, req.url, req.body);
@@ -33,23 +33,10 @@ app.use((req: Request, res: Response, next: NextFunction) => {
 
 app.set("trust proxy", 1);
 
-app.use(
-  session({
-    secret: process.env.SESSION_SECRET || "default_session_secret",
-    resave: false,
-    saveUninitialized: true,
-    cookie: {
-      sameSite: true,
-      secure: process.env.NODE_ENV === "prod",
-    },
-  }),
-);
-
 // Routes
 app.use("/api", authRoutes);
 app.use("/api/expense", expenseRoutes);
 app.use("/api/budget", budgetRoutes);
-
 
 app.get("/", (req: Request, res: Response) => {
   res.status(200).json({ success: true, message: "Backend is running" });

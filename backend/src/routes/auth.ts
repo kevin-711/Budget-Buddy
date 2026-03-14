@@ -8,11 +8,26 @@ import {
   validateLogin,
   handleValidationErrors,
   isAuthenticated,
+  AuthRequest,
 } from "../middleware/authMiddleware";
+import { JWT_SECRET } from "../config";
 
 const router = express.Router();
 
-// Route: post /api/signup/ -> register
+const generateTokenCookie = (email: string, profileType: string) => {
+  const token = jwt.sign({ email, profileType }, JWT_SECRET, {
+    expiresIn: "1h",
+  });
+  return serialize("token", token, {
+    path: "/",
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "prod",
+    sameSite: "strict",
+    maxAge: 60 * 60,
+  });
+};
+
+// Route: POST /api/signup/
 router.post(
   "/signup/",
   validateRegistration,
@@ -43,26 +58,19 @@ router.post(
         profileType: finalProfileType as ProfileType,
       });
 
-      req.session.username = email;
-
       res.setHeader(
         "Set-Cookie",
-        serialize("username", email, {
-          path: "/",
-          httpOnly: false,
-          secure: process.env.NODE_ENV === "prod",
-          sameSite: "strict",
-          maxAge: 60 * 60 * 24 * 7,
-        }),
+        generateTokenCookie(newUser.email, newUser.profileType),
       );
 
       return res.status(201).json({ email: newUser.email });
     } catch (error: any) {
       console.error(error);
-      if (error.name === "SequelizeValidationError" || error.name === "SequelizeUniqueConstraintError") {
-        return res
-          .status(400)
-          .json({ error: error.errors[0].message });
+      if (
+        error.name === "SequelizeValidationError" ||
+        error.name === "SequelizeUniqueConstraintError"
+      ) {
+        return res.status(400).json({ error: error.errors[0].message });
       }
       return res
         .status(500)
@@ -71,7 +79,7 @@ router.post(
   },
 );
 
-// Route: post /api/signin/
+// Route: POST /api/signin/
 router.post(
   "/signin/",
   validateLogin,
@@ -81,7 +89,6 @@ router.post(
       const { email, password } = req.body;
 
       const user = await User.findOne({ where: { email } });
-
       if (!user) {
         return res
           .status(401)
@@ -93,28 +100,12 @@ router.post(
         return res.status(401).json({ error: "Password is incorrect" });
       }
 
-      const secret = process.env.JWT_SECRET || "default_dev_secret";
-
-      const token = jwt.sign(
-        { email: user.email, profileType: user.profileType },
-        secret,
-        { expiresIn: "1h" },
-      );
-
-      req.session.username = email;
-
       res.setHeader(
         "Set-Cookie",
-        serialize("username", user.email, {
-          path: "/",
-          httpOnly: false,
-          secure: process.env.NODE_ENV === "prod",
-          sameSite: "strict",
-          maxAge: 60 * 60 * 24 * 7,
-        }),
+        generateTokenCookie(user.email, user.profileType),
       );
 
-      return res.json({ email: user.email, token });
+      return res.json({ email: user.email });
     } catch (error) {
       console.error(error);
       return res
@@ -126,15 +117,10 @@ router.post(
 
 // Route: GET /api/signout/
 router.get("/signout/", (req: Request, res: Response) => {
-  req.session.destroy((err) => {
-    if (err) {
-      return res.status(400).json({ error: "Failed to destroy session" });
-    }
-  });
-
+  // Clear the token cookie
   res.setHeader(
     "Set-Cookie",
-    serialize("username", "", {
+    serialize("token", "", {
       path: "/",
       httpOnly: true,
       secure: process.env.NODE_ENV === "prod",
@@ -146,51 +132,47 @@ router.get("/signout/", (req: Request, res: Response) => {
   return res.status(200).json({ success: true });
 });
 
-router.get("/user", async (req: Request, res: Response) => {
-  try {
-    const email = req.session.username;
+// Route: GET /api/user
+router.get(
+  "/user",
+  isAuthenticated,
+  async (req: AuthRequest, res: Response) => {
+    try {
+      // req.user is populated by the isAuthenticated middleware
+      const email = req.user?.email;
 
-    if (!email) {
-      return res.status(401).json({ error: "Not authenticated" });
+      const user = await User.findOne({ where: { email } });
+      if (!user) return res.status(404).json({ error: "User not found" });
+
+      return res.json({
+        username: user.fullName,
+        email: user.email,
+        profileType: user.profileType,
+      });
+    } catch (error) {
+      console.error(error);
+      return res.status(500).json({ error: "Internal Server Error" });
     }
+  },
+);
 
-    const user = await User.findOne({ where: { email } });
-
-    if (!user) {
-      return res.status(404).json({ error: "User not found" });
-    }
-
-    return res.json({
-      username: user.fullName,
-      email: user.email,
-      profileType: user.profileType,
-    });
-  } catch (error) {
-    console.error(error);
-    return res.status(500).json({ error: "Internal Server Error" });
-  }
-});
-
+// Route: PUT /api/user/profile-type
 router.put(
   "/user/profile-type",
   isAuthenticated,
-  async (req: Request, res: Response) => {
+  async (req: AuthRequest, res: Response) => {
     try {
-      //add a middleware auth check
-      const email = req.session.username; // this is the logged-in email -> maybe name change later
-
+      const email = req.user?.email;
       const profileType = req.body.profileType;
       if (!profileType) {
         return res.status(400).json({ error: "profileType is required" });
       }
-      //this is type check
+
       if (!Object.values(ProfileType).includes(profileType)) {
-        return res.status(400).json({
-          error: `invalid student type}`,
-        });
+        return res.status(400).json({ error: `Invalid profile type` });
       }
 
-      const user = await User.findOne({ where: { email } }); //find one baes on email
+      const user = await User.findOne({ where: { email } });
       if (!user) return res.status(404).json({ error: "User not found" });
 
       user.profileType = profileType as ProfileType;
