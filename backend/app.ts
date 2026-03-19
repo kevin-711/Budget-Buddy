@@ -2,13 +2,17 @@ import express, { Request, Response, NextFunction } from "express";
 import authRoutes from "./src/routes/auth";
 import expenseRoutes from "./src/routes/expense";
 import budgetRoutes from "./src/routes/budget";
+import googleAuthRoutes from "./src/routes/googleAuth";
 import cookieParser from "cookie-parser";
+import passport from "passport";
+import "./src/config/passport";
 
 const app = express();
 
 app.use(express.urlencoded({ extended: false }));
 app.use(express.json());
 app.use(cookieParser());
+app.use(passport.initialize());
 
 app.use((req: Request, res: Response, next: NextFunction) => {
   console.log("HTTP request", req.method, req.url, req.body);
@@ -34,6 +38,7 @@ app.set("trust proxy", 1);
 app.use("/api", authRoutes);
 app.use("/api/expense", expenseRoutes);
 app.use("/api/budget", budgetRoutes);
+app.use("/api/auth", googleAuthRoutes);
 
 app.get("/", (req: Request, res: Response) => {
   res.status(200).json({ success: true, message: "Backend is running" });

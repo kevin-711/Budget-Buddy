@@ -22,6 +22,16 @@ User.init(
       primaryKey: true,
       unique: true,
       validate: { isEmail: { msg: "Please enter a valid email address." } },
+      set(value: string) {
+        let normalized = value.trim().toLowerCase();
+
+        if (normalized.endsWith("@gmail.com")) {
+          const [local, domain] = normalized.split("@");
+          normalized = `${local.replace(/\./g, "")}@${domain}`;
+        }
+
+        this.setDataValue("email", normalized);
+      },
     },
     fullName: {
       type: DataTypes.STRING,

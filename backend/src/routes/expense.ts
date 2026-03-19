@@ -7,59 +7,68 @@ import { TransactionFactory } from "../models/TransactionFactory";
 const router = express.Router();
 
 // Route: POST /api/expense/
-router.post("/", isAuthenticated, async (req: AuthRequest, res: Response) => {
-  try {
-    const userEmail = req.user?.email;
-    const { amount, name, category, date } = req.body;
-
-    if (!amount || !name || !category || !date) {
-      return res.status(400).json({ error: "Missing information" });
-    }
-
-    let transactionData;
-
+router.post(
+  "/",
+  isAuthenticated as any,
+  async (req: Request, res: Response) => {
     try {
-      if (category === "Subscription") {
-        transactionData = TransactionFactory.createTransaction("subscription", {
-          amount,
-          name,
-          category,
-          date,
-          userEmail,
-          recurrence: "monthly",
-        });
-      } else {
-        transactionData = TransactionFactory.createTransaction("expense", {
-          amount,
-          name,
-          category,
-          date,
-          userEmail,
-        });
+      const authReq = req as AuthRequest;
+      const userEmail = authReq.user?.email;
+      const { amount, name, category, date } = req.body;
+
+      if (!amount || !name || !category || !date) {
+        return res.status(400).json({ error: "Missing information" });
       }
-    } catch (factoryErr: any) {
-      return res.status(400).json({ error: factoryErr.message });
+
+      let transactionData;
+
+      try {
+        if (category === "Subscription") {
+          transactionData = TransactionFactory.createTransaction(
+            "subscription",
+            {
+              amount,
+              name,
+              category,
+              date,
+              userEmail,
+              recurrence: "monthly",
+            },
+          );
+        } else {
+          transactionData = TransactionFactory.createTransaction("expense", {
+            amount,
+            name,
+            category,
+            date,
+            userEmail,
+          });
+        }
+      } catch (factoryErr: any) {
+        return res.status(400).json({ error: factoryErr.message });
+      }
+
+      const newExpense = await Expense.create({
+        amount: transactionData.amount,
+        name: transactionData.name,
+        category: transactionData.category,
+        date: date,
+        userEmail: userEmail,
+      });
+
+      return res.status(201).json({ expense: newExpense });
+    } catch (error) {
+      console.error(error);
+      return res.status(500).json({ error: "Failed to create expense" });
     }
-
-    const newExpense = await Expense.create({
-      amount: transactionData.amount,
-      name: transactionData.name,
-      category: transactionData.category,
-      date: date,
-      userEmail: userEmail,
-    });
-
-    return res.status(201).json({ expense: newExpense });
-  } catch (error) {
-    console.error(error);
-    return res.status(500).json({ error: "Failed to create expense" });
-  }
-});
+  },
+);
 
 // Route: GET /api/expense?start=...&end=...
-router.get("/", isAuthenticated, async (req: AuthRequest, res: Response) => {
+router.get("/", isAuthenticated as any, async (req: Request, res: Response) => {
   try {
-    const userEmail = req.user?.email;
+    const authReq = req as AuthRequest;
+    const userEmail = authReq.user?.email;
     const { start, end } = req.query;
 
     const whereClause: any = {
@@ -96,42 +105,48 @@ router.get("/", isAuthenticated, async (req: AuthRequest, res: Response) => {
 });
 
 // Route: PUT /api/expense/:id
-router.put("/:id", isAuthenticated, async (req: AuthRequest, res: Response) => {
-  try {
-    const userEmail = req.user?.email;
-    const { id } = req.params;
-    const { amount, name, category, date } = req.body;
+router.put(
+  "/:id",
+  isAuthenticated as any,
+  async (req: Request, res: Response) => {
+    try {
+      const authReq = req as AuthRequest;
+      const userEmail = authReq.user?.email;
+      const { id } = req.params;
+      const { amount, name, category, date } = req.body;
 
-    if (!id) {
-      return res.status(400).json({ error: "Missing expense ID" });
+      if (!id) {
+        return res.status(400).json({ error: "Missing expense ID" });
+      }
+
+      const expense = await Expense.findOne({
+        where: { id, userEmail },
+      });
+
+      if (!expense) {
+        return res
+          .status(404)
+          .json({ error: "Expense not found or unauthorized to edit" });
+      }
+
+      await expense.update({ amount, name, category, date });
+
+      return res.status(200).json({ expense });
+    } catch (error) {
+      console.error(error);
+      return res.status(500).json({ error: "Failed to update expense" });
     }
-
-    const expense = await Expense.findOne({
-      where: { id, userEmail },
-    });
-
-    if (!expense) {
-      return res
-        .status(404)
-        .json({ error: "Expense not found or unauthorized to edit" });
-    }
-
-    await expense.update({ amount, name, category, date });
-
-    return res.status(200).json({ expense });
-  } catch (error) {
-    console.error(error);
-    return res.status(500).json({ error: "Failed to update expense" });
-  }
-});
+  },
+);
 
 // Route: DELETE /api/expense/:id
 router.delete(
   "/:id",
-  isAuthenticated,
-  async (req: AuthRequest, res: Response) => {
+  isAuthenticated as any,
+  async (req: Request, res: Response) => {
     try {
-      const userEmail = req.user?.email;
+      const authReq = req as AuthRequest;
+      const userEmail = authReq.user?.email;
       const { id } = req.params;
 
       if (!id) {
@@ -156,10 +171,11 @@ router.delete(
 // Route: GET /api/expense/subscriptions
 router.get(
   "/subscriptions",
-  isAuthenticated,
-  async (req: AuthRequest, res: Response) => {
+  isAuthenticated as any,
+  async (req: Request, res: Response) => {
     try {
-      const userEmail = req.user?.email;
+      const authReq = req as AuthRequest;
+      const userEmail = authReq.user?.email;
       const page = Number(req.query.page) || 1;
       const pageSize = Number(req.query.pageSize) || 10;
       const offset = (page - 1) * pageSize;
