@@ -14,14 +14,14 @@ import { JWT_SECRET } from "../config";
 
 const router = express.Router();
 
-const generateTokenCookie = (email: string, profileType: string) => {
+export const generateTokenCookie = (email: string, profileType: string) => {
   const token = jwt.sign({ email, profileType }, JWT_SECRET, {
     expiresIn: "1h",
   });
   return serialize("token", token, {
     path: "/",
     httpOnly: true,
-    secure: process.env.NODE_ENV === "prod",
+    secure: false, // No certification :(
     sameSite: "strict",
     maxAge: 60 * 60,
   });
@@ -135,11 +135,12 @@ router.get("/signout/", (req: Request, res: Response) => {
 // Route: GET /api/user
 router.get(
   "/user",
-  isAuthenticated,
-  async (req: AuthRequest, res: Response) => {
+  isAuthenticated as any,
+  async (req: Request, res: Response) => {
     try {
       // req.user is populated by the isAuthenticated middleware
-      const email = req.user?.email;
+      const authReq = req as AuthRequest;
+      const email = authReq.user?.email;
 
       const user = await User.findOne({ where: { email } });
       if (!user) return res.status(404).json({ error: "User not found" });
@@ -159,10 +160,12 @@ router.get(
 // Route: PUT /api/user/profile-type
 router.put(
   "/user/profile-type",
-  isAuthenticated,
-  async (req: AuthRequest, res: Response) => {
+  isAuthenticated as any,
+  async (req: Request, res: Response) => {
     try {
-      const email = req.user?.email;
+      const authReq = req as AuthRequest;
+      const email = authReq.user?.email;
+
       const profileType = req.body.profileType;
       if (!profileType) {
         return res.status(400).json({ error: "profileType is required" });
