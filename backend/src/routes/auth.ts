@@ -2,6 +2,7 @@ import express, { Request, Response } from "express";
 import { genSalt, hash, compare } from "bcrypt";
 import { serialize } from "cookie";
 import jwt from "jsonwebtoken";
+import crypto from "crypto"; // Added for secure token generation
 import { User, ProfileType } from "../models/Users";
 import {
   validateRegistration,
@@ -11,6 +12,7 @@ import {
   AuthRequest,
 } from "../middleware/authMiddleware";
 import { JWT_SECRET } from "../config";
+import { sendVerificationEmail } from "../utils/mailer"; // Added mailer utility
 
 const router = express.Router();
 
@@ -51,12 +53,20 @@ router.post(
         ? (profileType as ProfileType)
         : ProfileType.Student;
 
+      // Generate a 32-byte secure random hex token
+      const verifyToken = crypto.randomBytes(32).toString("hex");
+
       const newUser = await User.create({
         email,
         fullName: name,
         passwordHash: hashedPassword,
         profileType: finalProfileType as ProfileType,
-      });
+        isVerified: false, 
+        verifyToken: verifyToken, 
+      } as any); // Type assertion might be needed depending on your updated User model
+
+      // Execute non-blocking email dispatch
+      sendVerificationEmail(newUser.email, verifyToken);
 
       res.setHeader(
         "Set-Cookie",
@@ -78,6 +88,31 @@ router.post(
     }
   },
 );
+
+// Route: GET /api/verify/:token
+router.get("/verify/:token", async (req: Request, res: Response) => {
+  try {
+    const { token } = req.params;
+
+    // Locate user by verification token
+    const user = await User.findOne({ where: { verifyToken: token } });
+
+    if (!user) {
+      return res.status(400).json({ error: "Invalid or expired token" });
+    }
+
+    // Mark as verified and clear the token
+    (user as any).isVerified = true;
+    (user as any).verifyToken = null;
+    await user.save();
+
+    // Redirect to frontend dashboard upon success
+    return res.redirect("http://localhost:3000/dashboard?verified=true");
+  } catch (error) {
+    console.error(error);
+    return res.status(500).json({ error: "Verification failed" });
+  }
+});
 
 // Route: POST /api/signin/
 router.post(
@@ -148,6 +183,7 @@ router.get(
         username: user.fullName,
         email: user.email,
         profileType: user.profileType,
+        isVerified: (user as any).isVerified, // Included in response so frontend knows the status
       });
     } catch (error) {
       console.error(error);

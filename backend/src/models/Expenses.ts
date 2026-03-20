@@ -26,6 +26,26 @@ Expense.init(
       allowNull: false,
       references: { model: User, key: "email" },
     },
+    type: { 
+      type: DataTypes.STRING, 
+      allowNull: true 
+    },
+    recurrence: { 
+      type: DataTypes.STRING, 
+      allowNull: true 
+    },
+    loggedAt: { 
+      type: DataTypes.DATE, 
+      allowNull: true 
+    },
+    startedAt: { 
+      type: DataTypes.DATE, 
+      allowNull: true 
+    },
+    dueDate: {
+      type: DataTypes.DATE,
+      allowNull: true
+    }
   },
   {
     sequelize,

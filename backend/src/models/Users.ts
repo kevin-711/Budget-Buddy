@@ -12,6 +12,8 @@ export class User extends Model {
   declare fullName: string;
   declare passwordHash: string;
   declare profileType: ProfileType;
+  public isVerified!: boolean;
+  public verifyToken!: string | null;
 }
 
 User.init(
@@ -35,6 +37,15 @@ User.init(
       type: DataTypes.ENUM(...Object.values(ProfileType)),
       allowNull: false,
     },
+    isVerified: {
+      type: DataTypes.BOOLEAN,
+      allowNull: false,
+      defaultValue: false,
+    },
+    verifyToken: {
+      type: DataTypes.STRING,
+      allowNull: true,
+    }
   },
   {
     sequelize,
