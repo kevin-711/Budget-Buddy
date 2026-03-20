@@ -1,6 +1,11 @@
 import ThemeRegistry from "@/theme/ThemeRegistry";
 import "./globals.css";
 
+export const metadata = {
+  title: "BudgetBuddy",
+  description: "Track your finances.",
+};
+
 export default function RootLayout({
   children,
 }: {

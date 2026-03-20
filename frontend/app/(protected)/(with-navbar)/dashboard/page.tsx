@@ -182,9 +182,19 @@ export default function Dashboard() {
               </h2>
 
               <div
-                className="space-y-3 max-h-[550px] overflow-y-auto pr-2"
+                className="space-y-3  max-h-[550px] min-h-[550px] overflow-y-scroll pr-2"
                 onScroll={handleScroll}
               >
+                {subs.length === 0 && isLoading && (
+                  <div className="space-y-3">
+                    {Array.from({ length: 7 }).map((_, i) => (
+                      <div
+                        key={i}
+                        className="border-2 border-gray-400 p-4 h-[72px] animate-pulse bg-gray-100"
+                      />
+                    ))}
+                  </div>
+                )}
                 {subs.map((s, index) => (
                   <div
                     key={s.id || index}
@@ -200,16 +210,17 @@ export default function Dashboard() {
                   </div>
                 ))}
 
-                {isLoading && (
-                  <div className="text-center text-sm text-gray-500 py-4 font-medium">
-                    Loading more...
-                  </div>
-                )}
-                {!hasMore && subs.length > 0 && (
-                  <div className="text-center text-sm text-gray-400 py-4 font-medium italic">
-                    This is the end
-                  </div>
-                )}
+                <div className="h-10 flex items-center justify-center">
+                  {isLoading ? (
+                    <span className="text-sm text-gray-500">
+                      Loading more...
+                    </span>
+                  ) : !hasMore && subs.length > 0 ? (
+                    <span className="text-sm text-gray-400 italic">
+                      This is the end
+                    </span>
+                  ) : null}
+                </div>
               </div>
 
               <div className="mt-4 pt-4 border-t-2 border-gray-300 flex justify-between mt-auto">
@@ -220,33 +231,56 @@ export default function Dashboard() {
               </div>
             </div>
 
-            {(profileType === 'Student' || profileType === 'University Students') && (() => {
-              const tuitionExpenses = expenses.filter(e => e.category === 'Tuition');
-              const totalTuitionSpent = tuitionExpenses.reduce((sum, item) => sum + item.amount, 0);
-              const recentTuitionNames = tuitionExpenses.slice(0, 2).map(e => e.name).join(", ");
+            {(profileType === "Student" ||
+              profileType === "University Students") &&
+              (() => {
+                const tuitionExpenses = expenses.filter(
+                  (e) => e.category === "Tuition",
+                );
+                const totalTuitionSpent = tuitionExpenses.reduce(
+                  (sum, item) => sum + item.amount,
+                  0,
+                );
+                const recentTuitionNames = tuitionExpenses
+                  .slice(0, 2)
+                  .map((e) => e.name)
+                  .join(", ");
 
-              return (
-                <div className="bg-white border-4 border-gray-800 p-6 flex flex-col">
-                  <div className="flex items-center gap-3 mb-4">
-                    <GraduationCap className="w-6 h-6 text-gray-800" />
-                    <h2 className="text-lg text-gray-800">Tuition & Education</h2>
+                return (
+                  <div className="bg-white border-4 border-gray-800 p-6 flex flex-col">
+                    <div className="flex items-center gap-3 mb-4">
+                      <GraduationCap className="w-6 h-6 text-gray-800" />
+                      <h2 className="text-lg text-gray-800">
+                        Tuition & Education
+                      </h2>
+                    </div>
+                    <div className="border-2 border-gray-400 p-4 flex flex-col flex-grow">
+                      <div className="flex justify-between items-center mb-2">
+                        <span className="font-bold text-gray-800">
+                          Education Tracker
+                        </span>
+                        <span className="text-sm font-bold text-blue-600">
+                          {tuitionExpenses.length} Transactions
+                        </span>
+                      </div>
+                      <div className="text-sm text-gray-600 mb-4">
+                        Recent:{" "}
+                        <span className="font-semibold text-gray-800">
+                          {recentTuitionNames || "No recent expenses"}
+                        </span>
+                      </div>
+                      <div className="flex items-center justify-between border-t-2 border-dashed border-gray-300 pt-3 mt-auto">
+                        <span className="text-gray-500">
+                          Total Education Spent
+                        </span>
+                        <span className="text-xl font-bold text-gray-800">
+                          ${totalTuitionSpent.toFixed(2)}
+                        </span>
+                      </div>
+                    </div>
                   </div>
-                  <div className="border-2 border-gray-400 p-4 flex flex-col flex-grow">
-                    <div className="flex justify-between items-center mb-2">
-                      <span className="font-bold text-gray-800">Education Tracker</span>
-                      <span className="text-sm font-bold text-blue-600">{tuitionExpenses.length} Transactions</span>
-                    </div>
-                    <div className="text-sm text-gray-600 mb-4">
-                      Recent: <span className="font-semibold text-gray-800">{recentTuitionNames || "No recent expenses"}</span>
-                    </div>
-                    <div className="flex items-center justify-between border-t-2 border-dashed border-gray-300 pt-3 mt-auto">
-                      <span className="text-gray-500">Total Education Spent</span>
-                      <span className="text-xl font-bold text-gray-800">${totalTuitionSpent.toFixed(2)}</span>
-                    </div>
-                  </div>
-                </div>
-              );
-            })()}
+                );
+              })()}
           </div>
 
           <div className="flex gap-4 justify-center">

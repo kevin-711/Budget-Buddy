@@ -308,7 +308,7 @@ export default function Subscription() {
                 <div>
                   <div className="text-sm text-gray-500 mb-1">Annual Cost</div>
                   <div className="text-2xl text-gray-800">
-                    ${( (totalMonthly || 0) * 12).toFixed(2)}
+                    ${((totalMonthly || 0) * 12).toFixed(2)}
                   </div>
                 </div>
               </div>
@@ -355,6 +355,7 @@ export default function Subscription() {
                       ${subscription.amount.toFixed(2)}
                     </div>
                     <button
+                      aria-label="Delete subscription"
                       className="border-2 border-gray-400 p-2 hover:border-gray-800 hover:bg-gray-100"
                       onClick={() => handleDelete(subscription.id)}
                     >

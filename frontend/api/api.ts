@@ -1,7 +1,8 @@
 import { Dayjs } from "dayjs";
 
 async function send(method: string, url: string, data?: unknown) {
-  const res = await fetch(`${process.env.NEXT_PUBLIC_BACKEND}${url}`, {
+  const urlapi = "http://localhost:4000";
+  const res = await fetch(`${urlapi}${url}`, {
     method,
     headers: {
       "Content-Type": "application/json",
