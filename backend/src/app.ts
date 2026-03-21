@@ -3,6 +3,7 @@ import subRoutes from "./routes/subscription";
 import authRoutes from "./routes/auth";
 import expenseRoutes from "./routes/expense";
 import budgetRoutes from "./routes/budget";
+import incomeRoutes from "./routes/income";
 import googleAuthRoutes from "./routes/googleAuth";
 import cookieParser from "cookie-parser";
 import passport from "passport";
@@ -42,6 +43,7 @@ app.use("/api/expense", expenseRoutes);
 app.use("/api/budget", budgetRoutes);
 app.use("/api/auth", googleAuthRoutes);
 app.use("/api/subscription", subRoutes);
+app.use("/api/income", incomeRoutes);
 
 app.get("/", (req: Request, res: Response) => {
   res.status(200).json({ success: true, message: "Backend is running" });

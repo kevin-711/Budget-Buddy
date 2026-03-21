@@ -3,8 +3,8 @@
   "version": "1.0.0",
   "types": "module",
   "scripts": {
-    "dev": "nodemon --exec ts-node server.ts",
-    "prod": "ts-node --files server.ts",
+    "dev": "nodemon --exec ts-node src/server.ts",
+    "prod": "ts-node --files src/erver.ts",
     "build": "tsc",
     "test": "vitest",
     "test:coverage": "vitest run --coverage"

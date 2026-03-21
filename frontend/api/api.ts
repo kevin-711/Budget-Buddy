@@ -111,6 +111,28 @@ export function getSubscriptions(page: number, limit: number) {
   );
 }
 
+export function addIncome(amount: number, name: string, date: string, isRecurring: boolean, frequency?: string) {
+  return send(
+    "POST",
+    `/api/income`, {amount, name, date, isRecurring, frequency},
+  );
+}
+
+export function getIncome() {
+  return send(
+    "GET",
+    `/api/income`,
+  );
+}
+
+export function deleteIncome(id: string) {
+  return send(
+    "DELETE",
+    `/api/income/${id}/`,
+  );
+}
+
+
 export function getUser() {
   return send("GET", "/api/user");
 }
