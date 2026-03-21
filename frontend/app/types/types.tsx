@@ -8,6 +8,17 @@ export interface Expense {
   userEmail: string;
 }
 
+export interface Sub {
+  id: number;
+  name: string;
+  amount: number;
+  vendor: string | null;
+  date: Date;
+  billingCycle: string;
+  nextRenewalDate: Date;
+  userEmail: string;
+}
+
 export interface CategoryExpense {
   name: string;
   cost: number;

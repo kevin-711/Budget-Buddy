@@ -23,27 +23,13 @@ router.post(
       let transactionData;
 
       try {
-        if (category === "Subscription") {
-          transactionData = TransactionFactory.createTransaction(
-            "subscription",
-            {
-              amount,
-              name,
-              category,
-              date,
-              userEmail,
-              recurrence: "monthly",
-            },
-          );
-        } else {
-          transactionData = TransactionFactory.createTransaction("expense", {
+        transactionData = TransactionFactory.createTransaction("expense", {
             amount,
             name,
             category,
             date,
             userEmail,
           });
-        }
       } catch (factoryErr: any) {
         return res.status(400).json({ error: factoryErr.message });
       }
@@ -164,51 +150,6 @@ router.delete(
     } catch (error) {
       console.error(error);
       return res.status(500).json({ error: "Failed to delete expense" });
-    }
-  },
-);
-
-// Route: GET /api/expense/subscriptions
-router.get(
-  "/subscriptions",
-  isAuthenticated as any,
-  async (req: Request, res: Response) => {
-    try {
-      const authReq = req as AuthRequest;
-      const userEmail = authReq.user?.email;
-      const page = Number(req.query.page) || 1;
-      const pageSize = Number(req.query.pageSize) || 10;
-      const offset = (page - 1) * pageSize;
-      const totalMonthly = await Expense.sum("amount", {
-        where: { userEmail, category: "Subscription" },
-      });
-      if (!page && !pageSize) {
-        return res
-          .status(400)
-          .json({ error: "page number or size is missing" });
-      }
-
-      const { count, rows } = await Expense.findAndCountAll({
-        where: { userEmail, category: "Subscription" },
-        order: [["date", "DESC"]],
-        limit: pageSize,
-        offset,
-      });
-      const hasMore = offset + rows.length < count;
-
-      return res.status(200).json({
-        subs: rows,
-        total: count,
-        page,
-        pageSize,
-        hasMore,
-        totalMonthly,
-      });
-    } catch (error) {
-      console.error(error);
-      return res
-        .status(500)
-        .json({ error: "Failed to fetch subscription expenses" });
     }
   },
 );
