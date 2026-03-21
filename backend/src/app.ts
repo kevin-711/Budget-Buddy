@@ -1,4 +1,5 @@
 import express, { Request, Response, NextFunction } from "express";
+import subRoutes from "./routes/subscription";
 import authRoutes from "./routes/auth";
 import expenseRoutes from "./routes/expense";
 import budgetRoutes from "./routes/budget";
