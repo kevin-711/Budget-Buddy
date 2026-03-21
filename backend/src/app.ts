@@ -7,6 +7,7 @@ import googleAuthRoutes from "./routes/googleAuth";
 import cookieParser from "cookie-parser";
 import passport from "passport";
 import "./config/passport";
+import './jobs/subProcessor';
 
 const app = express();
 
@@ -40,6 +41,7 @@ app.use("/api", authRoutes);
 app.use("/api/expense", expenseRoutes);
 app.use("/api/budget", budgetRoutes);
 app.use("/api/auth", googleAuthRoutes);
+app.use("/api/subscription", subRoutes);
 
 app.get("/", (req: Request, res: Response) => {
   res.status(200).json({ success: true, message: "Backend is running" });

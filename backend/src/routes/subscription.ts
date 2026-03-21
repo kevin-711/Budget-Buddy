@@ -1,17 +1,18 @@
 import express, { Request, Response } from "express";
 import { Subscription } from "../models/Subscriptions";
 import { Expense } from "../models/Expenses";
-import { isAuthenticated } from "../middleware/authMiddleware";
-import { sequelize } from "../database";
+import { isAuthenticated, AuthRequest } from "../middleware/authMiddleware";
+import sequelize from "../database";
 import { Op } from "sequelize";
 import { TransactionFactory } from "../models/TransactionFactory"; 
 
 const router = express.Router();
 
 // Route: POST /api/subscription/
-router.post("/", isAuthenticated, async (req: Request, res: Response) => {
+router.post("/", isAuthenticated as any, async (req: Request, res: Response) => {
   try {
-    const userEmail = req.session.username!;
+    const authReq = req as AuthRequest;
+    const userEmail = authReq.user?.email;
     const { amount, name, date, billingCycle, nextRenewalDate } = req.body;
 
     if (!amount || !name || !billingCycle || !date || !nextRenewalDate) {
@@ -43,9 +44,10 @@ router.post("/", isAuthenticated, async (req: Request, res: Response) => {
 });
 
 // Route: PUT /api/subscription/:id
-router.put("/:id/", isAuthenticated, async (req: Request, res: Response) => {
+router.put("/:id/", isAuthenticated as any, async (req: Request, res: Response) => {
   try {
-    const userEmail = req.session.username!;
+    const authReq = req as AuthRequest;
+    const userEmail = authReq.user?.email;
     const { id } = req.params;
     const { amount, name, date, billingCycle, nextRenewalDate, mode } = req.body;
 
@@ -85,9 +87,10 @@ router.put("/:id/", isAuthenticated, async (req: Request, res: Response) => {
 });
 
 // Route: DELETE /api/subscription/:id
-router.delete("/:id/", isAuthenticated, async (req: Request, res: Response) => {
+router.delete("/:id/", isAuthenticated as any, async (req: Request, res: Response) => {
   try {
-    const userEmail = req.session.username!;
+    const authReq = req as AuthRequest;
+    const userEmail = authReq.user?.email;
     const { id } = req.params;
 
     if (!id) {
@@ -111,10 +114,11 @@ router.delete("/:id/", isAuthenticated, async (req: Request, res: Response) => {
 // Route: GET /api/subscription
 router.get(
   "/",
-  isAuthenticated,
+  isAuthenticated as any,
   async (req: Request, res: Response) => {
     try {
-      const userEmail = req.session.username;
+      const authReq = req as AuthRequest;
+      const userEmail = authReq.user?.email;
       const page = Number(req.query.page) || 1;
       const pageSize = Number(req.query.pageSize) || 10;
       const offset = (page - 1) * pageSize;
