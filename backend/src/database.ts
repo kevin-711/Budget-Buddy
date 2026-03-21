@@ -38,10 +38,8 @@ sequelize.addHook('afterFind', (results: any) => {
   if (!results) return;
 
   const castNumbers = (instance: any) => {
-    // Loop through every column in the returned data
     Object.keys(instance.dataValues).forEach((key) => {
       const value = instance.dataValues[key];
-      // If Sequelize kept it as a string but it's meant to be a decimal...
       if (typeof value === 'string' && !isNaN(value as any) && value !== '') {
         // Only cast if the model actually defines this as a number/decimal
         const type = instance.constructor.rawAttributes[key].type.toString();
