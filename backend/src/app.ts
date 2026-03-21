@@ -1,12 +1,11 @@
 import express, { Request, Response, NextFunction } from "express";
-import authRoutes from "./src/routes/auth";
-import expenseRoutes from "./src/routes/expense";
-import budgetRoutes from "./src/routes/budget";
-import subRoutes from "./routes/subscription";
-import googleAuthRoutes from "./src/routes/googleAuth";
+import authRoutes from "./routes/auth";
+import expenseRoutes from "./routes/expense";
+import budgetRoutes from "./routes/budget";
+import googleAuthRoutes from "./routes/googleAuth";
 import cookieParser from "cookie-parser";
 import passport from "passport";
-import "./src/config/passport";
+import "./config/passport";
 
 const app = express();
 

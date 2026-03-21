@@ -21,8 +21,8 @@ export const generateTokenCookie = (email: string, profileType: string) => {
   return serialize("token", token, {
     path: "/",
     httpOnly: true,
-    secure: false, // No certification :(
-    sameSite: "strict",
+    secure: process.env.NODE_ENV === "prod",
+    sameSite: "lax",
     maxAge: 60 * 60,
   });
 };

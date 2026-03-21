@@ -42,7 +42,7 @@ export default function Login() {
 
   const handleGoogleLogin = () => {
     const apiBaseUrl =
-      process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000";
+      process.env.NEXT_PUBLIC_BACKEND;
     window.location.href = `${apiBaseUrl}/api/auth/google`;
   };
 

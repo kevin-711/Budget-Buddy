@@ -1,5 +1,5 @@
 import { DataTypes, Model } from "sequelize";
-import { sequelize } from "../database";
+import sequelize from "../database";
 import { User } from "./Users";
 import { Budget } from "./Budgets";
 import { Subscription } from "./Subscriptions";
