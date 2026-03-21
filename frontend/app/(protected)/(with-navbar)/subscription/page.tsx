@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState, useEffect } from "react";
 import { Plus, X } from "lucide-react";
-import { Expense } from "../../../types/types";
+import { Sub } from "../../../types/types";
 import { getSubscriptions, deleteSubscription, addSubscription, editSubscription } from "@/api/api";
 import {
   Button,
@@ -41,7 +41,7 @@ export default function Subscription() {
   ];
 
   const router = useRouter();
-  const [subs, setSubs] = useState<Expense[]>([]);
+  const [subs, setSubs] = useState<Sub[]>([]);
   const [update, setUpdate] = useState(0);
   const [message, setMessage] = useState("");
   const [mesDialog, setMesDialog] = useState(false);
@@ -64,7 +64,7 @@ export default function Subscription() {
   const [subId, setSubId] = useState(0);
   const [renewalOption, setRenewalOption] = useState<"all" | "new" | null>(null);
 
-  const handleOpen = (openMode: "add" | "edit", sub?: Expense) => () => {
+  const handleOpen = (openMode: "add" | "edit", sub?: Sub) => () => {
     setMode(openMode);
     if (openMode === "edit" && sub) {
       setName(sub.name);
@@ -82,8 +82,8 @@ export default function Subscription() {
     setOpen(true);
   };
 
-  const calculateNextBill = function (cycle: string, date: date) {
-    const nextDate = new Date(date);
+  const calculateNextBill = function (cycle: string, dateNext: Date) {
+    const nextDate = new Date(dateNext);
     if (cycle === 'weekly') {
       nextDate.setDate(nextDate.getDate() + 7);
     } else if (cycle === 'biweekly') {

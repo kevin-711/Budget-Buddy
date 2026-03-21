@@ -68,13 +68,13 @@ export function addSubscription(
 }
 
 export function editSubscription(
-  id: string,
+  id: number,
   name: string,
   amount: number,
   date: Date,
   billingCycle: string,
   nextRenewalDate: Date,
-  mode: string
+  mode: string | null
 ) {
   return send("PUT", `/api/subscription/${id}/`, { name, amount, date, billingCycle, nextRenewalDate, mode});
 }
