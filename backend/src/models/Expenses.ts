@@ -2,6 +2,7 @@ import { DataTypes, Model } from "sequelize";
 import { sequelize } from "../database";
 import { User } from "./Users";
 import { Budget } from "./Budgets";
+import { Subscription } from "./Subscriptions";
 
 export class Expense extends Model {
   declare id: number;
@@ -11,6 +12,7 @@ export class Expense extends Model {
   declare category: string;
   declare date: Date;
   declare userEmail: string;
+  declare subId: number | null;
 }
 
 Expense.init(
@@ -25,6 +27,24 @@ Expense.init(
       type: DataTypes.STRING,
       allowNull: false,
       references: { model: User, key: "email" },
+    },
+    subId: {
+      type: DataTypes.INTEGER,
+      allowNull: true,
+      references: { model: Subscription, key: "id" },
+      validate: {
+        isValidForCategory(this: Expense, value: string | null) {
+          const category = this.getDataValue("category") as string;
+
+          if (category === "Subscription" && !value) {
+            throw new Error("subId is required for subscriptions.");
+          }
+
+          if (category !== "Subscription" && value) {
+            throw new Error("Only subscriptions can have a subId.");
+          }
+        },
+      },
     },
   },
   {

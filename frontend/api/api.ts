@@ -57,6 +57,32 @@ export function addExpense(
   return send("POST", `/api/expense/`, { name, amount, category, date });
 }
 
+export function addSubscription(
+  name: string,
+  amount: number,
+  date: Date,
+  billingCycle: string,
+  nextRenewalDate: Date
+) {
+  return send("POST", `/api/subscription/`, { name, amount, date, billingCycle, nextRenewalDate });
+}
+
+export function editSubscription(
+  id: string,
+  name: string,
+  amount: number,
+  date: Date,
+  billingCycle: string,
+  nextRenewalDate: Date,
+  mode: string
+) {
+  return send("PUT", `/api/subscription/${id}/`, { name, amount, date, billingCycle, nextRenewalDate, mode});
+}
+
+export function deleteSubscription(id: string) {
+  return send("DELETE", `/api/subscription/${id}/`);
+}
+
 export function getExpenses(startDate?: Dayjs | null, endDate?: Dayjs | null) {
   const params = new URLSearchParams();
 
@@ -81,7 +107,7 @@ export function deleteExpense(id: string) {
 export function getSubscriptions(page: number, limit: number) {
   return send(
     "GET",
-    `/api/expense/subscriptions?page=${page}&pageSize=${limit}`,
+    `/api/subscription?page=${page}&pageSize=${limit}`,
   );
 }
 

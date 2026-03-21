@@ -2,6 +2,7 @@ import express, { Request, Response, NextFunction } from "express";
 import authRoutes from "./src/routes/auth";
 import expenseRoutes from "./src/routes/expense";
 import budgetRoutes from "./src/routes/budget";
+import subRoutes from "./routes/subscription";
 import googleAuthRoutes from "./src/routes/googleAuth";
 import cookieParser from "cookie-parser";
 import passport from "passport";
@@ -22,7 +23,7 @@ app.use((req: Request, res: Response, next: NextFunction) => {
 app.use((req: Request, res: Response, next: NextFunction) => {
   res.setHeader("Access-Control-Allow-Origin", "http://localhost:3000");
   res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization");
-  res.setHeader("Access-Control-Allow-Methods", "GET,POST,PUT,DELETE,OPTIONS");
+  res.setHeader("Access-Control-Allow-Methods", "GET,POST,PUT,PATCH,DELETE,OPTIONS");
   res.setHeader("Access-Control-Allow-Credentials", "true");
 
   if (req.method === "OPTIONS") {
