@@ -55,8 +55,6 @@ router.put("/:id/", isAuthenticated as any, async (req: Request, res: Response) 
       return res.status(400).json({ error: "Missing information" });
     }
 
-    const transaction = await sequelize.transaction();
-
     const sub = await Subscription.findOne({
       where: { id, userEmail },
     });
@@ -65,24 +63,31 @@ router.put("/:id/", isAuthenticated as any, async (req: Request, res: Response) 
       return res.status(404).json({ error: "Subscription not found or unauthorized to edit" });
     }
 
-    await sub.update({ amount, name, date, billingCycle, nextRenewalDate }, { transaction });
+    const transaction = await sequelize.transaction();
+    try{
+      await sub.update({ amount, name, date, billingCycle, nextRenewalDate }, { transaction });
 
-    if (mode === "all") {
-      await Expense.update(
-        { amount, billingCycle, nextRenewalDate },
-        { 
-          where: { subId: sub.id },
-          transaction 
-        }
-      );
+      if (mode === "all") {
+        await Expense.update(
+          { amount },
+          { 
+            where: { subId: sub.id },
+            transaction 
+          }
+        );
+      }
+      await transaction.commit();
+
+      return res.status(200).json({ sub });
     }
-    await transaction.commit();
-
-    return res.status(200).json({ sub });
+    catch (innerError) {
+      await transaction.rollback();
+      throw innerError;
+    }
   } 
   catch (error) {
     console.error(error);
-    return res.status(500).json({ error: "Failed to create expense" });
+    return res.status(500).json({ error: "Failed to update subscription." });
   }
 });
 
