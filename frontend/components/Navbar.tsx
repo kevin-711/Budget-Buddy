@@ -60,6 +60,12 @@ export default function Navbar({ username }: { username: string }) {
               </Link>
             )}
 
+             {(profileType === 'Working Adults') && (
+              <Link href="/income" className={linkStyle("/income")}>
+                Income
+              </Link>
+            )}
+
             <Link href="/profile" className={linkStyle("/profile")}>
               Profile
             </Link>

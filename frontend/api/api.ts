@@ -111,6 +111,40 @@ export function getSubscriptions(page: number, limit: number) {
   );
 }
 
+export function addIncome(amount: number, name: string, date: string, isRecurring: boolean, frequency?: string) {
+  return send(
+    "POST",
+    `/api/income`, {amount, name, date, isRecurring, frequency},
+  );
+}
+
+export function getIncome(startDate?: Dayjs | null, endDate?: Dayjs | null) {
+  const params = new URLSearchParams();
+
+  if (startDate) {
+    params.append("start", startDate.toISOString());
+  }
+
+  if (endDate) {
+    params.append("end", endDate.toISOString());
+  }
+
+  const queryString = params.toString();
+  const url = queryString ? `/api/income/?${queryString}` : `/api/income`;
+  return send(
+    "GET",
+    url
+  );
+}
+
+export function deleteIncome(id: string) {
+  return send(
+    "DELETE",
+    `/api/income/${id}/`,
+  );
+}
+
+
 export function getUser() {
   return send("GET", "/api/user");
 }

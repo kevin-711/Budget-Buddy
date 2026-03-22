@@ -15,6 +15,7 @@ import {
 
 import { getSubscriptions, getExpenses, getBudget, getUser } from "@/api/api";
 import { Expense, BudgetProps } from "../../../types/types";
+import IncomeCharts from "../../../../components/IncomeCharts";
 import DataInsights from "./dataInsights/DataInsights";
 
 export default function Dashboard() {
@@ -173,7 +174,7 @@ export default function Dashboard() {
             </div>
           </div>
 
-          <div className={`grid grid-cols-1 ${profileType === 'Student' || profileType === 'University Students' ? 'lg:grid-cols-3' : 'lg:grid-cols-2'} gap-8 mb-8`}>
+          <div className={`grid grid-cols-1 lg:grid-cols-3 gap-8 mb-8`}>
             <DataInsights />
             
             <div className="bg-white border-4 border-gray-800 p-6 flex flex-col">
@@ -245,6 +246,13 @@ export default function Dashboard() {
                     </div>
                   </div>
                 </div>
+              );
+            })()}
+
+            {(profileType === 'Working Adults') && (() => {
+
+              return (
+                <IncomeCharts />
               );
             })()}
           </div>

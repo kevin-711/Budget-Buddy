@@ -19,6 +19,16 @@ export interface Sub {
   userEmail: string;
 }
 
+export interface IncomeProps {
+  id: number;
+  amount: number;
+  name: string;
+  date: string;
+  isRecurring: boolean;
+  frequency?: string;
+  userEmail: string
+}
+
 export interface CategoryExpense {
   name: string;
   cost: number;

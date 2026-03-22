@@ -69,20 +69,19 @@ export default function DataInsights() {
   );
   const [endDate, setEndDate] = useState<Dayjs | null>(dayjs().endOf("month"));
 
-  const [categoryExpenses, setCategoryExpenses] = useState<Expense[]>([]);
-  const [timelineExpenses, setTimelineExpenses] = useState<Expense[]>([]);
+  const [expenses, setExpenses] = useState<Expense[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   // Group expenses for pie chart
   const groupedExpenses = useMemo(
-    () => groupByCategory(categoryExpenses),
-    [categoryExpenses],
+    () => groupByCategory(expenses),
+    [expenses],
   );
 
   // Group expenses for line chart
   const timeSeriesData = useMemo(() => {
-    const grouped = groupByCategory(timelineExpenses);
+    const grouped = groupByCategory(expenses);
 
     return grouped.map((c) => {
       const bucket: Record<string, number> = {};
@@ -109,23 +108,9 @@ export default function DataInsights() {
         data: bucket,
       };
     });
-  }, [timelineExpenses, grouping, startDate, endDate]);
+  }, [expenses, grouping, startDate, endDate]);
 
-  // Get Pie chart data
-  useEffect(() => {
-    const fetchCategoryExpenses = async () => {
-      try {
-        const data = await getExpenses(categoryStartDate, categoryEndDate);
-        setCategoryExpenses(data.expenses);
-      } catch (err: any) {
-        setError(err.message);
-      }
-    };
-
-    fetchCategoryExpenses();
-  }, []);
-
-  // Get Line chart data
+  // Get chart data
   useEffect(() => {
     const fetchExpenses = async () => {
       if (!startDate || !endDate) return;
@@ -135,7 +120,7 @@ export default function DataInsights() {
         setError(null);
 
         const data = await getExpenses(startDate, endDate);
-        setTimelineExpenses(data.expenses);
+        setExpenses(data.expenses);
       } catch (err: any) {
         setError(err.message);
       } finally {
@@ -154,7 +139,8 @@ export default function DataInsights() {
             ? "Spending by Category"
             : "Spending Over Time"}
         </h2>
-
+      </div>
+      <div>
         <ToggleButtonGroup
           value={chartType}
           exclusive
@@ -204,10 +190,25 @@ export default function DataInsights() {
         )}
       </div>
 
-      {chartType === "time" && (
-        <LocalizationProvider dateAdapter={AdapterDayjs}>
-          <div className="flex items-center gap-4 mb-4 pt-6 flex-nowrap overflow-x-auto">
-            <FormControl size="small" sx={{ minWidth: 140 }}>
+      <LocalizationProvider dateAdapter={AdapterDayjs}>
+        <div className="flex flex-row items-center gap-4 mb-4 pt-6 overflow-x-auto no-scrollbar">
+          <DatePicker
+            label="From"
+            value={startDate}
+            onChange={(val) => setStartDate(val)}
+            slotProps={{ textField: { size: "small" } }}
+          />
+          <DatePicker
+            label="To"
+            value={endDate}
+            minDate={startDate ?? undefined}
+            onChange={(val) => setEndDate(val)}
+            slotProps={{ textField: { size: "small" } }}
+          />
+          
+          {/* Only show Interval for Timeline */}
+          {chartType === "time" && (
+            <FormControl size="small" sx={{ minWidth: 120 }}>
               <InputLabel>Interval</InputLabel>
               <Select
                 value={grouping}
@@ -219,32 +220,9 @@ export default function DataInsights() {
                 <MenuItem value="month">Monthly</MenuItem>
               </Select>
             </FormControl>
-
-            <DatePicker
-              label="Start Date"
-              value={startDate}
-              onChange={(newValue) => setStartDate(newValue)}
-              slotProps={{
-                textField: {
-                  size: "small",
-                },
-              }}
-            />
-
-            <DatePicker
-              label="End Date"
-              value={endDate}
-              minDate={startDate ?? undefined}
-              onChange={(newValue) => setEndDate(newValue)}
-              slotProps={{
-                textField: {
-                  size: "small",
-                },
-              }}
-            />
-          </div>
-        </LocalizationProvider>
-      )}
+          )}
+        </div>
+      </LocalizationProvider>
     </div>
   );
 }
