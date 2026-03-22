@@ -32,13 +32,10 @@ Expense.init(
       type: DataTypes.INTEGER,
       allowNull: true,
       references: { model: Subscription, key: "id" },
+      onDelete: 'SET NULL',
       validate: {
         isValidForCategory(this: Expense, value: string | null) {
           const category = this.getDataValue("category") as string;
-
-          if (category === "Subscription" && !value) {
-            throw new Error("subId is required for subscriptions.");
-          }
 
           if (category !== "Subscription" && value) {
             throw new Error("Only subscriptions can have a subId.");

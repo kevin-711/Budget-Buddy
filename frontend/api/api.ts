@@ -118,10 +118,22 @@ export function addIncome(amount: number, name: string, date: string, isRecurrin
   );
 }
 
-export function getIncome() {
+export function getIncome(startDate?: Dayjs | null, endDate?: Dayjs | null) {
+  const params = new URLSearchParams();
+
+  if (startDate) {
+    params.append("start", startDate.toISOString());
+  }
+
+  if (endDate) {
+    params.append("end", endDate.toISOString());
+  }
+
+  const queryString = params.toString();
+  const url = queryString ? `/api/income/?${queryString}` : `/api/income`;
   return send(
     "GET",
-    `/api/income`,
+    url
   );
 }
 

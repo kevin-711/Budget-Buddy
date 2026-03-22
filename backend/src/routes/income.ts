@@ -1,16 +1,37 @@
 import express, { Request, Response } from "express";
 import { Income } from "../models/Income";
+import { Op } from "sequelize";
 import { isAuthenticated, AuthRequest } from "../middleware/authMiddleware";
 const router = express.Router();
 
-// Route: GET /api/income
+// Route: GET /api/income?start=...&end=...
 router.get("/", isAuthenticated as any, async (req: Request, res: Response) => {
   try{
     const authReq = req as AuthRequest;
     const userEmail = authReq.user?.email;
-    const incomes = await Income.findAll({ where: { userEmail } });
-    const total = await Income.sum('amount', { where: { userEmail } });
-    res.status(201).json({ incomes, totalIncome: total });
+    const { start, end } = req.query;
+    const whereClause: any = {
+      userEmail,
+    };
+    if (start && end) {
+      whereClause.date = {
+        [Op.between]: [new Date(start as string), new Date(end as string)],
+      };
+    } else if (start) {
+      whereClause.date = {
+        [Op.gte]: new Date(start as string),
+      };
+    } else if (end) {
+      whereClause.date = {
+        [Op.lte]: new Date(end as string),
+      };
+    }
+    const { count, rows } = await Income.findAndCountAll({
+      where: whereClause,
+      order: [["date", "DESC"]],
+    });
+    const total = await Income.sum('amount', { where: whereClause });
+    res.status(201).json({ incomes: rows, totalIncome: total, countIncome: count });
     } catch (error) {
     res.status(500).json({ error: 'Failed to get income' });
   }
