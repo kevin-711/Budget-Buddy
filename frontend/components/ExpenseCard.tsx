@@ -29,18 +29,32 @@ const CategoryTag = styled(Box)({
   marginBottom: '4px',
 });
 
+const StatusTag = styled(Box)({
+  fontSize: '0.65rem',
+  fontWeight: 'bold',
+  textTransform: 'uppercase',
+  color: '#ffffff',
+  backgroundColor: '#ef4444',
+  padding: '1px 6px',
+  display: 'inline-block',
+  marginLeft: '8px',
+  verticalAlign: 'middle',
+  borderRadius: '2px'
+});
+
 interface ExpenseProps {
   id: string;
   name: string;
   amount: number;
   category: string;
   date: string;
+  isPaid: boolean;
   setUpdate: Dispatch<SetStateAction<number>>;
   setMesDialog: Dispatch<SetStateAction<boolean>>;
   setMessage: Dispatch<SetStateAction<string>>;
 }
 
-export default function ExpenseCard({ id, name, amount, category, date, setUpdate, setMesDialog, setMessage }: ExpenseProps) {
+export default function ExpenseCard({ id, name, amount, category, date, isPaid, setUpdate, setMesDialog, setMessage }: ExpenseProps) {
   const [isEditOpen, setIsEditOpen] = useState(false);
 
   const handleDelete = async function () {
@@ -69,6 +83,7 @@ export default function ExpenseCard({ id, name, amount, category, date, setUpdat
           </Box>
           <Box sx={{ flexGrow: 1 }}>
             <CategoryTag>{category}</CategoryTag>
+            {!isPaid && <StatusTag>UNPAID</StatusTag>}
             <Typography variant="h6" fontWeight="bold" sx={{ lineHeight: 1.2 }}>
               {name}
             </Typography>
@@ -92,7 +107,7 @@ export default function ExpenseCard({ id, name, amount, category, date, setUpdat
       <EditExpenseModal 
         open={isEditOpen} 
         onClose={() => setIsEditOpen(false)} 
-        expense={{ id, name, amount, category, date }}
+        expense={{ id, name, amount, category, date, isPaid }}
         setUpdate={setUpdate}
         setMesDialog={setMesDialog}
         setMessage={setMessage}

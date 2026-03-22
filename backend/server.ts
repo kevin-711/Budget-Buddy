@@ -1,3 +1,5 @@
+import dotenv from "dotenv";
+dotenv.config();
 import { createServer } from "http";
 import express, { Request, Response, NextFunction } from "express";
 import { sequelize } from "./src/database";
@@ -5,6 +7,7 @@ import authRoutes from "./src/routes/auth";
 import expenseRoutes from "./src/routes/expense";
 import budgetRoutes from "./src/routes/budget";
 import cookieParser from "cookie-parser";
+
 
 const PORT = process.env.PORT || 4000;
 const app = express();
@@ -21,7 +24,7 @@ app.use((req: Request, res: Response, next: NextFunction) => {
 app.use((req: Request, res: Response, next: NextFunction) => {
   res.setHeader("Access-Control-Allow-Origin", "http://localhost:3000");
   res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization");
-  res.setHeader("Access-Control-Allow-Methods", "GET,POST,PUT,DELETE,OPTIONS");
+  res.setHeader("Access-Control-Allow-Methods", "GET,POST,PUT,PATCH,DELETE,OPTIONS");
   res.setHeader("Access-Control-Allow-Credentials", "true");
 
   if (req.method === "OPTIONS") {
@@ -48,7 +51,6 @@ sequelize
   .authenticate()
   .then(() => {
     console.log("SQL Database connected successfully");
-
     return sequelize.sync();
   })
   .then(() => {

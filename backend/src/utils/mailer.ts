@@ -1,37 +1,30 @@
-// backend/utils/mailer.ts
 import nodemailer from "nodemailer";
 
-// Initialize reusable transporter
 const transporter = nodemailer.createTransport({
-  service: "gmail",
+  host: process.env.MAIL_HOST,
+  port: Number(process.env.MAIL_PORT),
+  secure: Number(process.env.MAIL_PORT) === 465, 
   auth: {
-    user: process.env.EMAIL_USER || "your-project-email@gmail.com",
-    pass: process.env.EMAIL_PASS || "your-google-app-password",
+    user: process.env.MAIL_USER,
+    pass: process.env.MAIL_PASS,
   },
 });
 
-export const sendVerificationEmail = async (to: string, token: string) => {
-  const verificationLink = `http://localhost:3000/api/verify?token=${token}`;
+export const sendVerificationEmail = async (email: string, token: string, fullName: string) => {
+  const verificationUrl = `${process.env.FRONTEND_URL}/api/verify/${token}`; 
 
   const mailOptions = {
-    from: `"Finance Tracker Team" <${process.env.EMAIL_USER}>`,
-    to,
-    subject: "Please verify your email address",
-    html: `
-      <div style="font-family: Arial, sans-serif; padding: 20px;">
-        <h2>Welcome to Finance Tracker!</h2>
-        <p>Please verify your email address to unlock all features:</p>
-        <a href="${verificationLink}" style="display: inline-block; padding: 10px 20px; background-color: #1f2937; color: #ffffff; text-decoration: none; border-radius: 5px; font-weight: bold;">Verify Email</a>
-        <p style="margin-top: 20px; font-size: 12px; color: #666;">If you didn't sign up, please ignore this email.</p>
-      </div>
-    `,
+    from: process.env.MAIL_FROM,
+    to: email,
+    subject: "Verify your FinMind account",
+    html: `<h1>Hello ${fullName}</h1><p>Click <a href="${verificationUrl}">here</a> to verify.</p>`
   };
 
   try {
     await transporter.sendMail(mailOptions);
-    console.log(`Verification email sent to ${to}`);
+    return true;
   } catch (error) {
-    // Log error but do not throw to prevent blocking the signup flow
-    console.error("Failed to send verification email:", error);
+    console.error("Email error:", error);
+    return false;
   }
 };

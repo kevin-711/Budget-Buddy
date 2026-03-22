@@ -12,8 +12,8 @@ export class User extends Model {
   declare fullName: string;
   declare passwordHash: string;
   declare profileType: ProfileType;
-  public isVerified!: boolean;
-  public verifyToken!: string | null;
+  declare isVerified: boolean;
+  declare verifyToken: string | null;
 }
 
 User.init(

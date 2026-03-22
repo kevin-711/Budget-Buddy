@@ -22,11 +22,6 @@ const Title = styled(Typography)(({ theme }) => ({
   ...theme.typography.h2,
 }));
 
-const Subtitle = styled(Typography)(({ theme }) => ({
-  ...theme.typography.h6,
-  color: theme.palette.grey[800],
-}));
-
 const AddButton = styled(Button)(({ theme }) => ({
   backgroundColor: "#1f2937",
   color: "#FFFFFF",
@@ -89,6 +84,7 @@ interface ExpenseProps {
   amount: number;
   category: string;
   date: string;
+  isPaid: boolean;
 }
 
 export default function Expenses() {
@@ -97,6 +93,7 @@ export default function Expenses() {
   const nameRef = useRef<HTMLInputElement>(null);
   const amountRef = useRef<HTMLInputElement>(null);
   const [category, setCategory] = useState<ExpenseCategory>("Food");
+  const [isPaid, setIsPaid] = useState<boolean>(true);
   const [mesDialog, setMesDialog] = useState(false);
   const [message, setMessage] = useState("");
   const [selectedDate, setSelectedDate] = useState<Dayjs | null>(dayjs());
@@ -114,6 +111,11 @@ export default function Expenses() {
   const handleCloseMes = function () {
     setMesDialog(false);
   }
+
+  const handleCategoryChange = (newCategory: ExpenseCategory) => {
+    setCategory(newCategory);
+    setIsPaid(newCategory === "Tuition" ? false : true);
+  };
 
   const handleSubmit = async function (e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -133,7 +135,7 @@ export default function Expenses() {
 
     const date = selectedDate.toDate();
     try {
-      const expense = await addExpense(name, amount, category, date);
+      const expense = await addExpense(name, amount, category, date, isPaid);
       if (expense) {
         setMessage("Successfully added expense!");
         setUpdate(prevUpdate => prevUpdate + 1);
@@ -144,7 +146,6 @@ export default function Expenses() {
       setMesDialog(true);
     } catch (err: any) {
       console.log(err);
-
       if (err.message) {
         setMessage(err.message);
       } else if (err?.errors) {
@@ -220,7 +221,7 @@ export default function Expenses() {
             <FormControl fullWidth required>
               <DialogSelect
                 value={category}
-                onChange={(e) => setCategory(e.target.value as ExpenseCategory)}
+                onChange={(e) => handleCategoryChange(e.target.value as ExpenseCategory)}
                 displayEmpty
               >
                 {EXPENSE_CATEGORIES.map((c) => (
@@ -231,6 +232,22 @@ export default function Expenses() {
               </DialogSelect>
             </FormControl>
           </Stack>
+
+          {category === "Tuition" && (
+            <Stack spacing={0.5} sx={{ mt: 1 }}>
+              <Typography variant="caption" fontWeight="bold">Tuition Status</Typography>
+              <FormControl fullWidth>
+                <DialogSelect
+                  value={isPaid ? "Paid" : "Unpaid"}
+                  onChange={(e) => setIsPaid(e.target.value === "Paid")}
+                >
+                  <MenuItem value="Unpaid">Unpaid (Upcoming)</MenuItem>
+                  <MenuItem value="Paid">Paid (Confirmed)</MenuItem>
+                </DialogSelect>
+              </FormControl>
+            </Stack>
+          )}
+
           <Stack spacing={0.5}>
             <Typography variant="caption" fontWeight="bold">Date</Typography>
             <LocalizationProvider dateAdapter={AdapterDayjs}>
@@ -279,6 +296,7 @@ export default function Expenses() {
               amount={exp.amount}
               category={exp.category}
               date={exp.date}
+              isPaid={exp.isPaid}
               setUpdate={setUpdate}
               setMesDialog={setMesDialog}
               setMessage={setMessage}

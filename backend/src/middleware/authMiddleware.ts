@@ -2,7 +2,6 @@ import { Request, Response, NextFunction } from "express";
 import { body, validationResult } from "express-validator";
 import { ProfileType } from "../models/Users.js";
 import jwt from "jsonwebtoken";
-import { JWT_SECRET } from "../config";
 
 export interface UserPayload {
   email: string;
@@ -40,7 +39,8 @@ export const isAuthenticated = (
   }
 
   try {
-    const decoded = jwt.verify(token, JWT_SECRET) as UserPayload;
+    const secret = process.env.JWT_SECRET as string || "fallback_secret_key";
+    const decoded = jwt.verify(token, secret) as UserPayload;
     req.user = decoded;
 
     next();

@@ -10,10 +10,15 @@ const router = express.Router();
 router.post("/", isAuthenticated, async (req: AuthRequest, res: Response) => {
   try {
     const userEmail = req.user?.email;
-    const { amount, name, category, date } = req.body;
+    const { amount, name, category, date, isPaid } = req.body; 
 
     if (!amount || !name || !category || !date) {
       return res.status(400).json({ error: "Missing information" });
+    }
+
+    let finalIsPaid = isPaid;
+    if (finalIsPaid === undefined) {
+      finalIsPaid = (category === "Tuition" ? false : true);
     }
 
     let transactionData;
@@ -47,6 +52,7 @@ router.post("/", isAuthenticated, async (req: AuthRequest, res: Response) => {
       category: transactionData.category,
       date: date,
       userEmail: userEmail,
+      isPaid: finalIsPaid, 
     });
 
     return res.status(201).json({ expense: newExpense });
@@ -100,7 +106,7 @@ router.put("/:id", isAuthenticated, async (req: AuthRequest, res: Response) => {
   try {
     const userEmail = req.user?.email;
     const { id } = req.params;
-    const { amount, name, category, date } = req.body;
+    const { amount, name, category, date, isPaid } = req.body; 
 
     if (!id) {
       return res.status(400).json({ error: "Missing expense ID" });
@@ -116,7 +122,13 @@ router.put("/:id", isAuthenticated, async (req: AuthRequest, res: Response) => {
         .json({ error: "Expense not found or unauthorized to edit" });
     }
 
-    await expense.update({ amount, name, category, date });
+    await expense.update({ 
+      amount, 
+      name, 
+      category, 
+      date, 
+      isPaid: isPaid !== undefined ? isPaid : expense.getDataValue('isPaid') 
+    });
 
     return res.status(200).json({ expense });
   } catch (error) {

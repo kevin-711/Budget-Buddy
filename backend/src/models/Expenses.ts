@@ -11,6 +11,7 @@ export class Expense extends Model {
   declare category: string;
   declare date: Date;
   declare userEmail: string;
+  declare isPaid: boolean;
 }
 
 Expense.init(
@@ -45,7 +46,12 @@ Expense.init(
     dueDate: {
       type: DataTypes.DATE,
       allowNull: true
-    }
+    },
+    isPaid: {
+      type: DataTypes.BOOLEAN,
+      allowNull: false,
+      defaultValue: false,
+    },
   },
   {
     sequelize,

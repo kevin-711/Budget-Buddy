@@ -1,7 +1,8 @@
 import { Dayjs } from "dayjs";
 
 async function send(method: string, url: string, data?: unknown) {
-  const res = await fetch(`${process.env.NEXT_PUBLIC_BACKEND}${url}`, {
+  const baseUrl = process.env.NEXT_PUBLIC_BACKEND || "http://localhost:4000";
+  const res = await fetch(`${baseUrl}${url}`, {
     method,
     headers: {
       "Content-Type": "application/json",
@@ -53,8 +54,9 @@ export function addExpense(
   amount: number,
   category: string,
   date: Date,
+  isPaid: boolean
 ) {
-  return send("POST", `/api/expense/`, { name, amount, category, date });
+  return send("POST", `/api/expense/`, { name, amount, category, date, isPaid });
 }
 
 export function getExpenses(startDate?: Dayjs | null, endDate?: Dayjs | null) {
@@ -116,7 +118,25 @@ export function editExpense(
     amount: number;
     category: string;
     date: string;
+    isPaid: boolean;
   },
 ) {
   return send("PUT", `/api/expense/${id}`, expenseData);
 }
+
+export const resendVerificationEmail = async () => {
+  try {
+    const res = await fetch("http://localhost:4000/api/user/resend-verification", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      credentials: "include", 
+    });
+    const data = await res.json();
+    return data;
+  } catch (error) {
+    console.error("Resend Email Error:", error);
+    return null;
+  }
+};

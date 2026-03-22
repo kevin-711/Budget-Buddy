@@ -16,6 +16,7 @@ interface EditExpenseModalProps {
     amount: number;
     category: string;
     date: string;
+    isPaid: boolean;
   };
   setUpdate: React.Dispatch<React.SetStateAction<number>>;
   setMesDialog: React.Dispatch<React.SetStateAction<boolean>>;
@@ -29,6 +30,7 @@ export default function EditExpenseModal({
   const [amount, setAmount] = useState(expense.amount.toString());
   const [category, setCategory] = useState(expense.category);
   const [date, setDate] = useState(dayjs(expense.date).format('YYYY-MM-DD'));
+  const [isPaid, setIsPaid] = useState(expense.isPaid);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -37,7 +39,8 @@ export default function EditExpenseModal({
         name,
         amount: parseFloat(amount),
         category,
-        date
+        date,
+        isPaid
       });
       
       if (updated) {
@@ -80,13 +83,32 @@ export default function EditExpenseModal({
             <Select 
               value={category} 
               label="Category" 
-              onChange={(e) => setCategory(e.target.value)}
+              onChange={(e) => {
+                const newCat = e.target.value as string;
+                setCategory(newCat);
+                if (newCat !== "Tuition") setIsPaid(true);
+              }}
             >
               {EXPENSE_CATEGORIES.map((cat) => (
                 <MenuItem key={cat} value={cat}>{cat}</MenuItem>
               ))}
             </Select>
           </FormControl>
+
+          {category === "Tuition" && (
+            <FormControl fullWidth>
+              <InputLabel>Status</InputLabel>
+              <Select 
+                value={isPaid ? "Paid" : "Unpaid"} 
+                label="Status"
+                onChange={(e) => setIsPaid(e.target.value === "Paid")}
+              >
+                <MenuItem value="Unpaid">Unpaid</MenuItem>
+                <MenuItem value="Paid">Paid</MenuItem>
+              </Select>
+            </FormControl>
+          )}
+
           <TextField 
             label="Date" 
             type="date" 
