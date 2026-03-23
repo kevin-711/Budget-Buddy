@@ -7,8 +7,6 @@ const server = createServer(app);
 
 async function startServer() {
   try {
-    await sequelize.sync({ alter: true });
-    console.log('Database models synchronized.');
 
     server.listen(PORT, () => {
       console.log(`HTTP Server running on http://localhost:${PORT}`);

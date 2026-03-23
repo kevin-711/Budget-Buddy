@@ -26,5 +26,6 @@ Budget.init(
   {
     sequelize,
     modelName: "budget",
+    tableName: "budgets"
   },
 );
