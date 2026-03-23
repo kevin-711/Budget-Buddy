@@ -4,7 +4,7 @@ import { types } from 'pg';
 
 dotenv.config();
 
-// Parse strings returne from PostgreSQL as respective types
+// Parse strings returned from PostgreSQL as respective types
 const parseNumeric = (val: string | null) => {
   return val === null ? null : parseFloat(val);
 };

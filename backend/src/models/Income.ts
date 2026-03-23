@@ -24,4 +24,4 @@ Income.init({
     allowNull: false,
     references: { model: User, key: "email" },
   },
-}, { sequelize, modelName: 'incomes' });
+}, { sequelize, modelName: 'incomes', tableName: 'incomes' });

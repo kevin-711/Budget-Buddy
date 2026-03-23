@@ -47,6 +47,7 @@ Expense.init(
   {
     sequelize,
     modelName: "expense",
+    tableName: "expenses"
   },
 );
 
