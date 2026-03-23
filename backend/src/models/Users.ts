@@ -12,6 +12,7 @@ export class User extends Model {
   declare fullName: string;
   declare passwordHash: string;
   declare profileType: ProfileType;
+  declare refreshToken: string | null;
 }
 
 User.init(
@@ -44,6 +45,11 @@ User.init(
     profileType: {
       type: DataTypes.ENUM(...Object.values(ProfileType)),
       allowNull: false,
+    },
+    refreshToken: {
+      type: DataTypes.TEXT,
+      allowNull: true,
+      defaultValue: null,
     },
   },
   {

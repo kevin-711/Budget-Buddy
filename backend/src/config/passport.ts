@@ -1,10 +1,12 @@
 import passport from "passport";
+import jwt from "jsonwebtoken";
 import { Strategy as GoogleStrategy } from "passport-google-oauth20";
 import { User, ProfileType } from "../models/Users";
 import {
   GOOGLE_CLIENT_ID,
   GOOGLE_CLIENT_SECRET,
   GOOGLE_CALLBACK_URL,
+  REFRESH_SECRET,
 } from "./index";
 
 passport.use(
@@ -26,15 +28,21 @@ passport.use(
 
         let user = await User.findOne({ where: { email } });
 
+        const newRefreshToken = jwt.sign({ email }, REFRESH_SECRET, {
+          expiresIn: "7d",
+        });
+
         if (!user) {
           user = await User.create({
             email,
             fullName: profile.displayName,
             profileType: ProfileType.Student,
             passwordHash: "",
+            refreshToken: newRefreshToken,
           });
+        } else {
+          await user.update({ refreshToken: newRefreshToken });
         }
-
         return done(null, user);
       } catch (error) {
         return done(error, false);

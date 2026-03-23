@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import request from "supertest";
-import app from "../app";
+import app from "../src/app";
 import { Budget } from "../src/models/Budgets";
 import { Expense } from "../src/models/Expenses";
 import jwt from "jsonwebtoken";

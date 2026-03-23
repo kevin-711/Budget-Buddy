@@ -62,6 +62,7 @@ To get run the latest version of this app, this project can be hosted locally as
 1. Navigate to /backend.
 2. Create a .env file and define the following secrets:
    * `JWT_SECRET`
+   * `REFRESH_SECRET`
    * `FRONTEND="http://localhost:3000"`
    * `GOOGLE_CLIENT_ID`
    * `GOOGLE_CLIENT_SECRET`
@@ -81,10 +82,5 @@ To get run the latest version of this app, this project can be hosted locally as
 
 1. Navigate to `/backend`.
 2. Run `npm run test` (run `npm run test:coverage` to see code coverage results).
-
-### For frontend testing:
-
-1. Navigate to `/frontend`.
-2. TODO
 
 [![Open in Codespaces](https://classroom.github.com/assets/launch-codespace-2972f46106e565e64193e422d61a12cf1da4916b45550586e14ef0a7c637dd04.svg)](https://classroom.github.com/open-in-codespaces?assignment_repo_id=22262604)
