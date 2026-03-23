@@ -1,14 +1,13 @@
 {
   "compilerOptions": {
-    "target": "ES2022",           /* Changed from NodeNext to ES2022 */
-    "module": "NodeNext",         /* This can stay NodeNext */
-    "moduleResolution": "NodeNext", /* This must match module */
+    "target": "ES2022",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
     "outDir": "dist",
     "strict": true,
     "esModuleInterop": true,
-    "lib": ["ES2022"]             /* Moved inside compilerOptions */
+    "lib": ["ES2022"]
   },
-  "exclude": [
-    "node_modules"
-  ]
+  "include": ["src/**/*"],
+  "exclude": ["node_modules"]
 }

@@ -11,6 +11,24 @@ Our application is a personal finance tracker that helps users manage subscripti
 
 ---
 
+## Authentication & account trust
+
+- Users can create accounts with **email and password** and, where enabled, **sign in with third-party providers** (e.g. Google) for a faster, familiar login experience.
+- **Email verification** helps confirm ownership of the email address and improves trust and recovery workflows.
+- Passwords and sessions follow **secure practices** (hashing, environment-based secrets, validation) as described in release NFR documentation.
+
+---
+
+## Product quality & demo standards (course feedback)
+
+These expectations align with prior sprint feedback on **working software**, **UI/error handling**, and **demo preparation**:
+
+- **Real data in demos:** Features demonstrated to the TA use **live backend APIs and persisted data** wherever possible, not only static or dummy content.
+- **Clear errors:** Registration, login, expenses, budgets, and subscriptions show **understandable error messages** when something fails (validation, network, auth).
+- **Team readiness:** The **whole team** is present for demos, features are rehearsed, and presenters are prepared to answer **technical questions** accurately.
+
+---
+
 ## Target Users
 
 - **University Students:** Track tuition, school-related expenses, subscriptions, and daily spending.
@@ -25,17 +43,21 @@ Our application is a personal finance tracker that helps users manage subscripti
 These features form the core functionality of the application and are required for basic financial tracking.
 
 - User registration & profile selection (student, working adult, etc.)
-- Add, edit, and delete subscriptions with cost and billing cycle
+- Add, edit, and delete **subscriptions** with cost and billing cycle, backed by a **dedicated subscription model** integrated with spending views (not only a category label on generic expenses)
 - Log, edit, and delete day-to-day expenses
 - Budget per category and alerts when budget is exceeded
 - Analytics dashboard showing spending by category & date range
+- **Historic spending trends** over time (e.g. by month or selected range) so users can see patterns, not only a single-period snapshot
 
 ### Priority 2: Should Have
 These features enhance usability and provide additional financial clarity.
 
-- Tuition tracking for student users
+- **Third-party (OAuth) sign-in** (e.g. Google) in addition to email/password
+- **Email verification** for new or updated accounts
+- Tuition tracking for student users (with continued UX clarity for students vs non-students)
 - Income tracking with frequency and amount
 - Subscription renewal alerts
+- Stronger **budget and tuition UX** (clear alerts, states, and guidance when limits are approached or exceeded)
 - Personal finance tips & guidance
 
 ### Priority 3: Nice to Have
