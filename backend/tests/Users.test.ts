@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import request from "supertest";
-import app from "../app";
+import app from "../src/app";
 import { User, ProfileType } from "../src/models/Users";
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
@@ -72,18 +72,39 @@ describe("Auth Endpoints", () => {
     it("should return 200 for valid credentials", async () => {
       const realHash = await bcrypt.hash("password123", 10);
 
-      vi.spyOn(User, "findOne").mockResolvedValue({
+      const mockUser = {
         email: "test@example.com",
         passwordHash: realHash,
         profileType: ProfileType.Working,
-      } as any);
+        update: vi.fn().mockResolvedValue(true),
+      };
+
+      vi.spyOn(User, "findOne").mockResolvedValue(mockUser as any);
 
       const res = await request(app)
         .post("/api/signin/")
         .send({ email: "test@example.com", password: "password123" });
 
       expect(res.status).toBe(200);
-      expect(res.header["set-cookie"][0]).toContain("token=");
+
+      expect(mockUser.update).toHaveBeenCalledWith(
+        expect.objectContaining({
+          refreshToken: expect.any(String),
+        }),
+      );
+
+      const cookieHeader = res.header["set-cookie"];
+      const cookies = Array.isArray(cookieHeader)
+        ? cookieHeader
+        : [cookieHeader];
+
+      const hasAccessToken = cookies.some((c: string) => c.includes("token="));
+      const hasRefreshToken = cookies.some((c: string) =>
+        c.includes("refresh_token="),
+      );
+
+      expect(hasAccessToken).toBe(true);
+      expect(hasRefreshToken).toBe(true);
     });
 
     it("should return 401 if account does not exist", async () => {

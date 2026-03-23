@@ -1,7 +1,7 @@
 import { Request, Response, NextFunction } from "express";
 import { body, validationResult } from "express-validator";
 import { ProfileType } from "../models/Users.js";
-import jwt from "jsonwebtoken";
+import jwt, { TokenExpiredError } from "jsonwebtoken";
 import { JWT_SECRET } from "../config";
 
 export interface UserPayload {
@@ -45,6 +45,13 @@ export const isAuthenticated = (
 
     next();
   } catch (error) {
+    if (error instanceof TokenExpiredError) {
+      return res.status(401).json({
+        error: "Token expired",
+        code: "TOKEN_EXPIRED",
+      });
+    }
+
     return res.status(401).json({ error: "Invalid or expired token" });
   }
 };

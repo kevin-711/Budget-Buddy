@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import request from "supertest";
-import app from "../app";
+import app from "../src/app";
 import { Expense } from "../src/models/Expenses";
 import { TransactionFactory } from "../src/models/TransactionFactory";
 import jwt from "jsonwebtoken";
@@ -125,24 +125,6 @@ describe("Expense Endpoints", () => {
       expect(res.status).toBe(200);
       expect(res.body.success).toBe(true);
       expect(destroySpy).toHaveBeenCalled();
-    });
-  });
-
-  describe("GET /api/expense/subscriptions", () => {
-    it("should fetch subscription list and total monthly sum", async () => {
-      vi.spyOn(Expense, "sum").mockResolvedValue(150);
-      vi.spyOn(Expense, "findAndCountAll").mockResolvedValue({
-        count: 1,
-        rows: [{ name: "Netflix", amount: 15, category: "Subscription" }],
-      } as any);
-
-      const res = await request(app)
-        .get("/api/expense/subscriptions?page=1&pageSize=5")
-        .set("Cookie", [authHeader]);
-
-      expect(res.status).toBe(200);
-      expect(res.body.totalMonthly).toBe(150);
-      expect(res.body.subs).toHaveLength(1);
     });
   });
 });

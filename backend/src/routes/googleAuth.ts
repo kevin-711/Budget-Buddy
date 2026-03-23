@@ -1,6 +1,6 @@
 import express from "express";
 import passport from "passport";
-import { generateTokenCookie } from "../routes/auth";
+import { generateAuthCookies } from "../routes/auth";
 
 const router = express.Router();
 
@@ -22,10 +22,8 @@ router.get(
   (req, res) => {
     const user = req.user as any;
 
-    res.setHeader(
-      "Set-Cookie",
-      generateTokenCookie(user.email, user.profileType),
-    );
+    const { cookies } = generateAuthCookies(user.email, user.profileType);
+    res.setHeader("Set-Cookie", cookies);
 
     res.redirect(`${process.env.FRONTEND}/dashboard`);
   },

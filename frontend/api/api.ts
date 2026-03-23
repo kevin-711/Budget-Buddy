@@ -1,6 +1,11 @@
 import { Dayjs } from "dayjs";
 
-async function send(method: string, url: string, data?: unknown) {
+async function send(
+  method: string,
+  url: string,
+  data?: unknown,
+  isRetry = false,
+) {
   const res = await fetch(`${process.env.NEXT_PUBLIC_BACKEND}${url}`, {
     method,
     headers: {
@@ -15,6 +20,27 @@ async function send(method: string, url: string, data?: unknown) {
   try {
     json = await res.json();
   } catch {}
+
+  // Token refresh if necessary
+  if (res.status === 401 && !isRetry) {
+    try {
+      const refreshRes = await fetch(
+        `${process.env.NEXT_PUBLIC_BACKEND}/api/refresh`,
+        {
+          method: "POST",
+          credentials: "include",
+        },
+      );
+
+      if (refreshRes.ok) {
+        return send(method, url, data, true);
+      }
+    } catch (e) {
+      console.error("Refresh failed", e);
+    }
+
+    // window.location.href = "/";
+  }
 
   if (!res.ok) {
     if (json?.error) {
@@ -62,9 +88,15 @@ export function addSubscription(
   amount: number,
   date: Date,
   billingCycle: string,
-  nextRenewalDate: Date
+  nextRenewalDate: Date,
 ) {
-  return send("POST", `/api/subscription/`, { name, amount, date, billingCycle, nextRenewalDate });
+  return send("POST", `/api/subscription/`, {
+    name,
+    amount,
+    date,
+    billingCycle,
+    nextRenewalDate,
+  });
 }
 
 export function editSubscription(
@@ -74,9 +106,16 @@ export function editSubscription(
   date: Date,
   billingCycle: string,
   nextRenewalDate: Date,
-  mode: string | null
+  mode: string | null,
 ) {
-  return send("PUT", `/api/subscription/${id}/`, { name, amount, date, billingCycle, nextRenewalDate, mode});
+  return send("PUT", `/api/subscription/${id}/`, {
+    name,
+    amount,
+    date,
+    billingCycle,
+    nextRenewalDate,
+    mode,
+  });
 }
 
 export function deleteSubscription(id: string) {
@@ -105,17 +144,23 @@ export function deleteExpense(id: string) {
 }
 
 export function getSubscriptions(page: number, limit: number) {
-  return send(
-    "GET",
-    `/api/subscription?page=${page}&pageSize=${limit}`,
-  );
+  return send("GET", `/api/subscription?page=${page}&pageSize=${limit}`);
 }
 
-export function addIncome(amount: number, name: string, date: string, isRecurring: boolean, frequency?: string) {
-  return send(
-    "POST",
-    `/api/income`, {amount, name, date, isRecurring, frequency},
-  );
+export function addIncome(
+  amount: number,
+  name: string,
+  date: string,
+  isRecurring: boolean,
+  frequency?: string,
+) {
+  return send("POST", `/api/income`, {
+    amount,
+    name,
+    date,
+    isRecurring,
+    frequency,
+  });
 }
 
 export function getIncome(startDate?: Dayjs | null, endDate?: Dayjs | null) {
@@ -131,19 +176,12 @@ export function getIncome(startDate?: Dayjs | null, endDate?: Dayjs | null) {
 
   const queryString = params.toString();
   const url = queryString ? `/api/income/?${queryString}` : `/api/income`;
-  return send(
-    "GET",
-    url
-  );
+  return send("GET", url);
 }
 
 export function deleteIncome(id: string) {
-  return send(
-    "DELETE",
-    `/api/income/${id}/`,
-  );
+  return send("DELETE", `/api/income/${id}/`);
 }
-
 
 export function getUser() {
   return send("GET", "/api/user");

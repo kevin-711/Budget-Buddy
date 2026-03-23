@@ -10,21 +10,37 @@ import {
   isAuthenticated,
   AuthRequest,
 } from "../middleware/authMiddleware";
-import { JWT_SECRET } from "../config";
+import { JWT_SECRET, REFRESH_SECRET } from "../config";
 
 const router = express.Router();
 
-export const generateTokenCookie = (email: string, profileType: string) => {
-  const token = jwt.sign({ email, profileType }, JWT_SECRET, {
-    expiresIn: "1h",
+export const generateAuthCookies = (email: string, profileType: string) => {
+  const accessToken = jwt.sign({ email, profileType }, JWT_SECRET, {
+    expiresIn: "15m",
   });
-  return serialize("token", token, {
+  const refreshToken = jwt.sign({ email }, REFRESH_SECRET, { expiresIn: "7d" });
+
+  const accessCookie = serialize("token", accessToken, {
     path: "/",
     httpOnly: true,
     secure: process.env.NODE_ENV === "prod",
     sameSite: "lax",
-    maxAge: 60 * 60,
+    maxAge: 15 * 60,
   });
+
+  const refreshCookie = serialize("refresh_token", refreshToken, {
+    path: "/api/refresh",
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "prod",
+    sameSite: "strict",
+    maxAge: 7 * 24 * 60 * 60,
+  });
+
+  return {
+    accessToken,
+    refreshToken,
+    cookies: [accessCookie, refreshCookie],
+  };
 };
 
 // Route: POST /api/signup/
@@ -46,24 +62,23 @@ router.post(
       const salt = await genSalt(10);
       const hashedPassword = await hash(password, salt);
 
-      // Use default profile type if not provided
-      const finalProfileType: ProfileType = profileType
-        ? (profileType as ProfileType)
-        : ProfileType.Student;
+      const { refreshToken, cookies } = generateAuthCookies(
+        email,
+        profileType || ProfileType.Student,
+      );
 
-      const newUser = await User.create({
+      // Use default profile type if not provided
+      await User.create({
         email,
         fullName: name,
         passwordHash: hashedPassword,
-        profileType: finalProfileType as ProfileType,
+        profileType: profileType || ProfileType.Student,
+        refreshToken,
       });
 
-      res.setHeader(
-        "Set-Cookie",
-        generateTokenCookie(newUser.email, newUser.profileType),
-      );
+      res.setHeader("Set-Cookie", cookies);
 
-      return res.status(201).json({ email: newUser.email });
+      return res.status(201).json({ email });
     } catch (error: any) {
       console.error(error);
       if (
@@ -100,10 +115,14 @@ router.post(
         return res.status(401).json({ error: "Password is incorrect" });
       }
 
-      res.setHeader(
-        "Set-Cookie",
-        generateTokenCookie(user.email, user.profileType),
+      const { refreshToken, cookies } = generateAuthCookies(
+        user.email,
+        user.profileType,
       );
+
+      await user.update({ refreshToken });
+
+      res.setHeader("Set-Cookie", cookies);
 
       return res.json({ email: user.email });
     } catch (error) {
@@ -116,20 +135,72 @@ router.post(
 );
 
 // Route: GET /api/signout/
-router.get("/signout/", (req: Request, res: Response) => {
-  // Clear the token cookie
-  res.setHeader(
-    "Set-Cookie",
-    serialize("token", "", {
-      path: "/",
-      httpOnly: true,
-      secure: process.env.NODE_ENV === "prod",
-      sameSite: "strict",
-      maxAge: -1,
-    }),
-  );
+router.get("/signout/", async (req: Request, res: Response) => {
+  try {
+    const authReq = req as AuthRequest;
+    const email = authReq.user?.email;
 
-  return res.status(200).json({ success: true });
+    if (email) {
+      await User.update({ refreshToken: null }, { where: { email } });
+    }
+
+    const clearAccess = serialize("token", "", { path: "/", maxAge: -1 });
+    const clearRefresh = serialize("refresh_token", "", {
+      path: "/api/refresh",
+      maxAge: -1,
+    });
+
+    res.setHeader("Set-Cookie", [clearAccess, clearRefresh]);
+
+    return res.status(200).json({ success: true });
+  } catch (error) {
+    return res.status(500).json({ error: "Signout failed" });
+  }
+});
+
+// Route: POST /api/refresh/
+router.post("/refresh", async (req: Request, res: Response) => {
+  try {
+    const refreshToken = req.cookies?.refresh_token;
+
+    if (!refreshToken) {
+      return res.status(401).json({ error: "No refresh token provided" });
+    }
+
+    const decoded = jwt.verify(refreshToken, REFRESH_SECRET) as {
+      email: string;
+    };
+
+    const user = await User.findOne({
+      where: {
+        email: decoded.email,
+        refreshToken: refreshToken,
+      },
+    });
+
+    if (!user) {
+      return res
+        .status(403)
+        .json({ error: "Invalid or revoked refresh token" });
+    }
+
+    const { refreshToken: newRefresh, cookies } = generateAuthCookies(
+      user.email,
+      user.profileType,
+    );
+
+    await user.update({ refreshToken: newRefresh });
+
+    res.setHeader("Set-Cookie", cookies);
+
+    return res.status(200).json({ success: true });
+  } catch (error) {
+    console.error("Refresh Error:", error);
+
+    return res
+      .status(403)
+      .json({ error: "Session expired, please log in again" });
+  }
 });
 
 // Route: GET /api/user
