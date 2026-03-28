@@ -19,9 +19,6 @@ import ShowChartIcon from "@mui/icons-material/ShowChart";
 type ChartType = "category" | "time";
 type Grouping = "day" | "week" | "month";
 
-const categoryStartDate = dayjs().startOf("month");
-const categoryEndDate = dayjs().endOf("month");
-
 function formatDateKey(date: Date, grouping: Grouping) {
   const d = new Date(date);
 
@@ -74,10 +71,7 @@ export default function DataInsights() {
   const [error, setError] = useState<string | null>(null);
 
   // Group expenses for pie chart
-  const groupedExpenses = useMemo(
-    () => groupByCategory(expenses),
-    [expenses],
-  );
+  const groupedExpenses = useMemo(() => groupByCategory(expenses), [expenses]);
 
   // Group expenses for line chart
   const timeSeriesData = useMemo(() => {
@@ -205,8 +199,7 @@ export default function DataInsights() {
             onChange={(val) => setEndDate(val)}
             slotProps={{ textField: { size: "small" } }}
           />
-          
-          {/* Only show Interval for Timeline */}
+
           {chartType === "time" && (
             <FormControl size="small" sx={{ minWidth: 120 }}>
               <InputLabel>Interval</InputLabel>

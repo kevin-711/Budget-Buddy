@@ -1,31 +1,43 @@
-'use client';
+"use client";
 
-import { Stack, Button, Typography, TextField, Select, FormControl, MenuItem } from '@mui/material';
-import AddIcon from '@mui/icons-material/Add'
-import DialogTitle from '@mui/material/DialogTitle';
-import DialogContent from '@mui/material/DialogContent';
-import DialogContentText from '@mui/material/DialogContentText';
-import DialogActions from '@mui/material/DialogActions';
-import Dialog from '@mui/material/Dialog';
-import ExpenseCard from './ExpenseCard';
-import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
-import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
-import { DatePicker } from '@mui/x-date-pickers/DatePicker';
-import dayjs, { Dayjs } from 'dayjs';
-import { styled } from '@mui/material/styles';
+import {
+  Stack,
+  Button,
+  Typography,
+  TextField,
+  Select,
+  FormControl,
+  MenuItem,
+} from "@mui/material";
+import AddIcon from "@mui/icons-material/Add";
+import DialogTitle from "@mui/material/DialogTitle";
+import DialogContent from "@mui/material/DialogContent";
+import DialogContentText from "@mui/material/DialogContentText";
+import DialogActions from "@mui/material/DialogActions";
+import Dialog from "@mui/material/Dialog";
+import ExpenseCard from "./ExpenseCard";
+import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
+import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
+import { DatePicker } from "@mui/x-date-pickers/DatePicker";
+import dayjs, { Dayjs } from "dayjs";
+import { styled } from "@mui/material/styles";
 import { useState, useRef, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { addExpense, getExpenses } from '../api/api';
-import { EXPENSE_CATEGORIES, ExpenseCategory } from '../app/types/types';
+import { addExpense, getExpenses } from "../api/api";
+import { EXPENSE_CATEGORIES, ExpenseCategory } from "../app/types/types";
 
 const Title = styled(Typography)(({ theme }) => ({
   ...theme.typography.h2,
 }));
 
-const Subtitle = styled(Typography)(({ theme }) => ({
-  ...theme.typography.h6,
-  color: theme.palette.grey[800],
-}));
+const FilterSelect = styled(Select)({
+  width: "200px",
+  borderRadius: "4px",
+  backgroundColor: "#ffffff",
+  "& .MuiOutlinedInput-notchedOutline": { borderColor: "#bdc3c7" },
+  "&:hover .MuiOutlinedInput-notchedOutline": { borderColor: "#222d3a" },
+  "&.Mui-focused .MuiOutlinedInput-notchedOutline": { borderColor: "#222d3a" },
+});
 
 const AddButton = styled(Button)(({ theme }) => ({
   backgroundColor: "#1f2937",
@@ -38,7 +50,7 @@ const AddButton = styled(Button)(({ theme }) => ({
   display: "flex",
   alignItems: "center",
   gap: "8px",
-  '&:hover': {
+  "&:hover": {
     backgroundColor: "#111827",
   },
 }));
@@ -46,7 +58,7 @@ const AddButton = styled(Button)(({ theme }) => ({
 const DialogField = styled(TextField)({
   width: "100%",
   "& .MuiOutlinedInput-root": {
-    borderRadius: '0px',
+    borderRadius: "0px",
     "& fieldset": { borderColor: "#bdc3c7" },
     "&:hover fieldset": { borderColor: "#222d3a" },
     "&.Mui-focused fieldset": { borderColor: "#222d3a" },
@@ -102,18 +114,20 @@ export default function Expenses() {
   const [selectedDate, setSelectedDate] = useState<Dayjs | null>(dayjs());
   const [expenses, setExpenses] = useState<ExpenseProps[]>([]);
   const [update, setUpdate] = useState(0);
+  const [filterCategory, setFilterCategory] = useState<string>("All");
+  const [allExpenses, setAllExpenses] = useState<ExpenseProps[]>([]); // <-- The original source of truth
 
   const handleOpen = function () {
     setOpen(true);
-  }
+  };
 
   const handleClose = function () {
     setOpen(false);
-  }
+  };
 
   const handleCloseMes = function () {
     setMesDialog(false);
-  }
+  };
 
   const handleSubmit = async function (e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -136,7 +150,7 @@ export default function Expenses() {
       const expense = await addExpense(name, amount, category, date);
       if (expense) {
         setMessage("Successfully added expense!");
-        setUpdate(prevUpdate => prevUpdate + 1);
+        setUpdate((prevUpdate) => prevUpdate + 1);
       } else {
         setMessage("Couldn't add expense.");
       }
@@ -155,16 +169,26 @@ export default function Expenses() {
       handleClose();
       setMesDialog(true);
     }
-  }
+  };
 
-  useEffect(function () {
+  useEffect(() => {
     (async () => {
       const e = await getExpenses();
-      if (e){
-        setExpenses(e.expenses);
+      if (e) {
+        setAllExpenses(e.expenses);
+
+        if (filterCategory === "All") {
+          setExpenses(e.expenses);
+        } else {
+          setExpenses(
+            e.expenses.filter(
+              (exp: ExpenseProps) => exp.category === filterCategory,
+            ),
+          );
+        }
       }
     })();
-  }, [update]);
+  }, [update, filterCategory]);
 
   return (
     <>
@@ -174,84 +198,112 @@ export default function Expenses() {
         PaperProps={{
           sx: {
             backgroundColor: "#FFFFFF",
-            border: '2px solid #222d3a',
+            border: "2px solid #222d3a",
             color: "#000000",
           },
         }}
       >
         <DialogContent>
-          <DialogContentText>
-            {message}
-          </DialogContentText>
+          <DialogContentText>{message}</DialogContentText>
         </DialogContent>
         <DialogActions>
           <Button onClick={handleCloseMes}>Close</Button>
         </DialogActions>
       </Dialog>
-      
+
       <Dialog
         open={open}
         onClose={handleClose}
         maxWidth="md"
         PaperProps={{
           sx: {
-            width: '600px',
+            width: "600px",
             backgroundColor: "#FFFFFF",
-            border: '2px solid #222d3a',
+            border: "2px solid #222d3a",
             color: "#000000",
           },
         }}
       >
-        <DialogTitle sx={{ fontWeight: 'bold', fontSize: '1.5rem', pb: 1, display: "flex", justifyContent: "center" }}>
+        <DialogTitle
+          sx={{
+            fontWeight: "bold",
+            fontSize: "1.5rem",
+            pb: 1,
+            display: "flex",
+            justifyContent: "center",
+          }}
+        >
           {"Add an Expense"}
         </DialogTitle>
         <form onSubmit={handleSubmit}>
-        <DialogContent sx={{ display: 'flex', flexDirection: 'column', gap: 0.5, mt: 1 }}>
-          <Stack spacing={0.5}>
-            <Typography variant="caption" fontWeight="bold">Name</Typography>
-            <DialogField placeholder="Select name" required variant="outlined" inputRef={nameRef} />
-          </Stack>
-          <Stack spacing={0.5}>
-            <Typography variant="caption" fontWeight="bold">Amount ($)</Typography>
-            <DialogField placeholder="0.00" variant="outlined" required inputRef={amountRef} />
-          </Stack>
-          <Stack spacing={0.5}>
-            <Typography variant="caption" fontWeight="bold">Category</Typography>
-            <FormControl fullWidth required>
-              <DialogSelect
-                value={category}
-                onChange={(e) => setCategory(e.target.value as ExpenseCategory)}
-                displayEmpty
-              >
-                {EXPENSE_CATEGORIES.map((c) => (
-                  <MenuItem key={c} value={c}>
-                    {c}
-                  </MenuItem>
-                ))}
-              </DialogSelect>
-            </FormControl>
-          </Stack>
-          <Stack spacing={0.5}>
-            <Typography variant="caption" fontWeight="bold">Date</Typography>
-            <LocalizationProvider dateAdapter={AdapterDayjs}>
-              <DatePicker
-                value={selectedDate}
-                onChange={(newValue) => setSelectedDate(newValue)}
-                slotProps={{
-                  textField: {
-                    variant: 'outlined',
-                    placeholder: 'MM/DD/YYYY',
-                    fullWidth: true,
-                    sx: {
-                      "& .MuiOutlinedInput-root": {
-                        borderRadius: '0px',
-                        "& fieldset": { borderColor: "#bdc3c7" },
-                        "&:hover fieldset": { borderColor: "#222d3a" },
-                        "&.Mui-focused fieldset": { borderColor: "#222d3a" },
-                      }
-                    }
+          <DialogContent
+            sx={{ display: "flex", flexDirection: "column", gap: 0.5, mt: 1 }}
+          >
+            <Stack spacing={0.5}>
+              <Typography variant="caption" fontWeight="bold">
+                Name
+              </Typography>
+              <DialogField
+                placeholder="Select name"
+                required
+                variant="outlined"
+                inputRef={nameRef}
+              />
+            </Stack>
+            <Stack spacing={0.5}>
+              <Typography variant="caption" fontWeight="bold">
+                Amount ($)
+              </Typography>
+              <DialogField
+                placeholder="0.00"
+                variant="outlined"
+                required
+                inputRef={amountRef}
+              />
+            </Stack>
+            <Stack spacing={0.5}>
+              <Typography variant="caption" fontWeight="bold">
+                Category
+              </Typography>
+              <FormControl fullWidth required>
+                <DialogSelect
+                  value={category}
+                  onChange={(e) =>
+                    setCategory(e.target.value as ExpenseCategory)
                   }
-                }}
+                  displayEmpty
+                >
+                  {EXPENSE_CATEGORIES.map((c) => (
+                    <MenuItem key={c} value={c}>
+                      {c}
+                    </MenuItem>
+                  ))}
+                </DialogSelect>
+              </FormControl>
+            </Stack>
+            <Stack spacing={0.5}>
+              <Typography variant="caption" fontWeight="bold">
+                Date
+              </Typography>
+              <LocalizationProvider dateAdapter={AdapterDayjs}>
+                <DatePicker
+                  value={selectedDate}
+                  onChange={(newValue) => setSelectedDate(newValue)}
+                  slotProps={{
+                    textField: {
+                      variant: "outlined",
+                      placeholder: "MM/DD/YYYY",
+                      fullWidth: true,
+                      sx: {
+                        "& .MuiOutlinedInput-root": {
+                          borderRadius: "0px",
+                          "& fieldset": { borderColor: "#bdc3c7" },
+                          "&:hover fieldset": { borderColor: "#222d3a" },
+                          "&.Mui-focused fieldset": { borderColor: "#222d3a" },
+                        },
+                      },
+                    },
+                  }}
                 />
               </LocalizationProvider>
             </Stack>
@@ -262,28 +314,80 @@ export default function Expenses() {
           </DialogActions>
         </form>
       </Dialog>
-      
-      <Stack sx={{ height: '100vh' }} spacing={5}>
-        <Stack justifyContent="center" alignItems="center" sx={{ textAlign: 'center' }} spacing={5}>
-          <Stack spacing={10}> 
+
+      <Stack sx={{ height: "100vh" }} spacing={5}>
+        <Stack
+          justifyContent="center"
+          alignItems="center"
+          sx={{ textAlign: "center" }}
+          spacing={5}
+        >
+          <Stack spacing={5}>
             <Title>Expenses</Title>
-            <AddButton onClick={handleOpen} startIcon={<AddIcon sx={{ fontSize: 24 }} />}> Add Expense </AddButton>
+            <AddButton
+              onClick={handleOpen}
+              startIcon={<AddIcon sx={{ fontSize: 24 }} />}
+            >
+              {" "}
+              Add Expense{" "}
+            </AddButton>
+
+            <Stack
+              direction="row"
+              alignItems="center"
+              spacing={2}
+              sx={{ mt: 2 }}
+            >
+              <Typography variant="body2" fontWeight="bold">
+                Filter by Category:
+              </Typography>
+              <FormControl size="small">
+                <FilterSelect
+                  value={filterCategory}
+                  onChange={(e) => setFilterCategory(e.target.value as string)}
+                >
+                  <MenuItem value="All">All Categories</MenuItem>
+                  {EXPENSE_CATEGORIES.map((c) => (
+                    <MenuItem key={c} value={c}>
+                      {c}
+                    </MenuItem>
+                  ))}
+                </FilterSelect>
+              </FormControl>
+            </Stack>
           </Stack>
         </Stack>
-        <Stack spacing={2} alignItems="center" sx={{ width: '100%', mt: 5 }}>
-          {expenses.map((exp) => (
-            <ExpenseCard 
-              key={exp.id}
-              id={exp.id}
-              name={exp.name}
-              amount={exp.amount}
-              category={exp.category}
-              date={exp.date}
-              setUpdate={setUpdate}
-              setMesDialog={setMesDialog}
-              setMessage={setMessage}
-            />
-          ))}
+        <Stack spacing={2} alignItems="center" sx={{ width: "100%", mt: 5 }}>
+          {expenses.length > 0 ? (
+            expenses.map((exp) => (
+              <ExpenseCard
+                key={exp.id}
+                id={exp.id}
+                name={exp.name}
+                amount={exp.amount}
+                category={exp.category}
+                date={exp.date}
+                setUpdate={setUpdate}
+                setMesDialog={setMesDialog}
+                setMessage={setMessage}
+              />
+            ))
+          ) : (
+            <Stack
+              sx={{ py: 10, opacity: 0.6 }}
+              alignItems="center"
+              spacing={1}
+            >
+              <Typography variant="h6">
+                {filterCategory === "All"
+                  ? "No expenses recorded yet."
+                  : `No expenses found in "${filterCategory}".`}
+              </Typography>
+              <Typography variant="body2">
+                Click the "Add Expense" button above to get started.
+              </Typography>
+            </Stack>
+          )}
         </Stack>
       </Stack>
     </>

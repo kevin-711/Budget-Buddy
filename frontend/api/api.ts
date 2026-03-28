@@ -218,3 +218,7 @@ export function editExpense(
 ) {
   return send("PUT", `/api/expense/${id}`, expenseData);
 }
+
+export function getAnomalousExpense() {
+  return send("GET", "/api/expense/anomaly");
+}
