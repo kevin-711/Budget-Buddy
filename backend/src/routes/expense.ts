@@ -24,12 +24,12 @@ router.post(
 
       try {
         transactionData = TransactionFactory.createTransaction("expense", {
-            amount,
-            name,
-            category,
-            date,
-            userEmail,
-          });
+          amount,
+          name,
+          category,
+          date,
+          userEmail,
+        });
       } catch (factoryErr: any) {
         return res.status(400).json({ error: factoryErr.message });
       }
@@ -150,6 +150,78 @@ router.delete(
     } catch (error) {
       console.error(error);
       return res.status(500).json({ error: "Failed to delete expense" });
+    }
+  },
+);
+
+router.get(
+  "/anomaly",
+  isAuthenticated as any,
+  async (req: Request, res: Response) => {
+    try {
+      const authReq = req as AuthRequest;
+      const userEmail = authReq.user?.email;
+
+      const allExpenses = await Expense.findAll({
+        where: { userEmail },
+        order: [["date", "DESC"]],
+      });
+
+      const groups: Record<string, number[]> = {};
+      allExpenses.forEach((ex) => {
+        if (!groups[ex.category]) groups[ex.category] = [];
+        groups[ex.category].push(Number(ex.amount));
+      });
+
+      let maxZScore = -1;
+      let mostAbnormalExpense = null;
+      let cleanAverage = "0";
+
+      for (const category in groups) {
+        const amounts = groups[category];
+
+        if (amounts.length >= 5) {
+          const n = amounts.length;
+          const mean = amounts.reduce((a, b) => a + b, 0) / n;
+          const variance =
+            amounts.reduce((sum, amt) => sum + Math.pow(amt - mean, 2), 0) / n;
+          const stdDev = Math.sqrt(variance);
+
+          if (stdDev === 0) continue;
+
+          allExpenses
+            .filter((ex) => ex.category === category)
+            .forEach((ex) => {
+              const currentAmt = Number(ex.amount);
+              const zScore = (currentAmt - mean) / stdDev;
+
+              const percentIncrease = ((currentAmt - mean) / mean) * 100;
+
+              if (zScore > maxZScore) {
+                maxZScore = zScore;
+                mostAbnormalExpense = {
+                  ...ex.toJSON(),
+                  percentIncrease: percentIncrease.toFixed(0),
+                  categoryAverage: mean.toFixed(2),
+                };
+              }
+            });
+        }
+      }
+
+      if (!mostAbnormalExpense || maxZScore < 2.0) {
+        return res.status(200).json({
+          message: "No significantly abnormal expenses detected.",
+          outlier: null,
+        });
+      }
+
+      return res.status(200).json({ outlier: mostAbnormalExpense });
+    } catch (error) {
+      console.error(error);
+      return res
+        .status(500)
+        .json({ error: "Failed to detect abnormal spending." });
     }
   },
 );
