@@ -16,6 +16,11 @@ module.exports = {
         type: Sequelize.ENUM("University Students", "Working Adults", "Young Adults without Job"),
         allowNull: false
       },
+      refreshToken: {
+        type: Sequelize.TEXT,
+        allowNull: true,
+        defaultValue: null,
+      }
       createdAt: { allowNull: false, type: Sequelize.DATE },
       updatedAt: { allowNull: false, type: Sequelize.DATE }
     });
