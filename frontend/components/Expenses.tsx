@@ -8,6 +8,7 @@ import {
   Select,
   FormControl,
   MenuItem,
+  Pagination
 } from "@mui/material";
 import AddIcon from "@mui/icons-material/Add";
 import DialogTitle from "@mui/material/DialogTitle";
@@ -114,8 +115,10 @@ export default function Expenses() {
   const [selectedDate, setSelectedDate] = useState<Dayjs | null>(dayjs());
   const [expenses, setExpenses] = useState<ExpenseProps[]>([]);
   const [update, setUpdate] = useState(0);
+  const [totalPages, setTotalPages] = useState(1);
+  const [page, setPage] = useState(1);
+  const itemsPerPage = 5;
   const [filterCategory, setFilterCategory] = useState<string>("All");
-  const [allExpenses, setAllExpenses] = useState<ExpenseProps[]>([]); // <-- The original source of truth
 
   const handleOpen = function () {
     setOpen(true);
@@ -127,6 +130,10 @@ export default function Expenses() {
 
   const handleCloseMes = function () {
     setMesDialog(false);
+  };
+
+  const handlePageChange = (event: React.ChangeEvent<unknown>, value: number) => {
+    setPage(value);
   };
 
   const handleSubmit = async function (e: React.FormEvent<HTMLFormElement>) {
@@ -173,22 +180,19 @@ export default function Expenses() {
 
   useEffect(() => {
     (async () => {
-      const e = await getExpenses();
+      let e;
+      if (filterCategory == "All"){
+        e = await getExpenses(null, null, page, itemsPerPage);
+      }
+      else {
+        e = await getExpenses(null, null, page, itemsPerPage, filterCategory);
+      }
       if (e) {
-        setAllExpenses(e.expenses);
-
-        if (filterCategory === "All") {
-          setExpenses(e.expenses);
-        } else {
-          setExpenses(
-            e.expenses.filter(
-              (exp: ExpenseProps) => exp.category === filterCategory,
-            ),
-          );
-        }
+        setExpenses(e.expenses);
+        setTotalPages(e.totalPages || 1);
       }
     })();
-  }, [update, filterCategory]);
+  }, [update, page, filterCategory]);
 
   return (
     <>
@@ -387,6 +391,24 @@ export default function Expenses() {
                 Click the "Add Expense" button above to get started.
               </Typography>
             </Stack>
+          )}
+          {totalPages > 1 && (
+            <Pagination
+              count={totalPages}
+              page={page}
+              onChange={handlePageChange}
+              shape="rounded"
+              sx={{
+                mt: 4,
+                "& .MuiPaginationItem-root.Mui-selected": {
+                  backgroundColor: "#222d3a",
+                  color: "#fff",
+                  "&:hover": {
+                    backgroundColor: "#1a222c",
+                  }
+                }
+              }}
+            />
           )}
         </Stack>
       </Stack>

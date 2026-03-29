@@ -5,10 +5,10 @@ import { GraduationCap, Plus, CreditCard } from "lucide-react";
 import dayjs from "dayjs";
 
 import { getSubscriptions, getExpenses, getBudget, getUser } from "@/api/api";
-import { Expense, BudgetProps } from "../../../types/types";
+import { Expense, Sub, BudgetProps } from "../../../types/types";
 import IncomeCharts from "../../../../components/IncomeCharts";
 import Overview from "./overview/overview";
-import DataInsights from "./dataInsights/dataInsights";
+import DataInsights from "./dataInsights/DataInsights";
 import AnomalyDetetion from "./anomalies/anomalies";
 
 export default function Dashboard() {
@@ -25,7 +25,7 @@ export default function Dashboard() {
   const [page, setPage] = useState(1);
   const pageSize = 7;
   const [hasMore, setHasMore] = useState(true);
-  const [subs, setSubs] = useState<Expense[]>([]);
+  const [subs, setSubs] = useState<Sub[]>([]);
   const [subscriptionTotal, setSubscriptionTotal] = useState(0);
   const [selectedMonth, setSelectedMonth] = useState<dayjs.Dayjs | null>(
     dayjs(),
@@ -123,7 +123,7 @@ export default function Dashboard() {
                   >
                     <div>
                       <div className="text-gray-800">{s.name}</div>
-                      <div className="text-sm text-gray-500">Monthly</div>
+                      <div className="text-sm text-gray-500">{s.billingCycle.charAt(0).toUpperCase() + s.billingCycle.slice(1)}</div>
                     </div>
                     <div className="text-gray-800">
                       ${Number(s.amount).toFixed(2)}

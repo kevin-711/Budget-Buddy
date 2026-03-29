@@ -122,7 +122,7 @@ export function deleteSubscription(id: string) {
   return send("DELETE", `/api/subscription/${id}/`);
 }
 
-export function getExpenses(startDate?: Dayjs | null, endDate?: Dayjs | null) {
+export function getExpenses(startDate?: Dayjs | null, endDate?: Dayjs | null, page: number = 1, limit: number = 1000, filter?: string) {
   const params = new URLSearchParams();
 
   if (startDate) {
@@ -132,6 +132,13 @@ export function getExpenses(startDate?: Dayjs | null, endDate?: Dayjs | null) {
   if (endDate) {
     params.append("end", endDate.toISOString());
   }
+
+  if (filter) {
+    params.append("filter", filter);
+  }
+
+  params.append('page', page.toString());
+  params.append('limit', limit.toString());
 
   const queryString = params.toString();
   const url = queryString ? `/api/expense/?${queryString}` : `/api/expense`;
@@ -163,7 +170,7 @@ export function addIncome(
   });
 }
 
-export function getIncome(startDate?: Dayjs | null, endDate?: Dayjs | null) {
+export function getIncome(startDate?: Dayjs | null, endDate?: Dayjs | null, page: number = 1, limit: number = 1000) {
   const params = new URLSearchParams();
 
   if (startDate) {
@@ -174,9 +181,15 @@ export function getIncome(startDate?: Dayjs | null, endDate?: Dayjs | null) {
     params.append("end", endDate.toISOString());
   }
 
+  params.append('page', page.toString());
+  params.append('limit', limit.toString());
+
   const queryString = params.toString();
   const url = queryString ? `/api/income/?${queryString}` : `/api/income`;
-  return send("GET", url);
+  return send(
+    "GET",
+    url
+  );
 }
 
 export function deleteIncome(id: string) {

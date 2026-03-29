@@ -10,6 +10,10 @@ router.get("/", isAuthenticated as any, async (req: Request, res: Response) => {
     const authReq = req as AuthRequest;
     const userEmail = authReq.user?.email;
     const { start, end } = req.query;
+    const page = parseInt(req.query.page as string) || 1;
+    const limit = parseInt(req.query.limit as string) || 1000;
+    const offset = (page - 1) * limit;
+
     const whereClause: any = {
       userEmail,
     };
@@ -28,10 +32,12 @@ router.get("/", isAuthenticated as any, async (req: Request, res: Response) => {
     }
     const { count, rows } = await Income.findAndCountAll({
       where: whereClause,
+      limit,
+      offset,
       order: [["date", "DESC"]],
     });
     const total = await Income.sum('amount', { where: whereClause });
-    res.status(201).json({ incomes: rows, totalIncome: total, countIncome: count });
+    res.status(201).json({ incomes: rows, totalIncome: total, countIncome: count, totalPages: Math.ceil(count / limit) });
     } catch (error) {
     res.status(500).json({ error: 'Failed to get income' });
   }

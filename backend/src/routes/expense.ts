@@ -50,12 +50,15 @@ router.post(
   },
 );
 
-// Route: GET /api/expense?start=...&end=...
+// Route: GET /api/expense?start=...&end=...&page=...&limit=...&filter=...
 router.get("/", isAuthenticated as any, async (req: Request, res: Response) => {
   try {
     const authReq = req as AuthRequest;
     const userEmail = authReq.user?.email;
-    const { start, end } = req.query;
+    const { start, end, filter } = req.query;
+    const page = parseInt(req.query.page as string) || 1;
+    const limit = parseInt(req.query.limit as string) || 1000;
+    const offset = (page - 1) * limit;
 
     const whereClause: any = {
       userEmail,
@@ -74,15 +77,21 @@ router.get("/", isAuthenticated as any, async (req: Request, res: Response) => {
         [Op.lte]: new Date(end as string),
       };
     }
+    if (filter) {
+      whereClause.category = filter;
+    }
 
     const { count, rows } = await Expense.findAndCountAll({
       where: whereClause,
+      limit,
+      offset,
       order: [["date", "DESC"]],
     });
 
     return res.status(200).json({
       expenses: rows,
       total: count,
+      totalPages: Math.ceil(count / limit)
     });
   } catch (error) {
     console.error(error);
