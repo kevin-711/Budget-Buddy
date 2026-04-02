@@ -4,7 +4,7 @@
   "types": "module",
   "scripts": {
     "dev": "nodemon --exec ts-node src/server.ts",
-    "prod": "ts-node --files src/erver.ts",
+    "prod": "ts-node --files src/server.ts",
     "build": "tsc",
     "test": "vitest",
     "test:coverage": "vitest run --coverage"
