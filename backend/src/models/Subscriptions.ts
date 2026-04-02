@@ -33,5 +33,6 @@ Subscription.init(
   {
     sequelize,
     modelName: "subscription",
+    tableName: "subscriptions",
   },
 );

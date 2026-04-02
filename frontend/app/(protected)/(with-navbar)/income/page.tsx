@@ -11,6 +11,7 @@ import {
   DialogContent,
   DialogContentText,
   DialogActions,
+  Pagination
 } from "@mui/material";
 
 export default function Income() {
@@ -24,6 +25,9 @@ export default function Income() {
   const [update, setUpdate] = useState(0);
   const [message, setMessage] = useState("");
   const [mesDialog, setMesDialog] = useState(false);
+  const [totalPages, setTotalPages] = useState(1);
+  const [page, setPage] = useState(1);
+  const itemsPerPage = 5;
 
   const displayCycle = function (cycle: string | undefined) {
     if (cycle) {
@@ -38,12 +42,17 @@ export default function Income() {
     setMesDialog(false);
   };
 
+  const handlePageChange = (event: React.ChangeEvent<unknown>, value: number) => {
+    setPage(value);
+  };
+
   const fetchIncome = async () => {
     try {
-      const response = await getIncome();
+      const response = await getIncome(null, null, page, itemsPerPage);
       if (response) {
         setIncomes(response.incomes);
         setTotalIncome(Number(response.totalIncome) || 0);
+        setTotalPages(response.totalPages || 1);
       }
     } catch (error) {
       console.error('Error fetching income:', error);
@@ -52,7 +61,7 @@ export default function Income() {
 
   useEffect(() => {
     fetchIncome();
-  }, [update]);
+  }, [update, page]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -65,6 +74,7 @@ export default function Income() {
         isRecurring,
         isRecurring ? frequency : 'once' 
       );
+      setPage(1);
       setAmount('');
       setName('');
       setIsRecurring(false);
@@ -303,6 +313,24 @@ export default function Income() {
             </div>
           )}
         </motion.div>
+        {totalPages > 1 && (
+            <Pagination 
+              count={totalPages} 
+              page={page} 
+              onChange={handlePageChange} 
+              shape="rounded"
+              sx={{ 
+                mt: 4, 
+                "& .MuiPaginationItem-root.Mui-selected": {
+                  backgroundColor: "#222d3a",
+                  color: "#fff",
+                  "&:hover": {
+                    backgroundColor: "#1a222c",
+                  }
+                }
+              }}
+            />
+          )}
       </div>
     </div>
     </>
