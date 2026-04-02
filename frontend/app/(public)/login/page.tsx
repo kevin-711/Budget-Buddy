@@ -41,8 +41,7 @@ export default function Login() {
   const router = useRouter();
 
   const handleGoogleLogin = () => {
-    const apiBaseUrl =
-      process.env.NEXT_PUBLIC_BACKEND;
+    const apiBaseUrl = process.env.NEXT_PUBLIC_BACKEND;
     window.location.href = `${apiBaseUrl}/api/auth/google`;
   };
 
@@ -79,6 +78,7 @@ export default function Login() {
       alignItems="center"
       sx={{ height: "100vh", textAlign: "center" }}
       spacing={4}
+      data-testid="login-page"
     >
       <Stack spacing={0.5} sx={{ width: "100%" }}>
         <Title>Sign In</Title>
