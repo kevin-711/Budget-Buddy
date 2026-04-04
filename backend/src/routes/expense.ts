@@ -91,7 +91,7 @@ router.get("/", isAuthenticated as any, async (req: Request, res: Response) => {
     return res.status(200).json({
       expenses: rows,
       total: count,
-      totalPages: Math.ceil(count / limit)
+      totalPages: Math.ceil(count / limit),
     });
   } catch (error) {
     console.error(error);
@@ -184,7 +184,6 @@ router.get(
 
       let maxZScore = -1;
       let mostAbnormalExpense = null;
-      const cleanAverage = "0";
 
       for (const category in groups) {
         const amounts = groups[category];

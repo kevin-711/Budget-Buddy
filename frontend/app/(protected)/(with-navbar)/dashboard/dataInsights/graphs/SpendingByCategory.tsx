@@ -20,24 +20,22 @@ const options = {
 
 // Keep chart colours consistant
 const colorMap: Record<string, string> = {
-  "Food": "#384455",
-  "Transportation": "#4B5563",
-  "Entertainment": "#6B7280",
-  "Utilities": "#9CA3AF",
-  "Rent": "#D1D5DB",
-  "Tuition": "#111827",
-  "Subscription": "#9CA3AF",
-  "Shopping": "#E5E7EB",
-  "Healthcare": "#374151",
-  "Other": "#F3F4F6",
+  Food: "#384455",
+  Transportation: "#4B5563",
+  Entertainment: "#6B7280",
+  Utilities: "#9CA3AF",
+  Rent: "#D1D5DB",
+  Tuition: "#111827",
+  Subscription: "#9CA3AF",
+  Shopping: "#E5E7EB",
+  Healthcare: "#374151",
+  Other: "#F3F4F6",
 };
 
 export default function SpendingByCategory({ data }: SpendingByCategoryProps) {
-  const [activeCategories, setActiveCategories] = useState<string[]>([]);
-
-  useEffect(() => {
-    setActiveCategories(data.map((c) => c.category));
-  }, [data]);
+  const [activeCategories, setActiveCategories] = useState<string[]>(() =>
+    data.map((c) => c.category),
+  );
 
   // Data processing
   const categoryTotals = data
@@ -87,12 +85,10 @@ export default function SpendingByCategory({ data }: SpendingByCategoryProps) {
               key={c.category}
               onClick={() => toggleCategory(c.category)}
               className={`cursor-pointer flex justify-between items-center border-l-4 pl-2 transition-opacity ${
-                isActive
-                  ? "opacity-100"
-                  : "opacity-40"
+                isActive ? "opacity-100" : "opacity-40"
               }`}
               style={{
-                borderColor: isActive ? categoryColor : "#D1D5DB"
+                borderColor: isActive ? categoryColor : "#D1D5DB",
               }}
             >
               <span className="text-sm text-gray-600">{c.category}</span>
