@@ -184,7 +184,7 @@ router.get(
 
       let maxZScore = -1;
       let mostAbnormalExpense = null;
-      let cleanAverage = "0";
+      const cleanAverage = "0";
 
       for (const category in groups) {
         const amounts = groups[category];
