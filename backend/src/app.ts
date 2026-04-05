@@ -45,7 +45,7 @@ app.use("/api/auth", googleAuthRoutes);
 app.use("/api/subscription", subRoutes);
 app.use("/api/income", incomeRoutes);
 
-app.get("/", (req: Request, res: Response) => {
+app.get("/api/", (req: Request, res: Response) => {
   res.status(200).json({ success: true, message: "Backend is running" });
 });
 
