@@ -25,6 +25,15 @@ module.exports = {
         allowNull: true,
         defaultValue: null,
       },
+      isVerified: {
+        type: Sequelize.BOOLEAN,
+        allowNull: false,
+        defaultValue: false,
+      },
+      verifyToken: {
+        type: Sequelize.STRING,
+        allowNull: true,
+      },
       createdAt: { allowNull: false, type: Sequelize.DATE },
       updatedAt: { allowNull: false, type: Sequelize.DATE },
     });

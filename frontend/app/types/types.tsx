@@ -6,6 +6,7 @@ export interface Expense {
   category: string;
   date: string;
   userEmail: string;
+  isPaid: boolean;
 }
 
 export interface Sub {

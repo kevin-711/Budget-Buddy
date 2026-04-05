@@ -6,7 +6,7 @@ async function send(
   data?: unknown,
   isRetry = false,
 ) {
-  const res = await fetch(`${process.env.NEXT_PUBLIC_BACKEND}${url}`, {
+  const res = await fetch(`${url}`, {
     method,
     headers: {
       "Content-Type": "application/json",
@@ -25,7 +25,7 @@ async function send(
   if (res.status === 401 && !isRetry) {
     try {
       const refreshRes = await fetch(
-        `${process.env.NEXT_PUBLIC_BACKEND}/api/refresh`,
+        `/api/refresh`,
         {
           method: "POST",
           credentials: "include",
@@ -74,13 +74,8 @@ export function signout() {
   return send("GET", `/api/signout/`);
 }
 
-export function addExpense(
-  name: string,
-  amount: number,
-  category: string,
-  date: Date,
-) {
-  return send("POST", `/api/expense/`, { name, amount, category, date });
+export function addExpense(name: string, amount: number, category: string, date: Date, isPaid: boolean = false) {
+  return send("POST", `/api/expense/`, { name, amount, category, date, isPaid });
 }
 
 export function addSubscription(
@@ -220,15 +215,7 @@ export function getBudget() {
   return send("GET", `/api/budget`);
 }
 
-export function editExpense(
-  id: string,
-  expenseData: {
-    name: string;
-    amount: number;
-    category: string;
-    date: string;
-  },
-) {
+export function editExpense(id: string, expenseData: { name: string; amount: number; category: string; date: string; isPaid: boolean }) {
   return send("PUT", `/api/expense/${id}`, expenseData);
 }
 
@@ -236,6 +223,9 @@ export function getAnomalousExpense() {
   return send("GET", "/api/expense/anomaly");
 }
 
+export const resendVerificationEmail = () => {
+  return send("POST", "/api/user/resend-verification");
+};
 export function getDebtAdvisory() {
   return send("GET", "/api/advisory/summary");
 }

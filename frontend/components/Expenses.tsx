@@ -51,9 +51,7 @@ const AddButton = styled(Button)(({ theme }) => ({
   display: "flex",
   alignItems: "center",
   gap: "8px",
-  "&:hover": {
-    backgroundColor: "#111827",
-  },
+  "&:hover": { backgroundColor: "#111827" },
 }));
 
 const DialogField = styled(TextField)({
@@ -64,7 +62,6 @@ const DialogField = styled(TextField)({
     "&:hover fieldset": { borderColor: "#222d3a" },
     "&.Mui-focused fieldset": { borderColor: "#222d3a" },
   },
-  "& .MuiInputLabel-root": { color: "#333", fontWeight: 600 },
 });
 
 const DialogSelect = styled(Select)({
@@ -102,6 +99,7 @@ interface ExpenseProps {
   amount: number;
   category: string;
   date: string;
+  isPaid: boolean;
 }
 
 export default function Expenses() {
@@ -110,69 +108,51 @@ export default function Expenses() {
   const nameRef = useRef<HTMLInputElement>(null);
   const amountRef = useRef<HTMLInputElement>(null);
   const [category, setCategory] = useState<ExpenseCategory>("Food");
+  const [isPaid, setIsPaid] = useState<boolean>(true);
+  const [filterCategory, setFilterCategory] = useState<string>("All");
+  const [page, setPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+  const itemsPerPage = 5;
+
   const [mesDialog, setMesDialog] = useState(false);
   const [message, setMessage] = useState("");
   const [selectedDate, setSelectedDate] = useState<Dayjs | null>(dayjs());
   const [expenses, setExpenses] = useState<ExpenseProps[]>([]);
   const [update, setUpdate] = useState(0);
-  const [totalPages, setTotalPages] = useState(1);
-  const [page, setPage] = useState(1);
-  const itemsPerPage = 5;
-  const [filterCategory, setFilterCategory] = useState<string>("All");
 
-  const handleOpen = function () {
-    setOpen(true);
-  };
+  const handleOpen = () => setOpen(true);
+  const handleClose = () => setOpen(false);
+  const handleCloseMes = () => setMesDialog(false);
+  const handlePageChange = (event: React.ChangeEvent<unknown>, value: number) => setPage(value);
 
-  const handleClose = function () {
-    setOpen(false);
-  };
-
-  const handleCloseMes = function () {
-    setMesDialog(false);
-  };
-
-  const handlePageChange = (event: React.ChangeEvent<unknown>, value: number) => {
-    setPage(value);
+  const handleCategoryChange = (newCategory: ExpenseCategory) => {
+    setCategory(newCategory);
+    setIsPaid(newCategory === "Tuition" ? false : true);
   };
 
   const handleSubmit = async function (e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const name = nameRef.current?.value || "";
     const amount = Number(amountRef.current?.value) || 0;
-    if (!selectedDate) {
-      setMessage("Please select a date.");
+    
+    if (!selectedDate || !category) {
+      setMessage("Please fill in all required fields.");
       setMesDialog(true);
       return;
     }
 
-    if (!category) {
-      setMessage("Please select a category.");
-      setMesDialog(true);
-      return;
-    }
-
-    const date = selectedDate.toDate();
     try {
-      const expense = await addExpense(name, amount, category, date);
+      const expense = await addExpense(name, amount, category, selectedDate.toDate(), isPaid);
       if (expense) {
         setMessage("Successfully added expense!");
-        setUpdate((prevUpdate) => prevUpdate + 1);
+        setUpdate((prev) => prev + 1);
       } else {
         setMessage("Couldn't add expense.");
       }
       handleClose();
       setMesDialog(true);
     } catch (err: any) {
-      console.log(err);
-
-      if (err.message) {
-        setMessage(err.message);
-      } else if (err?.errors) {
-        setMessage(err.errors[0]?.msg);
-      } else {
-        setMessage("An unexpected error occurred.");
-      }
+      setMessage(err.message || "An unexpected error occurred.");
       handleClose();
       setMesDialog(true);
     }
@@ -180,13 +160,8 @@ export default function Expenses() {
 
   useEffect(() => {
     (async () => {
-      let e;
-      if (filterCategory == "All"){
-        e = await getExpenses(null, null, page, itemsPerPage);
-      }
-      else {
-        e = await getExpenses(null, null, page, itemsPerPage, filterCategory);
-      }
+      const catFilter = filterCategory === "All" ? undefined : filterCategory;
+      const e = await getExpenses(null, null, page, itemsPerPage, catFilter);
       if (e) {
         setExpenses(e.expenses);
         setTotalPages(e.totalPages || 1);
@@ -196,119 +171,46 @@ export default function Expenses() {
 
   return (
     <>
-      <Dialog
-        open={mesDialog}
-        onClose={handleCloseMes}
-        PaperProps={{
-          sx: {
-            backgroundColor: "#FFFFFF",
-            border: "2px solid #222d3a",
-            color: "#000000",
-          },
-        }}
-      >
-        <DialogContent>
-          <DialogContentText>{message}</DialogContentText>
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={handleCloseMes}>Close</Button>
-        </DialogActions>
+      <Dialog open={mesDialog} onClose={handleCloseMes}>
+        <DialogContent><DialogContentText>{message}</DialogContentText></DialogContent>
+        <DialogActions><Button onClick={handleCloseMes}>Close</Button></DialogActions>
       </Dialog>
-
-      <Dialog
-        open={open}
-        onClose={handleClose}
-        maxWidth="md"
-        PaperProps={{
-          sx: {
-            width: "600px",
-            backgroundColor: "#FFFFFF",
-            border: "2px solid #222d3a",
-            color: "#000000",
-          },
-        }}
-      >
-        <DialogTitle
-          sx={{
-            fontWeight: "bold",
-            fontSize: "1.5rem",
-            pb: 1,
-            display: "flex",
-            justifyContent: "center",
-          }}
-        >
-          {"Add an Expense"}
-        </DialogTitle>
+      <Dialog open={open} onClose={handleClose} maxWidth="md" PaperProps={{ sx: { width: "600px", border: "2px solid #222d3a" } }}>
+        <DialogTitle sx={{ fontWeight: "bold", display: "flex", justifyContent: "center" }}>Add an Expense</DialogTitle>
         <form onSubmit={handleSubmit}>
-          <DialogContent
-            sx={{ display: "flex", flexDirection: "column", gap: 0.5, mt: 1 }}
-          >
+          <DialogContent sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
             <Stack spacing={0.5}>
-              <Typography variant="caption" fontWeight="bold">
-                Name
-              </Typography>
-              <DialogField
-                placeholder="Select name"
-                required
-                variant="outlined"
-                inputRef={nameRef}
-              />
+              <Typography variant="caption" fontWeight="bold">Name</Typography>
+              <DialogField placeholder="Select name" required variant="outlined" inputRef={nameRef} />
             </Stack>
             <Stack spacing={0.5}>
-              <Typography variant="caption" fontWeight="bold">
-                Amount ($)
-              </Typography>
-              <DialogField
-                placeholder="0.00"
-                variant="outlined"
-                required
-                inputRef={amountRef}
-              />
+              <Typography variant="caption" fontWeight="bold">Amount ($)</Typography>
+              <DialogField placeholder="0.00" variant="outlined" required inputRef={amountRef} />
             </Stack>
             <Stack spacing={0.5}>
-              <Typography variant="caption" fontWeight="bold">
-                Category
-              </Typography>
+              <Typography variant="caption" fontWeight="bold">Category</Typography>
               <FormControl fullWidth required>
-                <DialogSelect
-                  value={category}
-                  onChange={(e) =>
-                    setCategory(e.target.value as ExpenseCategory)
-                  }
-                  displayEmpty
-                >
-                  {EXPENSE_CATEGORIES.map((c) => (
-                    <MenuItem key={c} value={c}>
-                      {c}
-                    </MenuItem>
-                  ))}
+                <DialogSelect value={category} onChange={(e) => handleCategoryChange(e.target.value as ExpenseCategory)}>
+                  {EXPENSE_CATEGORIES.map((c) => (<MenuItem key={c} value={c}>{c}</MenuItem>))}
                 </DialogSelect>
               </FormControl>
             </Stack>
+            {category === "Tuition" && (
+              <Stack spacing={0.5}>
+                <Typography variant="caption" fontWeight="bold">Tuition Status</Typography>
+                <FormControl fullWidth>
+                  <DialogSelect value={isPaid ? "Paid" : "Unpaid"} onChange={(e) => setIsPaid(e.target.value === "Paid")}>
+                    <MenuItem value="Unpaid">Unpaid (Upcoming)</MenuItem>
+                    <MenuItem value="Paid">Paid (Confirmed)</MenuItem>
+                  </DialogSelect>
+                </FormControl>
+              </Stack>
+            )}
+
             <Stack spacing={0.5}>
-              <Typography variant="caption" fontWeight="bold">
-                Date
-              </Typography>
+              <Typography variant="caption" fontWeight="bold">Date</Typography>
               <LocalizationProvider dateAdapter={AdapterDayjs}>
-                <DatePicker
-                  value={selectedDate}
-                  onChange={(newValue) => setSelectedDate(newValue)}
-                  slotProps={{
-                    textField: {
-                      variant: "outlined",
-                      placeholder: "MM/DD/YYYY",
-                      fullWidth: true,
-                      sx: {
-                        "& .MuiOutlinedInput-root": {
-                          borderRadius: "0px",
-                          "& fieldset": { borderColor: "#bdc3c7" },
-                          "&:hover fieldset": { borderColor: "#222d3a" },
-                          "&.Mui-focused fieldset": { borderColor: "#222d3a" },
-                        },
-                      },
-                    },
-                  }}
-                />
+                <DatePicker value={selectedDate} onChange={(val) => setSelectedDate(val)} slotProps={{ textField: { fullWidth: true, sx: { "& .MuiOutlinedInput-root": { borderRadius: "0px" } } } }} />
               </LocalizationProvider>
             </Stack>
           </DialogContent>
@@ -318,97 +220,31 @@ export default function Expenses() {
           </DialogActions>
         </form>
       </Dialog>
-
-      <Stack sx={{ height: "100vh" }} spacing={5}>
-        <Stack
-          justifyContent="center"
-          alignItems="center"
-          sx={{ textAlign: "center" }}
-          spacing={5}
-        >
-          <Stack spacing={5}>
-            <Title>Expenses</Title>
-            <AddButton
-              onClick={handleOpen}
-              startIcon={<AddIcon sx={{ fontSize: 24 }} />}
-            >
-              {" "}
-              Add Expense{" "}
-            </AddButton>
-
-            <Stack
-              direction="row"
-              alignItems="center"
-              spacing={2}
-              sx={{ mt: 2 }}
-            >
-              <Typography variant="body2" fontWeight="bold">
-                Filter by Category:
-              </Typography>
-              <FormControl size="small">
-                <FilterSelect
-                  value={filterCategory}
-                  onChange={(e) => setFilterCategory(e.target.value as string)}
-                >
-                  <MenuItem value="All">All Categories</MenuItem>
-                  {EXPENSE_CATEGORIES.map((c) => (
-                    <MenuItem key={c} value={c}>
-                      {c}
-                    </MenuItem>
-                  ))}
-                </FilterSelect>
-              </FormControl>
-            </Stack>
+      <Stack sx={{ minHeight: "100vh", p: 5 }} spacing={5} alignItems="center">
+        <Stack spacing={3} alignItems="center">
+          <Title>Expenses</Title>
+          <AddButton onClick={handleOpen} startIcon={<AddIcon />}>Add Expense</AddButton>
+          <Stack direction="row" alignItems="center" spacing={2} sx={{ mt: 2 }}>
+            <Typography variant="body2" fontWeight="bold">Filter by Category:</Typography>
+            <FormControl size="small">
+              <FilterSelect value={filterCategory} onChange={(e) => setFilterCategory(e.target.value as string)}>
+                <MenuItem value="All">All Categories</MenuItem>
+                {EXPENSE_CATEGORIES.map((c) => (<MenuItem key={c} value={c}>{c}</MenuItem>))}
+              </FilterSelect>
+            </FormControl>
           </Stack>
         </Stack>
-        <Stack spacing={2} alignItems="center" sx={{ width: "100%", mt: 5 }}>
+
+        <Stack spacing={2} alignItems="center" sx={{ width: "100%" }}>
           {expenses.length > 0 ? (
             expenses.map((exp) => (
-              <ExpenseCard
-                key={exp.id}
-                id={exp.id}
-                name={exp.name}
-                amount={exp.amount}
-                category={exp.category}
-                date={exp.date}
-                setUpdate={setUpdate}
-                setMesDialog={setMesDialog}
-                setMessage={setMessage}
-              />
+              <ExpenseCard key={exp.id} {...exp} setUpdate={setUpdate} setMesDialog={setMesDialog} setMessage={setMessage} />
             ))
           ) : (
-            <Stack
-              sx={{ py: 10, opacity: 0.6 }}
-              alignItems="center"
-              spacing={1}
-            >
-              <Typography variant="h6">
-                {filterCategory === "All"
-                  ? "No expenses recorded yet."
-                  : `No expenses found in "${filterCategory}".`}
-              </Typography>
-              <Typography variant="body2">
-                Click the "Add Expense" button above to get started.
-              </Typography>
-            </Stack>
+            <Typography sx={{ py: 10, opacity: 0.6 }}>No expenses found.</Typography>
           )}
           {totalPages > 1 && (
-            <Pagination
-              count={totalPages}
-              page={page}
-              onChange={handlePageChange}
-              shape="rounded"
-              sx={{
-                mt: 4,
-                "& .MuiPaginationItem-root.Mui-selected": {
-                  backgroundColor: "#222d3a",
-                  color: "#fff",
-                  "&:hover": {
-                    backgroundColor: "#1a222c",
-                  }
-                }
-              }}
-            />
+            <Pagination count={totalPages} page={page} onChange={handlePageChange} shape="rounded" sx={{ mt: 4 }} />
           )}
         </Stack>
       </Stack>

@@ -12,6 +12,12 @@ export class Expense extends Model {
   declare category: string;
   declare date: Date;
   declare userEmail: string;
+  declare type: string | null;
+  declare recurrence: string | null;
+  declare loggedAt: Date | null;
+  declare startedAt: Date | null;
+  declare dueDate: Date | null;
+  declare isPaid: boolean;
   declare subId: number | null;
 }
 
@@ -28,6 +34,31 @@ Expense.init(
       allowNull: false,
       references: { model: User, key: "email" },
     },
+    type: { 
+      type: DataTypes.STRING, 
+      allowNull: true 
+    },
+    recurrence: { 
+      type: DataTypes.STRING, 
+      allowNull: true 
+    },
+    loggedAt: { 
+      type: DataTypes.DATE, 
+      allowNull: true 
+    },
+    startedAt: { 
+      type: DataTypes.DATE, 
+      allowNull: true 
+    },
+    dueDate: {
+      type: DataTypes.DATE,
+      allowNull: true
+    },
+    isPaid: {
+      type: DataTypes.BOOLEAN,
+      allowNull: false,
+      defaultValue: false,
+    },
     subId: {
       type: DataTypes.INTEGER,
       allowNull: true,
@@ -36,7 +67,6 @@ Expense.init(
       validate: {
         isValidForCategory(this: Expense, value: string | null) {
           const category = this.getDataValue("category") as string;
-
           if (category !== "Subscription" && value) {
             throw new Error("Only subscriptions can have a subId.");
           }
