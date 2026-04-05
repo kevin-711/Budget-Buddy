@@ -160,7 +160,7 @@ export default function Expenses() {
 
   useEffect(() => {
     (async () => {
-      const catFilter = filterCategory === "All" ? null : filterCategory;
+      const catFilter = filterCategory === "All" ? undefined : filterCategory;
       const e = await getExpenses(null, null, page, itemsPerPage, catFilter);
       if (e) {
         setExpenses(e.expenses);

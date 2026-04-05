@@ -17,6 +17,31 @@ module.exports = {
         onUpdate: 'CASCADE',
         onDelete: 'CASCADE'
       },
+      type: {
+	type: DataTypes.STRING,
+        allowNull: true
+      },
+      recurrence: {
+        type: DataTypes.STRING,
+        allowNull: true
+      },
+      loggedAt: {
+        type: DataTypes.DATE,
+        allowNull: true
+      },
+      startedAt: {
+        type: DataTypes.DATE,
+        allowNull: true
+      },
+      dueDate: {
+        type: DataTypes.DATE,
+        allowNull: true
+      },
+      isPaid: {
+        type: DataTypes.BOOLEAN,
+        allowNull: false,
+        defaultValue: false,
+      },
       subId: {
         type: Sequelize.INTEGER,
         allowNull: true,

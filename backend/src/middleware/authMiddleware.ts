@@ -40,8 +40,7 @@ export const isAuthenticated = (
   }
 
   try {
-    const secret = process.env.JWT_SECRET as string || "fallback_secret_key";
-    const decoded = jwt.verify(token, secret) as UserPayload;
+    const decoded = jwt.verify(token, JWT_SECRET) as UserPayload;
     req.user = decoded;
 
     next();

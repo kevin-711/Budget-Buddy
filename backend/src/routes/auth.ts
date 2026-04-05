@@ -76,7 +76,8 @@ router.post(
         passwordHash: hashedPassword,
         profileType: profileType || ProfileType.Student,
         refreshToken,
-        verifyToken, // Added this back in
+        isVerified: false,
+        verifyToken: verifyToken,
       });
 
       // Send the email immediately upon signup
@@ -145,6 +146,7 @@ router.post(
       res.setHeader("Set-Cookie", cookies);
       return res.json({ email: user.email });
     } catch (error) {
+      console.log(error);
       return res.status(500).json({ error: "Internal Server Error during signin" });
     }
   }
@@ -153,10 +155,11 @@ router.post(
 // POST /api/user/resend-verification
 router.post(
   "/user/resend-verification",
-  isAuthenticated,
-  async (req: AuthRequest, res: Response) => {
+  isAuthenticated as any,
+  async (req: Request, res: Response) => {
     try {
-      const email = req.user?.email;
+      const authReq = req as AuthRequest;
+      const email = authReq.user?.email;
       const user = await User.findOne({ where: { email } });
 
       if (!user) return res.status(404).json({ error: "User not found" });
@@ -244,17 +247,23 @@ router.post("/refresh", async (req: Request, res: Response) => {
 });
 
 // GET /api/user
-router.get("/user", isAuthenticated, async (req: Request, res: Response) => {
-    const authReq = req as AuthRequest;
-    const user = await User.findOne({ where: { email: authReq.user?.email } });
-    if (!user) return res.status(404).json({ error: "User not found" });
+router.get("/user", isAuthenticated as any, async (req: Request, res: Response) => {
+  try{
+      const authReq = req as AuthRequest;
+      const user = await User.findOne({ where: { email: authReq.user?.email } });
+      if (!user) return res.status(404).json({ error: "User not found" });
 
-    return res.json({
-      username: user.fullName,
-      email: user.email,
-      profileType: user.profileType,
-      isVerified: user.isVerified, 
-    });
+      return res.json({
+        username: user.fullName,
+        email: user.email,
+        profileType: user.profileType,
+        isVerified: user.isVerified, 
+      });
+    }
+    catch (error) {
+      console.log(error);
+      return res.status(500).json({ error: "Internal Server Error" });
+    }
 });
 
 // Route: PUT /api/user/profile-type
