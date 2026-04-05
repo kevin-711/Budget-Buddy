@@ -2,6 +2,10 @@
   "name": "budget-buddy-root",
   "version": "1.0.0",
   "private": true,
+  "workspaces": [
+    "frontend",
+    "backend"
+  ],
   "scripts": {
     "lint": "npm run lint --prefix frontend && npm run lint --prefix backend"
   }
