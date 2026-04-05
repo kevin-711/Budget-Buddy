@@ -6,6 +6,7 @@ export interface Expense {
   category: string;
   date: string;
   userEmail: string;
+  isPaid: boolean;
 }
 
 export interface Sub {
@@ -61,5 +62,25 @@ export const EXPENSE_CATEGORIES = [
   "Healthcare",
   "Other",
 ]
+
+export interface RepaymentScenario {
+  monthlyPayment: number;
+  months: number;
+  totalInterest: number;
+}
+
+export interface AdvisoryScenarios {
+  standard: RepaymentScenario;
+  aggressive: RepaymentScenario;
+}
+
+export interface AdvisorySummary {
+  totalTuition: number;
+  totalLoan: number;
+  tuitionBudget: number;
+  totalGrant: number;
+  fundingDelta: number;
+  scenarios: AdvisoryScenarios;
+}
 
 export type ExpenseCategory = typeof EXPENSE_CATEGORIES[number];

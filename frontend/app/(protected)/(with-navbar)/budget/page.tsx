@@ -406,7 +406,7 @@ export default function Budget() {
                 ADD BUDGET
               </button>
               <button
-                onClick={() => handleSelect("/expense")}
+                onClick={() => handleSelect("/expenses")}
                 className="border-4 border-gray-800 bg-white text-gray-800 px-8 py-4 hover:bg-gray-100"
               >
                 ADD EXPENSE

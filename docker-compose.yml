@@ -1,10 +1,16 @@
-version: '3.8'
-
 services:
+  backend_canary:
+    image: budgetbuddy/budget-buddy-backend:latest
+    container_name: budget_canary_backend
+    restart: always
+    env_file:
+      - ./backend/.env
+    ports:
+      - "4001:4000"
 
-  backend:
-    build: ./backend
-    container_name: budget_backend
+  backend_stable:
+    image: budgetbuddy/budget-buddy-backend:latest
+    container_name: budget_stable_backend
     restart: always
     env_file:
       - ./backend/.env
@@ -14,7 +20,9 @@ services:
     container_name: budget_frontend
     restart: always
     depends_on:
-      - backend
+      - backend_canary
+      - backend_stable
+
   nginx:
     image: nginx:alpine
     container_name: budget_proxy
@@ -23,8 +31,9 @@ services:
       - "80:80"
       - "443:443"
     volumes:
-      - ./nginx/nginx.conf:/etc/nginx/conf.d/default.conf
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
       - /etc/letsencrypt:/etc/letsencrypt:ro
     depends_on:
       - frontend
-      - backend
+      - backend_canary
+      - backend_stable

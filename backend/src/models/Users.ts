@@ -13,6 +13,8 @@ export class User extends Model {
   declare passwordHash: string;
   declare profileType: ProfileType;
   declare refreshToken: string | null;
+  declare isVerified: boolean;
+  declare verifyToken: string | null;
 }
 
 User.init(
@@ -51,6 +53,15 @@ User.init(
       allowNull: true,
       defaultValue: null,
     },
+    isVerified: {
+      type: DataTypes.BOOLEAN,
+      allowNull: false,
+      defaultValue: false,
+    },
+    verifyToken: {
+      type: DataTypes.STRING,
+      allowNull: true,
+    }
   },
   {
     sequelize,
