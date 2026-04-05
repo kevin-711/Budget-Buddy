@@ -9,6 +9,7 @@ import cookieParser from "cookie-parser";
 import passport from "passport";
 import "./config/passport";
 import './jobs/subProcessor';
+import advisoryRoutes from "./routes/advisory";
 
 const app = express();
 
@@ -44,6 +45,7 @@ app.use("/api/budget", budgetRoutes);
 app.use("/api/auth", googleAuthRoutes);
 app.use("/api/subscription", subRoutes);
 app.use("/api/income", incomeRoutes);
+app.use("/api/advisory", advisoryRoutes);
 
 app.get("/", (req: Request, res: Response) => {
   res.status(200).json({ success: true, message: "Backend is running" });

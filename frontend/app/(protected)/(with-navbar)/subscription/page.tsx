@@ -364,10 +364,14 @@ export default function Subscription() {
           </div>
 
           <div className="flex flex-col gap-2">
-            <label className="text-sm text-gray-600 uppercase tracking-wide">
+            <label
+              htmlFor="billing-date"
+              className="text-sm text-gray-600 uppercase tracking-wide"
+            >
               Billing Date
             </label>
             <input
+              id="billing-date"
               type="date"
               value={date}
               onChange={(e) => setDate(e.target.value)}

@@ -226,3 +226,6 @@ export function getAnomalousExpense() {
 export const resendVerificationEmail = () => {
   return send("POST", "/api/user/resend-verification");
 };
+export function getDebtAdvisory() {
+  return send("GET", "/api/advisory/summary");
+}
