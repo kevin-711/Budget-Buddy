@@ -29,7 +29,7 @@ if (isTest) {
   dbUrl = 'postgres://test:test@localhost:5432/testdb';
 }
 
-const sequelize = new Sequelize(dbUrl, {
+const sequelize = new Sequelize(dbUrl as string, {
   dialect: 'postgres',
   protocol: 'postgres',
   logging: false,
