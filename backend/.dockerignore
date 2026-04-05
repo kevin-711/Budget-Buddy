@@ -1,0 +1,28 @@
+# Dependencies
+node_modules
+npm-debug.log*
+
+# Build outputs
+dist
+build
+/coverage
+
+# Database (If using local SQLite)
+*.sqlite
+*.sqlite-journal
+
+# Environment and Secrets
+.env
+.env.test
+.env.production
+
+# Debug and IDE
+.vscode
+.idea
+.DS_Store
+
+# Docker/Git Metadata
+.git
+.gitignore
+Dockerfile
+.dockerignore

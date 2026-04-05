@@ -1,0 +1,26 @@
+# Dependencies
+node_modules
+npm-debug.log*
+
+# Build outputs
+.next
+out
+build
+dist
+
+# Environment and Secrets
+.env
+.env.local
+.env.production
+.env.development
+
+# Debug and IDE
+.vscode
+.idea
+.DS_Store
+
+# Docker/Git Metadata
+.git
+.gitignore
+Dockerfile
+.dockerignore

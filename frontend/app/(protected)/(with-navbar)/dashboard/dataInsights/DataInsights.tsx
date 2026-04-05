@@ -169,7 +169,10 @@ export default function DataInsights() {
           <p className="text-red-500">{error}</p>
         ) : chartType === "category" ? (
           groupedExpenses.length > 0 ? (
-            <SpendingByCategory data={groupedExpenses} />
+            <SpendingByCategory
+              data={groupedExpenses}
+              key={groupedExpenses.length + groupedExpenses[0]?.category}
+            />
           ) : (
             <p className="text-gray-500 text-center py-35">
               No data available for the current month
