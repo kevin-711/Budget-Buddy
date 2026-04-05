@@ -12,24 +12,40 @@ import {
   AuthRequest,
 } from "../middleware/authMiddleware";
 import { sendVerificationEmail } from "../utils/mailer";
+import { JWT_SECRET, REFRESH_SECRET } from "../config";
 
 const router = express.Router();
 
-const generateTokenCookie = (email: string, profileType: string) => {
-  const secret = (process.env.JWT_SECRET as string) || "fallback_secret_key";
-  const token = jwt.sign({ email, profileType }, secret, {
-    expiresIn: "1h",
+export const generateAuthCookies = (email: string, profileType: string) => {
+  const accessToken = jwt.sign({ email, profileType }, JWT_SECRET, {
+    expiresIn: "15m",
   });
-  return serialize("token", token, {
+  const refreshToken = jwt.sign({ email }, REFRESH_SECRET, { expiresIn: "7d" });
+
+  const accessCookie = serialize("token", accessToken, {
     path: "/",
     httpOnly: true,
     secure: process.env.NODE_ENV === "prod",
     sameSite: "lax",
-    maxAge: 60 * 60,
+    maxAge: 15 * 60,
   });
+
+  const refreshCookie = serialize("refresh_token", refreshToken, {
+    path: "/api/refresh",
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "prod",
+    sameSite: "strict",
+    maxAge: 7 * 24 * 60 * 60,
+  });
+
+  return {
+    accessToken,
+    refreshToken,
+    cookies: [accessCookie, refreshCookie],
+  };
 };
 
-// Route: POST /api/signup/
+// POST /api/signup/
 router.post(
   "/signup/",
   validateRegistration,
@@ -40,75 +56,61 @@ router.post(
 
       const existingUser = await User.findOne({ where: { email } });
       if (existingUser) {
-        return res
-          .status(409)
-          .json({ error: "An account with this email already exists" });
+        return res.status(409).json({ error: "An account with this email already exists" });
       }
 
       const salt = await genSalt(10);
       const hashedPassword = await hash(password, salt);
-
-      const finalProfileType: ProfileType = profileType
-        ? (profileType as ProfileType)
-        : ProfileType.Student;
-
+      
+      // Generate initial verification token
       const verifyToken = crypto.randomBytes(32).toString("hex");
 
-      const newUser = await User.create({
+      const { refreshToken, cookies } = generateAuthCookies(
+        email,
+        profileType || ProfileType.Student,
+      );
+
+      await User.create({
         email,
         fullName: name,
         passwordHash: hashedPassword,
-        profileType: finalProfileType,
-        isVerified: false,
-        verifyToken: verifyToken,
+        profileType: profileType || ProfileType.Student,
+        refreshToken,
+        verifyToken, // Added this back in
       });
 
-      sendVerificationEmail(newUser.email, verifyToken, newUser.fullName);
+      // Send the email immediately upon signup
+      sendVerificationEmail(email, verifyToken, name);
 
-      res.setHeader(
-        "Set-Cookie",
-        generateTokenCookie(newUser.email, newUser.profileType)
-      );
-
-      return res.status(201).json({ email: newUser.email });
+      res.setHeader("Set-Cookie", cookies);
+      return res.status(201).json({ email });
     } catch (error: any) {
       console.error("Signup Error:", error);
-      if (
-        error.name === "SequelizeValidationError" ||
-        error.name === "SequelizeUniqueConstraintError"
-      ) {
-        return res.status(400).json({ error: error.errors[0].message });
-      }
-      return res
-        .status(500)
-        .json({ error: "Internal Server Error during signup" });
+      return res.status(500).json({ error: "Internal Server Error during signup" });
     }
   }
 );
 
-// Route: GET /api/verify/:token
+// GET /api/verify/:token
 router.get("/verify/:token", async (req: Request, res: Response) => {
   try {
     const { token } = req.params;
-
     const user = await User.findOne({ where: { verifyToken: token } });
 
     if (!user) {
-      return res.status(400).json({ error: "Invalid or expired token" });
+      return res.redirect(`${process.env.FRONTEND_URL}/dashboard?error=invalid_token`);
     }
 
-    user.isVerified = true;
-    user.verifyToken = null;
-    await user.save();
+    await user.update({ isVerified: true, verifyToken: null });
 
-    return res.redirect("http://localhost:3000/dashboard?verified=true");
+    return res.redirect(`${process.env.FRONTEND_URL}/dashboard?verified=true`);
   } catch (error) {
     console.error("Verify Error:", error);
-    return res.status(500).json({ error: "Verification failed" });
+    return res.redirect(`${process.env.FRONTEND_URL}/dashboard?error=server_error`);
   }
 });
 
-// Route: POST /api/signin/
+// POST /api/signin/
 router.post(
   "/signin/",
   validateLogin,
@@ -116,35 +118,24 @@ router.post(
   async (req: Request, res: Response) => {
     try {
       const { email, password } = req.body;
-
       const user = await User.findOne({ where: { email } });
-      if (!user) {
-        return res
-          .status(401)
-          .json({ error: "An account with this email does not exist" });
+
+      if (!user || !(await compare(password, user.passwordHash))) {
+        return res.status(401).json({ error: "Invalid email or password" });
       }
 
-      const isValid = await compare(password, user.passwordHash);
-      if (!isValid) {
-        return res.status(401).json({ error: "Password is incorrect" });
-      }
+      const { refreshToken, cookies } = generateAuthCookies(user.email, user.profileType);
+      await user.update({ refreshToken });
 
-      res.setHeader(
-        "Set-Cookie",
-        generateTokenCookie(user.email, user.profileType)
-      );
-
+      res.setHeader("Set-Cookie", cookies);
       return res.json({ email: user.email });
     } catch (error) {
-      console.error("Signin Error:", error);
-      return res
-        .status(500)
-        .json({ error: "Internal Server Error during signin" });
+      return res.status(500).json({ error: "Internal Server Error during signin" });
     }
   }
 );
 
-// Route: POST /api/user/resend-verification
+// POST /api/user/resend-verification
 router.post(
   "/user/resend-verification",
   isAuthenticated,
@@ -160,125 +151,62 @@ router.post(
       user.verifyToken = verifyToken;
       await user.save();
 
-      sendVerificationEmail(user.email, user.verifyToken!, user.fullName);
-
-      return res.json({ success: true });
+      sendVerificationEmail(user.email, verifyToken, user.fullName);
+      return res.json({ success: true, message: "Verification email resent" });
     } catch (error) {
-      console.error("Resend Error:", error);
       return res.status(500).json({ error: "Internal Server Error" });
     }
   }
 );
 
-// Route: GET /api/signout/
-router.get("/signout/", (req: Request, res: Response) => {
-  res.setHeader(
-    "Set-Cookie",
-    serialize("token", "", {
-      path: "/",
-      httpOnly: true,
-      secure: process.env.NODE_ENV === "prod",
-      sameSite: "strict",
-      maxAge: -1,
-    })
-  );
+// GET /api/signout/
+router.get("/signout/", async (req: Request, res: Response) => {
+  const authReq = req as AuthRequest;
+  const email = authReq.user?.email;
+
+  if (email) await User.update({ refreshToken: null }, { where: { email } });
+
+  res.setHeader("Set-Cookie", [
+    serialize("token", "", { path: "/", maxAge: -1 }),
+    serialize("refresh_token", "", { path: "/api/refresh", maxAge: -1 })
+  ]);
 
   return res.status(200).json({ success: true });
 });
 
-// Route: GET /api/user
-router.get(
-  "/user",
-  isAuthenticated,
-  async (req: AuthRequest, res: Response) => {
-    try {
-      const email = req.user?.email;
-
-      const user = await User.findOne({ where: { email } });
-      if (!user) return res.status(404).json({ error: "User not found" });
-
-      return res.json({
-        username: user.fullName,
-        email: user.email,
-        profileType: user.profileType,
-        isVerified: user.isVerified, 
-      });
-    } catch (error) {
-      console.error("Get User Error:", error);
-      return res.status(500).json({ error: "Internal Server Error" });
-    }
-  }
-);
-
-// Route: PUT /api/user/profile-type
-router.put(
-  "/user/profile-type",
-  isAuthenticated,
-  async (req: AuthRequest, res: Response) => {
-    try {
-      const email = req.user?.email;
-      const profileType = req.body.profileType;
-      if (!profileType) {
-        return res.status(400).json({ error: "profileType is required" });
-      }
-
-      if (!Object.values(ProfileType).includes(profileType)) {
-        return res.status(400).json({ error: `Invalid profile type` });
-      }
-
-      const user = await User.findOne({ where: { email } });
-      if (!user) return res.status(404).json({ error: "User not found" });
-
-      user.profileType = profileType as ProfileType;
-      await user.save();
-
-      return res.json({
-        success: true,
-        profileType: user.profileType,
-      });
-    } catch (e) {
-      console.error("Update Profile Type Error:", e);
-      return res.status(500).json({ error: "Internal Server Error" });
-    }
-  }
-);
-
-router.get("/verify/:token", async (req: Request, res: Response) => {
+// POST /api/refresh/
+router.post("/refresh", async (req: Request, res: Response) => {
   try {
-    const { token } = req.params;
+    const refreshToken = req.cookies?.refresh_token;
+    if (!refreshToken) return res.status(401).json({ error: "No refresh token" });
 
-    const user = await User.findOne({ where: { verifyToken: token } });
+    const decoded = jwt.verify(refreshToken, REFRESH_SECRET) as { email: string };
+    const user = await User.findOne({ where: { email: decoded.email, refreshToken } });
 
-    if (!user) {
-      return res.redirect(`${process.env.FRONTEND_URL}/dashboard?error=invalid_token`);
-    }
+    if (!user) return res.status(403).json({ error: "Invalid refresh token" });
 
-    await user.update({
-      isVerified: true,
-      verifyToken: null, 
-    });
+    const { refreshToken: newRefresh, cookies } = generateAuthCookies(user.email, user.profileType);
+    await user.update({ refreshToken: newRefresh });
 
-    return res.redirect(`${process.env.FRONTEND_URL}/dashboard?verified=true`);
+    res.setHeader("Set-Cookie", cookies);
+    return res.status(200).json({ success: true });
   } catch (error) {
-    console.error(error);
-    return res.redirect(`${process.env.FRONTEND_URL}/dashboard?error=server_error`);
+    return res.status(403).json({ error: "Session expired" });
   }
 });
 
-router.post("/resend-verification", isAuthenticated, async (req: AuthRequest, res: Response) => {
-  try {
-    const userEmail = req.user?.email;
-    const user = await User.findOne({ where: { email: userEmail } });
-
+// GET /api/user
+router.get("/user", isAuthenticated, async (req: Request, res: Response) => {
+    const authReq = req as AuthRequest;
+    const user = await User.findOne({ where: { email: authReq.user?.email } });
     if (!user) return res.status(404).json({ error: "User not found" });
-    if (user.isVerified) return res.status(400).json({ error: "Email already verified" });
 
-    await sendVerificationEmail(user.email, user.verifyToken!, user.fullName);
-
-    return res.status(200).json({ success: true, message: "Verification email resent" });
-  } catch (error) {
-    return res.status(500).json({ error: "Failed to resend email" });
-  }
+    return res.json({
+      username: user.fullName,
+      email: user.email,
+      profileType: user.profileType,
+      isVerified: user.isVerified, 
+    });
 });
 
 export default router;

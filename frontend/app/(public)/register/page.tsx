@@ -45,7 +45,7 @@ export default function Register() {
       const confirm = confirmRef.current?.value || "";
 
       if (pass !== confirm) throw new Error("Passwords don't match.");
-      await signup(name, email, pass, "student");
+      await signup(name, email, pass, "University Students");
       router.push("/usertype");
     } catch (err: any) {
       console.log(err);
@@ -63,6 +63,7 @@ export default function Register() {
   return (
     <>
       <Stack
+        data-testid="register-page"
         justifyContent="center"
         alignItems="center"
         sx={{ height: "100vh", textAlign: "center" }}

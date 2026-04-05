@@ -1,7 +1,8 @@
 import { DataTypes, Model } from "sequelize";
-import { sequelize } from "../database";
+import sequelize from "../database";
 import { User } from "./Users";
 import { Budget } from "./Budgets";
+import { Subscription } from "./Subscriptions";
 
 export class Expense extends Model {
   declare id: number;
@@ -11,7 +12,13 @@ export class Expense extends Model {
   declare category: string;
   declare date: Date;
   declare userEmail: string;
+  declare type: string | null;
+  declare recurrence: string | null;
+  declare loggedAt: Date | null;
+  declare startedAt: Date | null;
+  declare dueDate: Date | null;
   declare isPaid: boolean;
+  declare subId: number | null;
 }
 
 Expense.init(
@@ -52,10 +59,25 @@ Expense.init(
       allowNull: false,
       defaultValue: false,
     },
+    subId: {
+      type: DataTypes.INTEGER,
+      allowNull: true,
+      references: { model: Subscription, key: "id" },
+      onDelete: "SET NULL",
+      validate: {
+        isValidForCategory(this: Expense, value: number | null) {
+          const category = this.getDataValue("category") as string;
+          if (category !== "Subscription" && value) {
+            throw new Error("Only subscriptions can have a subId.");
+          }
+        },
+      },
+    },
   },
   {
     sequelize,
     modelName: "expense",
+    tableName: "expenses",
   },
 );
 
@@ -79,7 +101,7 @@ Expense.addHook("afterCreate", async (expense: Expense, options) => {
         spent: newSpent,
         exceeded: isExceeded,
       },
-      { transaction: options.transaction }
+      { transaction: options.transaction },
     );
   }
 });
@@ -106,7 +128,7 @@ Expense.addHook("afterDestroy", async (expense: Expense, options) => {
         spent: newSpent,
         exceeded: isExceeded,
       },
-      { transaction: options.transaction }
+      { transaction: options.transaction },
     );
   }
 });
@@ -114,8 +136,6 @@ Expense.addHook("afterDestroy", async (expense: Expense, options) => {
 Expense.addHook("afterUpdate", async (expense: Expense, options) => {
   const amountChanged = expense.changed("amount");
   const categoryChanged = expense.changed("category");
-  const nameChanged = expense.changed("name");
-  const dateChanged = expense.changed("date");
 
   if (!amountChanged && !categoryChanged) {
     return;
@@ -128,7 +148,8 @@ Expense.addHook("afterUpdate", async (expense: Expense, options) => {
 
   const oldCategory = (expense.previous("category") as string) ?? newCategory;
   const oldAmountRaw = expense.previous("amount");
-  const oldAmount = oldAmountRaw == null ? newAmount : parseFloat(oldAmountRaw.toString());
+  const oldAmount =
+    oldAmountRaw == null ? newAmount : parseFloat(oldAmountRaw.toString());
 
   const findBudget = async (category: string) =>
     Budget.findOne({

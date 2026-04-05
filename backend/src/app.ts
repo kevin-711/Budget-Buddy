@@ -1,20 +1,21 @@
-import dotenv from "dotenv";
-dotenv.config();
-import { createServer } from "http";
 import express, { Request, Response, NextFunction } from "express";
-import { sequelize } from "./src/database";
-import authRoutes from "./src/routes/auth";
-import expenseRoutes from "./src/routes/expense";
-import budgetRoutes from "./src/routes/budget";
+import subRoutes from "./routes/subscription";
+import authRoutes from "./routes/auth";
+import expenseRoutes from "./routes/expense";
+import budgetRoutes from "./routes/budget";
+import incomeRoutes from "./routes/income";
+import googleAuthRoutes from "./routes/googleAuth";
 import cookieParser from "cookie-parser";
+import passport from "passport";
+import "./config/passport";
+import './jobs/subProcessor';
 
-
-const PORT = process.env.PORT || 4000;
 const app = express();
 
 app.use(express.urlencoded({ extended: false }));
 app.use(express.json());
 app.use(cookieParser());
+app.use(passport.initialize());
 
 app.use((req: Request, res: Response, next: NextFunction) => {
   console.log("HTTP request", req.method, req.url, req.body);
@@ -40,25 +41,12 @@ app.set("trust proxy", 1);
 app.use("/api", authRoutes);
 app.use("/api/expense", expenseRoutes);
 app.use("/api/budget", budgetRoutes);
+app.use("/api/auth", googleAuthRoutes);
+app.use("/api/subscription", subRoutes);
+app.use("/api/income", incomeRoutes);
 
 app.get("/", (req: Request, res: Response) => {
   res.status(200).json({ success: true, message: "Backend is running" });
 });
 
-const server = createServer(app);
-
-sequelize
-  .authenticate()
-  .then(() => {
-    console.log("SQL Database connected successfully");
-    return sequelize.sync();
-  })
-  .then(() => {
-    server.listen(PORT, () => {
-      console.log(`HTTP Server running on http://localhost:${PORT}`);
-    });
-  })
-  .catch((err: Error) => {
-    console.error("Database connection failed:", err);
-    process.exit(1);
-  });
+export default app;

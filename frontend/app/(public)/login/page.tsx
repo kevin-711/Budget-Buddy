@@ -1,9 +1,10 @@
 "use client";
 
-import { Stack, Button, Typography, TextField } from "@mui/material";
+import { Stack, Button, Typography, TextField, Divider } from "@mui/material";
 import { styled } from "@mui/material/styles";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import GoogleIcon from "@mui/icons-material/Google";
 
 import { useRef, useState } from "react";
 import { signin } from "@/api/api";
@@ -21,11 +22,28 @@ const LoginButton = styled(Button)(({ theme }) => ({
   },
 }));
 
+const GoogleButton = styled(Button)(({ theme }) => ({
+  ...theme.typography.button,
+  padding: "10px",
+  borderColor: theme.palette.grey[400],
+  color: "#000000",
+  textTransform: "none",
+  "&:hover": {
+    backgroundColor: theme.palette.grey[100],
+    borderColor: theme.palette.grey[600],
+  },
+}));
+
 export default function Login() {
   const emailRef = useRef<HTMLInputElement>(null);
   const passRef = useRef<HTMLInputElement>(null);
-  const [errorMessage, setErrorMessage] = useState(""); //error msg
+  const [errorMessage, setErrorMessage] = useState("");
   const router = useRouter();
+
+  const handleGoogleLogin = () => {
+    const apiBaseUrl = process.env.NEXT_PUBLIC_BACKEND;
+    window.location.href = `${apiBaseUrl}/api/auth/google`;
+  };
 
   const handleSubmit = async function (e: React.FormEvent<HTMLFormElement>) {
     try {
@@ -59,15 +77,20 @@ export default function Login() {
       justifyContent="center"
       alignItems="center"
       sx={{ height: "100vh", textAlign: "center" }}
-      spacing={5}
-      component="form"
-      onSubmit={handleSubmit}
+      spacing={4}
+      data-testid="login-page"
     >
       <Stack spacing={0.5} sx={{ width: "100%" }}>
         <Title>Sign In</Title>
-        <Typography color="red">{errorMessage}</Typography>
+        {errorMessage && <Typography color="error">{errorMessage}</Typography>}
       </Stack>
-      <Stack spacing={2} sx={{ width: "100%", maxWidth: "300px" }}>
+
+      <Stack
+        spacing={2}
+        sx={{ width: "100%", maxWidth: "300px" }}
+        component="form"
+        onSubmit={handleSubmit}
+      >
         <TextField size="medium" required label="Email" inputRef={emailRef} />
         <TextField
           size="medium"
@@ -76,9 +99,25 @@ export default function Login() {
           type="password"
           inputRef={passRef}
         />
-      </Stack>
-      <Stack spacing={2} sx={{ width: "100%", maxWidth: "300px" }}>
         <LoginButton type="submit">Sign In</LoginButton>
+      </Stack>
+
+      {/* --- Google Login Section --- */}
+      <Stack spacing={2} sx={{ width: "100%", maxWidth: "300px" }}>
+        <Divider sx={{ width: "100%" }}>
+          <Typography variant="body2" color="textSecondary">
+            OR
+          </Typography>
+        </Divider>
+
+        <GoogleButton
+          variant="outlined"
+          startIcon={<GoogleIcon />}
+          onClick={handleGoogleLogin}
+        >
+          Sign in with Google
+        </GoogleButton>
+
         <Link
           href="/register"
           className="text-black normal-case hover:text-gray-800"

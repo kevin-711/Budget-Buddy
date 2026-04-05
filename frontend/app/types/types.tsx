@@ -9,6 +9,27 @@ export interface Expense {
   isPaid: boolean;
 }
 
+export interface Sub {
+  id: number;
+  name: string;
+  amount: number;
+  vendor: string | null;
+  date: Date;
+  billingCycle: string;
+  nextRenewalDate: Date;
+  userEmail: string;
+}
+
+export interface IncomeProps {
+  id: number;
+  amount: number;
+  name: string;
+  date: string;
+  isRecurring: boolean;
+  frequency?: string;
+  userEmail: string
+}
+
 export interface CategoryExpense {
   name: string;
   cost: number;

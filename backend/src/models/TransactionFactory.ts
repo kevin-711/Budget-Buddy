@@ -22,7 +22,7 @@ export class TransactionFactory {
     }
 
     if (type === 'subscription') {
-      if (!payload.recurrence) {
+      if (!payload.billingCycle) {
         throw new Error("Subscription must have a recurrence interval");
       }
       

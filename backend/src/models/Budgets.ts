@@ -1,5 +1,5 @@
 import { DataTypes, Model } from "sequelize";
-import { sequelize } from "../database";
+import sequelize from "../database";
 import { User } from "./Users";
 
 export class Budget extends Model {
@@ -26,5 +26,6 @@ Budget.init(
   {
     sequelize,
     modelName: "budget",
+    tableName: "budgets"
   },
 );

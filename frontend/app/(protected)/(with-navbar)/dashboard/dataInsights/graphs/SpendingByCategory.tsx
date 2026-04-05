@@ -20,19 +20,22 @@ const options = {
 
 // Keep chart colours consistant
 const colorMap: Record<string, string> = {
-  "Food & Dining": "#384455",
+  Food: "#384455",
   Transportation: "#4B5563",
   Entertainment: "#6B7280",
   Utilities: "#9CA3AF",
   Rent: "#D1D5DB",
+  Tuition: "#111827",
+  Subscription: "#9CA3AF",
+  Shopping: "#E5E7EB",
+  Healthcare: "#374151",
+  Other: "#F3F4F6",
 };
 
 export default function SpendingByCategory({ data }: SpendingByCategoryProps) {
-  const [activeCategories, setActiveCategories] = useState<string[]>([]);
-
-  useEffect(() => {
-    setActiveCategories(data.map((c) => c.category));
-  }, [data]);
+  const [activeCategories, setActiveCategories] = useState<string[]>(() =>
+    data.map((c) => c.category),
+  );
 
   // Data processing
   const categoryTotals = data
@@ -76,15 +79,17 @@ export default function SpendingByCategory({ data }: SpendingByCategoryProps) {
             0,
           );
           const isActive = activeCategories.includes(c.category);
+          const categoryColor = colorMap[c.category] ?? "#CCCCCC";
           return (
             <div
               key={c.category}
               onClick={() => toggleCategory(c.category)}
               className={`cursor-pointer flex justify-between items-center border-l-4 pl-2 transition-opacity ${
-                isActive
-                  ? "border-gray-800 opacity-100"
-                  : "border-gray-300 opacity-40"
+                isActive ? "opacity-100" : "opacity-40"
               }`}
+              style={{
+                borderColor: isActive ? categoryColor : "#D1D5DB",
+              }}
             >
               <span className="text-sm text-gray-600">{c.category}</span>
               <span className="text-sm text-gray-800">
