@@ -235,3 +235,7 @@ export function editExpense(
 export function getAnomalousExpense() {
   return send("GET", "/api/expense/anomaly");
 }
+
+export function getDebtAdvisory() {
+  return send("GET", "/api/advisory/summary");
+}

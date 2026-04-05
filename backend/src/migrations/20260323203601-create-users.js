@@ -20,7 +20,7 @@ module.exports = {
         type: Sequelize.TEXT,
         allowNull: true,
         defaultValue: null,
-      }
+      },
       createdAt: { allowNull: false, type: Sequelize.DATE },
       updatedAt: { allowNull: false, type: Sequelize.DATE }
     });
