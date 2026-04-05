@@ -1,6 +1,6 @@
 services:
   backend_canary:
-    build: ./backend
+    image: budgetbuddy/budget-buddy-backend:latest
     container_name: budget_canary_backend
     restart: always
     env_file:
@@ -9,7 +9,7 @@ services:
       - "4001:4000"
 
   backend_stable:
-    build: ./backend
+    image: budgetbuddy/budget-buddy-backend:latest
     container_name: budget_stable_backend
     restart: always
     env_file:
