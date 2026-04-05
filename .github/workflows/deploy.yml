@@ -1,0 +1,26 @@
+name: Deploy Budget Buddy
+
+on:
+  push:
+    branches: [ develop ]
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+
+      - name: Deploy and Analyze via SSH
+        uses: appleboy/ssh-action@v0.1.10
+        with:
+          host: ${{ secrets.REMOTE_HOST }}
+          username: ${{ secrets.REMOTE_USER }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          script: |
+            cd ${{ secrets.DOCKER_COMPOSE_PATH }}
+            git pull origin develop
+            docker compose up -d --build budget_frontend backend_canary
+            chmod +x ./scripts/canary_analysis.sh
+            ./scripts/canary_analysis.sh
