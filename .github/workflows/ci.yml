@@ -25,7 +25,16 @@ jobs:
           npm install --prefix ${{ matrix.service }}
           npm run lint --prefix ${{ matrix.service }}
 
-      unit-tests:
+      env:
+          NODE_ENV: test
+          DATABASE_URL: dummy
+          DB_USERNAME: dummy
+          DB_PASS: dummy
+          DB_PORT: dummy
+          DB_HOST: localhost
+          DB_NAME: dummy
+
+  unit-tests:
     needs: code-quality-check
     runs-on: ubuntu-latest
     strategy:
@@ -42,9 +51,9 @@ jobs:
 
       - name: Install dependencies
         run: npm install --prefix ${{ matrix.service }}
-
       - name: Run Tests
         run: npm test --prefix ${{ matrix.service }}
+      
         env:
           NODE_ENV: test
           DATABASE_URL: dummy
@@ -53,16 +62,6 @@ jobs:
           DB_PORT: dummy
           DB_HOST: localhost
           DB_NAME: dummy
-
-        env:
-          NODE_ENV: test
-          DATABASE_URL: dummy
-          DB_USERNAME: dummy
-          DB_PASS: dummy
-          DB_PORT: dummy
-          DB_HOST: localhost
-          DB_NAME: dummy
-
 
 
   container-build:
