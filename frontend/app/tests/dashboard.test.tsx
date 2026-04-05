@@ -53,10 +53,10 @@ describe("Dashboard Page, Rendering", () => {
     expect(await screen.findByText(/netflix/i)).toBeInTheDocument();
 
     expect(
-      screen.getByRole("button", { name: /ADD EXPENSE/i }),
+      screen.getByRole("button", { name: /\+ ADD EXPENSE/i }),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole("button", { name: /VIEW SUBSCRIPTIONS/i }),
+      screen.getByRole("button", { name: /^SUBSCRIPTIONS$/i }),
     ).toBeInTheDocument();
   });
 });
