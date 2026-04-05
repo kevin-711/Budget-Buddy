@@ -4,6 +4,7 @@ import app from "../src/app";
 import { User, ProfileType } from "../src/models/Users";
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
+import { JWT_SECRET } from "../src/config";
 
 describe("Auth Endpoints", () => {
   beforeEach(() => {
@@ -123,7 +124,7 @@ describe("Auth Endpoints", () => {
     it("should return user details if authenticated", async () => {
       const mockToken = jwt.sign(
         { email: "test@example.com", profileType: ProfileType.Student },
-        process.env.JWT_SECRET || "default_secret",
+        JWT_SECRET,
       );
 
       vi.spyOn(User, "findOne").mockResolvedValue({
@@ -163,7 +164,7 @@ describe("Auth Endpoints", () => {
   describe("PUT /api/user/profile-type", () => {
     const mockToken = jwt.sign(
       { email: "test@example.com", profileType: ProfileType.Student },
-      process.env.JWT_SECRET || "default_secret",
+      JWT_SECRET,
     );
 
     it("should update profile type successfully", async () => {
