@@ -32,7 +32,7 @@ Expense.init(
       type: DataTypes.INTEGER,
       allowNull: true,
       references: { model: Subscription, key: "id" },
-      onDelete: 'SET NULL',
+      onDelete: "SET NULL",
       validate: {
         isValidForCategory(this: Expense, value: string | null) {
           const category = this.getDataValue("category") as string;
@@ -47,6 +47,7 @@ Expense.init(
   {
     sequelize,
     modelName: "expense",
+    tableName: "expenses",
   },
 );
 
@@ -70,7 +71,7 @@ Expense.addHook("afterCreate", async (expense: Expense, options) => {
         spent: newSpent,
         exceeded: isExceeded,
       },
-      { transaction: options.transaction }
+      { transaction: options.transaction },
     );
   }
 });
@@ -97,7 +98,7 @@ Expense.addHook("afterDestroy", async (expense: Expense, options) => {
         spent: newSpent,
         exceeded: isExceeded,
       },
-      { transaction: options.transaction }
+      { transaction: options.transaction },
     );
   }
 });
@@ -105,8 +106,6 @@ Expense.addHook("afterDestroy", async (expense: Expense, options) => {
 Expense.addHook("afterUpdate", async (expense: Expense, options) => {
   const amountChanged = expense.changed("amount");
   const categoryChanged = expense.changed("category");
-  const nameChanged = expense.changed("name");
-  const dateChanged = expense.changed("date");
 
   if (!amountChanged && !categoryChanged) {
     return;
@@ -119,7 +118,8 @@ Expense.addHook("afterUpdate", async (expense: Expense, options) => {
 
   const oldCategory = (expense.previous("category") as string) ?? newCategory;
   const oldAmountRaw = expense.previous("amount");
-  const oldAmount = oldAmountRaw == null ? newAmount : parseFloat(oldAmountRaw.toString());
+  const oldAmount =
+    oldAmountRaw == null ? newAmount : parseFloat(oldAmountRaw.toString());
 
   const findBudget = async (category: string) =>
     Budget.findOne({

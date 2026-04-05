@@ -1,9 +1,23 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { Plus, X, CreditCard, TrendingUp, Edit2, ChevronLeft, ChevronRight, Calendar } from "lucide-react";
+import {
+  Plus,
+  X,
+  CreditCard,
+  TrendingUp,
+  Edit2,
+  ChevronLeft,
+  ChevronRight,
+  Calendar,
+} from "lucide-react";
 import { Sub } from "../../../types/types";
-import { getSubscriptions, deleteSubscription, addSubscription, editSubscription } from "@/api/api";
+import {
+  getSubscriptions,
+  deleteSubscription,
+  addSubscription,
+  editSubscription,
+} from "@/api/api";
 import {
   Button,
   Dialog,
@@ -12,10 +26,10 @@ import {
   DialogActions,
 } from "@mui/material";
 import dayjs from "dayjs";
-import utc from 'dayjs/plugin/utc';
+import utc from "dayjs/plugin/utc";
 import Autocomplete from "@mui/material/Autocomplete";
 import TextField from "@mui/material/TextField";
-import { motion, AnimatePresence } from 'motion/react';
+import { motion, AnimatePresence } from "motion/react";
 dayjs.extend(utc);
 
 export default function Subscription() {
@@ -61,7 +75,9 @@ export default function Subscription() {
   const [billingCycle, setBillingCycle] = useState("monthly");
   const [mode, setMode] = useState<"add" | "edit">("add");
   const [subId, setSubId] = useState(0);
-  const [renewalOption, setRenewalOption] = useState<"all" | "new" | null>(null);
+  const [renewalOption, setRenewalOption] = useState<"all" | "new" | null>(
+    null,
+  );
 
   const handleOpen = (openMode: "add" | "edit", sub?: Sub) => () => {
     setMode(openMode);
@@ -83,20 +99,20 @@ export default function Subscription() {
 
   const calculateNextBill = function (cycle: string, dateNext: Date) {
     const nextDate = new Date(dateNext);
-    if (cycle === 'weekly') {
+    if (cycle === "weekly") {
       nextDate.setDate(nextDate.getDate() + 7);
-    } else if (cycle === 'biweekly') {
+    } else if (cycle === "biweekly") {
       nextDate.setDate(nextDate.getDate() + 14);
-    } else if (cycle === 'monthly') {
+    } else if (cycle === "monthly") {
       nextDate.setMonth(nextDate.getMonth() + 1);
-    } else if (cycle === 'quarterly') {
+    } else if (cycle === "quarterly") {
       nextDate.setMonth(nextDate.getMonth() + 3);
-    } else if (cycle === 'yearly') {
+    } else if (cycle === "yearly") {
       nextDate.setFullYear(nextDate.getFullYear() + 1);
     }
 
     return nextDate;
-  }
+  };
 
   const handleCloseMes = async function () {
     setMesDialog(false);
@@ -146,21 +162,18 @@ export default function Subscription() {
         return;
       }
 
-      if (mode === 'add'){
-
+      if (mode === "add") {
         await addSubscription(
           name.trim(),
           Number(amount),
           new Date(date),
           billingCycle,
-          calculateNextBill(billingCycle, new Date(date))
+          calculateNextBill(billingCycle, new Date(date)),
         );
 
         setMessage("Successfully added subscription!");
         setMesDialog(true);
-      }
-
-      else{
+      } else {
         await editSubscription(
           subId,
           name.trim(),
@@ -168,7 +181,7 @@ export default function Subscription() {
           new Date(date),
           billingCycle,
           new Date(date),
-          renewalOption
+          renewalOption,
         );
         setMessage("Successfully edited subscription!");
         setMesDialog(true);
@@ -216,24 +229,26 @@ export default function Subscription() {
             border: "3px solid #000000",
             color: "#000000",
             borderRadius: 0,
-            boxShadow: '8px 8px 0px rgba(0,0,0,1)',
+            boxShadow: "8px 8px 0px rgba(0,0,0,1)",
           },
         }}
       >
-        <DialogContent sx={{ padding: '32px', minWidth: '320px' }}>
-          <DialogContentText sx={{ color: '#000000', fontSize: '16px' }}>{message}</DialogContentText>
+        <DialogContent sx={{ padding: "32px", minWidth: "320px" }}>
+          <DialogContentText sx={{ color: "#000000", fontSize: "16px" }}>
+            {message}
+          </DialogContentText>
         </DialogContent>
-        <DialogActions sx={{ padding: '0 32px 24px 32px' }}>
-          <Button 
+        <DialogActions sx={{ padding: "0 32px 24px 32px" }}>
+          <Button
             onClick={handleCloseMes}
             sx={{
-              backgroundColor: '#000000',
-              color: '#ffffff',
-              padding: '10px 24px',
+              backgroundColor: "#000000",
+              color: "#ffffff",
+              padding: "10px 24px",
               borderRadius: 0,
-              '&:hover': {
-                backgroundColor: '#333333'
-              }
+              "&:hover": {
+                backgroundColor: "#333333",
+              },
             }}
           >
             Close
@@ -250,7 +265,7 @@ export default function Subscription() {
             width: "600px",
             border: "3px solid #000000",
             borderRadius: 0,
-            boxShadow: '12px 12px 0px rgba(0,0,0,1)',
+            boxShadow: "12px 12px 0px rgba(0,0,0,1)",
           },
         }}
       >
@@ -264,31 +279,44 @@ export default function Subscription() {
             </h2>
           </div>
 
-          { mode === "add" && <div className="flex flex-col gap-2">
-            <label className="text-sm text-gray-600 uppercase tracking-wide">Name</label>
-            <Autocomplete
-              freeSolo
-              options={popularSubscriptions}
-              value={name}
-              onInputChange={(_, newValue) => setName(newValue)}
-              renderInput={(params) => (
-                <TextField
-                  {...params}
-                  placeholder="Subscription Name"
-                  variant="outlined"
-                  sx={{
-                    "& .MuiOutlinedInput-root": {
-                      borderRadius: 0,
-                      fontSize: "1.125rem",
-                      "& fieldset": { borderColor: "#000000", borderWidth: '2px' },
-                      "&:hover fieldset": { borderColor: "#000000", borderWidth: '2px' },
-                      "&.Mui-focused fieldset": { borderColor: "#000000", borderWidth: '3px' },
-                    },
-                  }}
-                />
-              )}
-            />
-          </div> }
+          {mode === "add" && (
+            <div className="flex flex-col gap-2">
+              <label className="text-sm text-gray-600 uppercase tracking-wide">
+                Name
+              </label>
+              <Autocomplete
+                freeSolo
+                options={popularSubscriptions}
+                value={name}
+                onInputChange={(_, newValue) => setName(newValue)}
+                renderInput={(params) => (
+                  <TextField
+                    {...params}
+                    placeholder="Subscription Name"
+                    variant="outlined"
+                    sx={{
+                      "& .MuiOutlinedInput-root": {
+                        borderRadius: 0,
+                        fontSize: "1.125rem",
+                        "& fieldset": {
+                          borderColor: "#000000",
+                          borderWidth: "2px",
+                        },
+                        "&:hover fieldset": {
+                          borderColor: "#000000",
+                          borderWidth: "2px",
+                        },
+                        "&.Mui-focused fieldset": {
+                          borderColor: "#000000",
+                          borderWidth: "3px",
+                        },
+                      },
+                    }}
+                  />
+                )}
+              />
+            </div>
+          )}
 
           <div className="flex flex-col gap-2">
             <label className="text-sm text-gray-600 uppercase tracking-wide">
@@ -315,9 +343,15 @@ export default function Subscription() {
                 "& .MuiOutlinedInput-root": {
                   borderRadius: 0,
                   fontSize: "1.125rem",
-                  "& fieldset": { borderColor: "#000000", borderWidth: '2px' },
-                  "&:hover fieldset": { borderColor: "#000000", borderWidth: '2px' },
-                  "&.Mui-focused fieldset": { borderColor: "#000000", borderWidth: '3px' },
+                  "& fieldset": { borderColor: "#000000", borderWidth: "2px" },
+                  "&:hover fieldset": {
+                    borderColor: "#000000",
+                    borderWidth: "2px",
+                  },
+                  "&.Mui-focused fieldset": {
+                    borderColor: "#000000",
+                    borderWidth: "3px",
+                  },
                 },
               }}
             >
@@ -342,24 +376,34 @@ export default function Subscription() {
           </div>
           {mode === "edit" && (
             <div className="space-y-3 pt-4 border-t-2 border-gray-300">
-              <p className="text-sm uppercase tracking-wide text-gray-700">Update Preference:</p>
+              <p className="text-sm uppercase tracking-wide text-gray-700">
+                Update Preference:
+              </p>
               <label className="flex items-center space-x-3 cursor-pointer group">
-                <input 
-                  type="checkbox" 
+                <input
+                  type="checkbox"
                   className="w-5 h-5 border-2 border-black accent-black cursor-pointer"
                   checked={renewalOption === "all"}
-                  onChange={() => setRenewalOption(renewalOption === "all" ? "new" : "all")}
+                  onChange={() =>
+                    setRenewalOption(renewalOption === "all" ? "new" : "all")
+                  }
                 />
-                <span className="text-black group-hover:translate-x-1 transition-transform">Apply to all renewals</span>
+                <span className="text-black group-hover:translate-x-1 transition-transform">
+                  Apply to all renewals
+                </span>
               </label>
               <label className="flex items-center space-x-3 cursor-pointer group">
-                <input 
-                  type="checkbox" 
+                <input
+                  type="checkbox"
                   className="w-5 h-5 border-2 border-black accent-black cursor-pointer"
                   checked={renewalOption === "new"}
-                  onChange={() => setRenewalOption(renewalOption === "new" ? "all" : "new")}
+                  onChange={() =>
+                    setRenewalOption(renewalOption === "new" ? "all" : "new")
+                  }
                 />
-                <span className="text-black group-hover:translate-x-1 transition-transform">Apply to new renewals only</span>
+                <span className="text-black group-hover:translate-x-1 transition-transform">
+                  Apply to new renewals only
+                </span>
               </label>
             </div>
           )}
@@ -375,12 +419,12 @@ export default function Subscription() {
               color: "#000000",
               fontWeight: "bold",
               py: 1.5,
-              fontSize: '14px',
-              letterSpacing: '0.05em',
+              fontSize: "14px",
+              letterSpacing: "0.05em",
               "&:hover": {
                 backgroundColor: "#f5f5f5",
                 border: "2px solid #000000",
-                boxShadow: '4px 4px 0px rgba(0,0,0,1)',
+                boxShadow: "4px 4px 0px rgba(0,0,0,1)",
               },
             }}
             variant="outlined"
@@ -398,11 +442,11 @@ export default function Subscription() {
               color: "#ffffff",
               fontWeight: "bold",
               py: 1.5,
-              fontSize: '14px',
-              letterSpacing: '0.05em',
-              "&:hover": { 
+              fontSize: "14px",
+              letterSpacing: "0.05em",
+              "&:hover": {
                 backgroundColor: "#333333",
-                boxShadow: '4px 4px 0px rgba(0,0,0,0.5)',
+                boxShadow: "4px 4px 0px rgba(0,0,0,0.5)",
               },
             }}
             variant="contained"
@@ -428,14 +472,18 @@ export default function Subscription() {
                   <div className="w-12 h-12 bg-white flex items-center justify-center">
                     <CreditCard className="w-6 h-6 text-black" />
                   </div>
-                  <h1 className="text-3xl tracking-tight">Your Subscriptions</h1>
+                  <h1 className="text-3xl tracking-tight">
+                    Your Subscriptions
+                  </h1>
                 </div>
                 <button
                   className="flex items-center gap-2 bg-white text-black cursor-pointer px-6 py-3 hover:bg-gray-200 transition-all border-2 border-white hover:shadow-[4px_4px_0px_rgba(255,255,255,0.3)] active:translate-x-1 active:translate-y-1 active:shadow-none"
                   onClick={handleOpen("add")}
                 >
                   <Plus className="w-5 h-5" />
-                  <span className="uppercase tracking-wide text-sm">Add Subscription</span>
+                  <span className="uppercase tracking-wide text-sm">
+                    Add Subscription
+                  </span>
                 </button>
               </div>
 
@@ -478,7 +526,7 @@ export default function Subscription() {
                       Annual Cost
                     </div>
                     <div className="text-5xl text-black group-hover:scale-105 transition-transform">
-                      ${( (totalMonthly || 0) * 12).toFixed(2)}
+                      ${((totalMonthly || 0) * 12).toFixed(2)}
                     </div>
                   </motion.div>
                 </div>
@@ -518,8 +566,12 @@ export default function Subscription() {
                                 </div>
                                 <div className="text-sm text-gray-500 flex items-center gap-2 mt-1">
                                   <Calendar className="w-4 h-4" />
-                                  <span className="uppercase tracking-wide text-xs">Next billing: {" "}
-                                  {dayjs.utc(subscription.nextRenewalDate).format("MMM DD, YYYY")}</span>
+                                  <span className="uppercase tracking-wide text-xs">
+                                    Next billing:{" "}
+                                    {dayjs
+                                      .utc(subscription.nextRenewalDate)
+                                      .format("MMM DD, YYYY")}
+                                  </span>
                                 </div>
                               </div>
                             </div>
@@ -530,12 +582,14 @@ export default function Subscription() {
                               ${subscription.amount.toFixed(2)}
                             </div>
                             <button
+                              data-testid={`edit-sub-${subscription.id}`}
                               className="border-2 border-gray-300 hover:border-black p-3 cursor-pointer hover:bg-black hover:text-white transition-all group/btn"
                               onClick={handleOpen("edit", subscription)}
                             >
                               <Edit2 className="w-5 h-5" />
                             </button>
                             <button
+                              data-testid={`delete-sub-${subscription.id}`}
                               className="border-2 border-gray-300 hover:border-black p-3 cursor-pointer hover:bg-black transition-all group/btn"
                               onClick={() => handleDelete(subscription.id)}
                             >
@@ -563,7 +617,8 @@ export default function Subscription() {
                     </button>
 
                     <div className="px-6 py-3 bg-black text-white text-sm uppercase tracking-wider">
-                      Page {page} / {Math.max(1, Math.ceil(totalCount / pageSize))}
+                      Page {page} /{" "}
+                      {Math.max(1, Math.ceil(totalCount / pageSize))}
                     </div>
 
                     <button

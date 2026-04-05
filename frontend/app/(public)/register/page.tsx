@@ -63,6 +63,7 @@ export default function Register() {
   return (
     <>
       <Stack
+        data-testid="register-page"
         justifyContent="center"
         alignItems="center"
         sx={{ height: "100vh", textAlign: "center" }}

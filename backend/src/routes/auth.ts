@@ -153,7 +153,7 @@ router.get("/signout/", async (req: Request, res: Response) => {
     res.setHeader("Set-Cookie", [clearAccess, clearRefresh]);
 
     return res.status(200).json({ success: true });
-  } catch (error) {
+  } catch {
     return res.status(500).json({ error: "Signout failed" });
   }
 });

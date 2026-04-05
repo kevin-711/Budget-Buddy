@@ -13,7 +13,6 @@ router.post(
     try {
       const authReq = req as AuthRequest;
       const userEmail = authReq.user?.email;
-      `1`;
       const { category, budget } = req.body;
 
       if (!category || !budget) {

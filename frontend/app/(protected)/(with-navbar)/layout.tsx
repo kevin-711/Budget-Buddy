@@ -24,9 +24,9 @@ export default function ProtectedLayout({
   if (!username) return null;
 
   return (
-    <>
+    <main>
       <Navbar username={username} />
       {children}
-    </>
+    </main>
   );
 }

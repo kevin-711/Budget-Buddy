@@ -4,10 +4,11 @@
   "types": "module",
   "scripts": {
     "dev": "nodemon --exec ts-node src/server.ts",
-    "prod": "ts-node --files src/erver.ts",
+    "prod": "ts-node --files src/server.ts",
     "build": "tsc",
     "test": "vitest",
-    "test:coverage": "vitest run --coverage"
+    "test:coverage": "vitest run --coverage",
+    "lint": "eslint . --fix"
   },
   "author": "",
   "license": "ISC",
@@ -31,6 +32,7 @@
     "sqlite3": "^5.1.7"
   },
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
     "@types/bcrypt": "^6.0.0",
     "@types/cookie": "^0.6.0",
     "@types/cookie-parser": "^1.4.10",
@@ -45,9 +47,11 @@
     "@vitest/coverage-v8": "^4.1.0",
     "express": "^5.1.0",
     "nodemon": "^3.1.10",
+    "sequelize-cli": "^6.6.5",
     "supertest": "^7.2.2",
     "ts-node": "^10.9.2",
     "typescript": "^5.9.3",
+    "typescript-eslint": "^8.58.0",
     "vitest": "^4.1.0"
   }
 }
