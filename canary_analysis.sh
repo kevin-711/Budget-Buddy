@@ -1,10 +1,7 @@
 #!/bin/bash
 
-cd "$(dirname "$0")/.."
-PROJECT_ROOT=$(pwd)
-
-NGINX_CONF="$PROJECT_ROOT/nginx/nginx.conf"
-COMPOSE_FILE="$PROJECT_ROOT/docker-compose.yml"
+NGINX_CONF="/home/ubuntu/term-group-project-c01w26-project-kungfupandas/nginx/nginx.conf"
+COMPOSE_FILE="/home/ubuntu/term-group-project-c01w26-project-kungfupandas/docker-compose.yml"
 CANARY_CONTAINER="budget_canary_backend"
 CANARY_URL="http://localhost:4001"
 HEALTH_ENDPOINT="/api/"
@@ -12,7 +9,7 @@ TEST_LOG_DURATION=60
 
 promote() {
     echo "Promoting to Stable..."
-    docker compose -f "$COMPOSE_FILE" up -d --build backend_stable
+    docker compose -f "$COMPOSE_FILE" up -d backend_stable
     sed -i -E 's/10%[[:space:]]+backend_canary;/1%      backend_canary;/' "$NGINX_CONF"
     docker kill -s HUP budget_proxy
     echo "Successfully promoted deployment!"
@@ -38,7 +35,7 @@ if [ "$STATE" != "true" ]; then
 fi
 
 # Shift traffic to 10% for the soak period
-echo "📡 Shifting 10% traffic to Canary..."
+echo "Shifting 10% traffic to Canary..."
 sed -i -E 's/1%[[:space:]]+backend_canary;/10%     backend_canary;/' "$NGINX_CONF"
 docker kill -s HUP budget_proxy
 
