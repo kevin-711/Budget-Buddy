@@ -21,6 +21,6 @@ jobs:
           script: |
             cd ${{ secrets.DOCKER_COMPOSE_PATH }}
             git pull origin develop
-            docker compose up -d --build budget_frontend backend_canary
-            chmod +x ./scripts/canary_analysis.sh
-            ./scripts/canary_analysis.sh
+            docker compose up -d --build frontend backend_canary
+            chmod +x ./canary_analysis.sh
+            ./canary_analysis.sh
