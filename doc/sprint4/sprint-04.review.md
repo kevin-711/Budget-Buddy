@@ -70,11 +70,3 @@ This sprint was our **final project increment**. We aimed to ship:
 * **Slice “complex” epics earlier:** break OSAP, shared profiles, and anomaly detection into smaller vertical stories so burndown and demos stay honest week to week.  
 * **Communicate blockers the same day:** if someone is waiting on an API or merge, post it in standup *and* tag the owner in Slack so idle time stays short.  
 * **Treat integration and testing as first-class tasks in Jira** so they are estimated and visible, not assumed to happen “for free” at the end.
-
----
-
-## Final demo notes
-
-* **Features demonstrated:** *[List at least two, e.g. shared group dashboard + OSAP view; or CI green build + anomaly alert.]*  
-* **Attendance:** *[Confirm full team present.]*  
-* **Repository:** *[Branch/commit or tag used for demo.]*  
