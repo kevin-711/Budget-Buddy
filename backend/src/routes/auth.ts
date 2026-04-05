@@ -85,8 +85,16 @@ router.post(
       res.setHeader("Set-Cookie", cookies);
       return res.status(201).json({ email });
     } catch (error: any) {
-      console.error("Signup Error:", error);
-      return res.status(500).json({ error: "Internal Server Error during signup" });
+      console.error(error);
+      if (
+        error.name === "SequelizeValidationError" ||
+        error.name === "SequelizeUniqueConstraintError"
+      ) {
+        return res.status(400).json({ error: error.errors[0].message });
+      }
+      return res
+        .status(500)
+        .json({ error: "Internal Server Error during signup" });
     }
   }
 );
@@ -120,8 +128,15 @@ router.post(
       const { email, password } = req.body;
       const user = await User.findOne({ where: { email } });
 
-      if (!user || !(await compare(password, user.passwordHash))) {
-        return res.status(401).json({ error: "Invalid email or password" });
+      if (!user) {
+        return res
+          .status(401)
+          .json({ error: "An account with this email does not exist" });
+      }
+
+      const isValid = await compare(password, user.passwordHash);
+      if (!isValid) {
+        return res.status(401).json({ error: "Password is incorrect" });
       }
 
       const { refreshToken, cookies } = generateAuthCookies(user.email, user.profileType);
@@ -159,39 +174,72 @@ router.post(
   }
 );
 
-// GET /api/signout/
+// Route: GET /api/signout/
 router.get("/signout/", async (req: Request, res: Response) => {
-  const authReq = req as AuthRequest;
-  const email = authReq.user?.email;
+  try {
+    const authReq = req as AuthRequest;
+    const email = authReq.user?.email;
 
-  if (email) await User.update({ refreshToken: null }, { where: { email } });
+    if (email) {
+      await User.update({ refreshToken: null }, { where: { email } });
+    }
 
-  res.setHeader("Set-Cookie", [
-    serialize("token", "", { path: "/", maxAge: -1 }),
-    serialize("refresh_token", "", { path: "/api/refresh", maxAge: -1 })
-  ]);
+    const clearAccess = serialize("token", "", { path: "/", maxAge: -1 });
+    const clearRefresh = serialize("refresh_token", "", {
+      path: "/api/refresh",
+      maxAge: -1,
+    });
 
-  return res.status(200).json({ success: true });
+    res.setHeader("Set-Cookie", [clearAccess, clearRefresh]);
+
+    return res.status(200).json({ success: true });
+  } catch (error) {
+    return res.status(500).json({ error: "Signout failed" });
+  }
 });
 
-// POST /api/refresh/
+// Route: POST /api/refresh/
 router.post("/refresh", async (req: Request, res: Response) => {
   try {
     const refreshToken = req.cookies?.refresh_token;
-    if (!refreshToken) return res.status(401).json({ error: "No refresh token" });
 
-    const decoded = jwt.verify(refreshToken, REFRESH_SECRET) as { email: string };
-    const user = await User.findOne({ where: { email: decoded.email, refreshToken } });
+    if (!refreshToken) {
+      return res.status(401).json({ error: "No refresh token provided" });
+    }
 
-    if (!user) return res.status(403).json({ error: "Invalid refresh token" });
+    const decoded = jwt.verify(refreshToken, REFRESH_SECRET) as {
+      email: string;
+    };
 
-    const { refreshToken: newRefresh, cookies } = generateAuthCookies(user.email, user.profileType);
+    const user = await User.findOne({
+      where: {
+        email: decoded.email,
+        refreshToken: refreshToken,
+      },
+    });
+
+    if (!user) {
+      return res
+        .status(403)
+        .json({ error: "Invalid or revoked refresh token" });
+    }
+
+    const { refreshToken: newRefresh, cookies } = generateAuthCookies(
+      user.email,
+      user.profileType,
+    );
+
     await user.update({ refreshToken: newRefresh });
 
     res.setHeader("Set-Cookie", cookies);
+
     return res.status(200).json({ success: true });
   } catch (error) {
-    return res.status(403).json({ error: "Session expired" });
+    console.error("Refresh Error:", error);
+
+    return res
+      .status(403)
+      .json({ error: "Session expired, please log in again" });
   }
 });
 
@@ -208,5 +256,40 @@ router.get("/user", isAuthenticated, async (req: Request, res: Response) => {
       isVerified: user.isVerified, 
     });
 });
+
+// Route: PUT /api/user/profile-type
+router.put(
+  "/user/profile-type",
+  isAuthenticated as any,
+  async (req: Request, res: Response) => {
+    try {
+      const authReq = req as AuthRequest;
+      const email = authReq.user?.email;
+
+      const profileType = req.body.profileType;
+      if (!profileType) {
+        return res.status(400).json({ error: "profileType is required" });
+      }
+
+      if (!Object.values(ProfileType).includes(profileType)) {
+        return res.status(400).json({ error: `Invalid profile type` });
+      }
+
+      const user = await User.findOne({ where: { email } });
+      if (!user) return res.status(404).json({ error: "User not found" });
+
+      user.profileType = profileType as ProfileType;
+      await user.save();
+
+      return res.json({
+        success: true,
+        profileType: user.profileType,
+      });
+    } catch (e) {
+      console.error(e);
+      return res.status(500).json({ error: "Internal Server Error" });
+    }
+  },
+);
 
 export default router;

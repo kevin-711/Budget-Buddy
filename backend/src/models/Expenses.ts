@@ -65,7 +65,7 @@ Expense.init(
       references: { model: Subscription, key: "id" },
       onDelete: "SET NULL",
       validate: {
-        isValidForCategory(this: Expense, value: number | null) {
+        isValidForCategory(this: Expense, value: string | null) {
           const category = this.getDataValue("category") as string;
           if (category !== "Subscription" && value) {
             throw new Error("Only subscriptions can have a subId.");

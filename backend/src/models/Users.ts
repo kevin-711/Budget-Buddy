@@ -13,6 +13,7 @@ export class User extends Model {
   declare passwordHash: string;
   declare profileType: ProfileType;
   declare refreshToken: string | null;
+}
 
 User.init(
   {
