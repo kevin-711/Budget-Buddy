@@ -59,13 +59,15 @@ These features enhance usability and provide additional financial clarity.
 - Subscription renewal alerts
 - Stronger **budget and tuition UX** (clear alerts, states, and guidance when limits are approached or exceeded)
 - Personal finance tips & guidance
+- **Advanced filtering and metrics** on spending data (e.g. date range, category) with **anomaly awareness** when spending deviates significantly from the user’s baseline
+- **OSAP / student debt view** for eligible users: track funding vs. tuition-related debt and surface **repayment-oriented guidance** (scenarios based on simplified interest / debt-to-income assumptions)
 
 ### Priority 3: Nice to Have
 These features add long-term value but are not required for the initial release.
 
 - AI-powered advice for saving money or planning major expenses
 - Integration with banks or payment platforms for automated tracking
-- Multi-user support for shared expenses (roommates, family)
+- **Shared profiles & household collaboration:** invite flow, profile groups, unified shared dashboard, and strict **authorization** so data stays isolated between groups (Sprint 4 scope)
 
 ---
 
