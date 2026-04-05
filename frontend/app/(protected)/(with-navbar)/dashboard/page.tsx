@@ -8,7 +8,7 @@ import { getSubscriptions, getExpenses, getBudget, getUser } from "@/api/api";
 import { Expense, Sub, BudgetProps } from "../../../types/types";
 import IncomeCharts from "../../../../components/IncomeCharts";
 import Overview from "./overview/overview";
-import DataInsights from "./dataInsights/DataInsights";
+import DataInsights from "./dataInsights/dataInsights";
 import AnomalyDetetion from "./anomalies/anomalies";
 
 export default function Dashboard() {
