@@ -18,14 +18,21 @@ types.setTypeParser(1082, (val: string | null) => {
   return val === null ? null : new Date(val);
 });
 
-const dbUrl = process.env.DATABASE_URL;
-if (!dbUrl) {
+const isTest = process.env.NODE_ENV === 'test';
+let dbUrl = process.env.DATABASE_URL;
+
+if (!isTest && !dbUrl) {
   throw new Error("DATABASE_URL is not defined in the .env file.");
+}
+
+if (isTest) {
+  dbUrl = 'postgres://test:test@localhost:5432/testdb';
 }
 
 const sequelize = new Sequelize(dbUrl, {
   dialect: 'postgres',
   protocol: 'postgres',
+  logging: false,
   pool: {
     max: 5,
     min: 0,
@@ -41,7 +48,6 @@ sequelize.addHook('afterFind', (results: any) => {
     Object.keys(instance.dataValues).forEach((key) => {
       const value = instance.dataValues[key];
       if (typeof value === 'string' && !isNaN(value as any) && value !== '') {
-        // Only cast if the model actually defines this as a number/decimal
         const type = instance.constructor.rawAttributes[key].type.toString();
         if (type.includes('DECIMAL') || type.includes('NUMERIC') || type.includes('FLOAT')) {
           instance.dataValues[key] = parseFloat(value);
@@ -50,7 +56,6 @@ sequelize.addHook('afterFind', (results: any) => {
     });
   };
 
-  // Apply to single results or arrays of results
   if (Array.isArray(results)) {
     results.forEach(castNumbers);
   } else {
@@ -58,15 +63,17 @@ sequelize.addHook('afterFind', (results: any) => {
   }
 });
 
-const testConnection = async () => {
+export const testConnection = async () => {
   try {
     await sequelize.authenticate();
-    console.log('Succesfully established database connection');
+    console.log('Successfully established database connection');
   } catch (error) {
     console.error('Unable to establish database connection:', error);
   }
 };
 
-testConnection();
+if (!isTest) {
+  testConnection();
+}
 
 export default sequelize;

@@ -34,7 +34,7 @@ export const isAuthenticated = (
   next: NextFunction,
 ) => {
   const token = req.cookies?.token;
-
+  
   if (!token) {
     return res.status(401).json({ error: "No authentication token found" });
   }

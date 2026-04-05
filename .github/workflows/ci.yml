@@ -19,11 +19,23 @@ jobs:
           node-version: "20"
           cache: "npm"
           cache-dependency-path: ${{ matrix.service }}/package-lock.json
-          
+
       - name: Install & Lint
         run: |
           npm install --prefix ${{ matrix.service }}
           npm run lint --prefix ${{ matrix.service }}
+      - name: Run Tests
+        run: npm test --prefix ${{ matrix.service }}
+        env:
+          NODE_ENV: test
+          DATABASE_URL: dummy
+          DB_USERNAME: dummy
+          DB_PASS: dummy
+          DB_PORT: dummy
+          DB_HOST: localhost
+          DB_NAME: dummy
+
+
 
   container-build:
     needs: code-quality-check
