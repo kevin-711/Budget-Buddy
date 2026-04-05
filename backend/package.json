@@ -24,7 +24,6 @@
     "fs": "^0.0.1-security",
     "http": "^0.0.1-security",
     "jsonwebtoken": "^9.0.3",
-    "lodash": "^4.17.15",
     "node-cron": "^4.2.1",
     "nodemailer": "^8.0.3",
     "passport": "^0.7.0",
