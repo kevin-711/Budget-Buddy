@@ -48,7 +48,7 @@ describe("Dashboard Page, Rendering", () => {
   it("renders the dashboard page", async () => {
     render(<Dashboard />);
 
-    expect(await screen.findByText("Active Subscriptions")).toBeInTheDocument();
+    expect(await screen.findByText("Subscriptions")).toBeInTheDocument();
     expect(await screen.findByText(/total spent/i)).toBeInTheDocument();
     expect(await screen.findByText(/netflix/i)).toBeInTheDocument();
 
