@@ -209,7 +209,6 @@ router.post("/refresh", async (req: Request, res: Response) => {
     if (!refreshToken) {
       return res.status(401).json({ error: "No refresh token provided" });
     }
-
     const decoded = jwt.verify(refreshToken, REFRESH_SECRET) as {
       email: string;
     };
