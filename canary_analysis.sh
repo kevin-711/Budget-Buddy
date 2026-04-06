@@ -53,6 +53,7 @@ if [ "$HTTP_STATUS" != "200" ]; then
 fi
 
 #Smoke Test
+echo "Running login smoke test..."
 LOGIN=$(curl -i -s -X POST http://localhost:4001/api/signin/ \
   -H "Content-Type: application/json" \
   -d '{"email":"test@example.com","password":"testpassword"}')
