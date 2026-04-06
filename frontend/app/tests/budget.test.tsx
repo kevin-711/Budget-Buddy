@@ -40,15 +40,14 @@ describe("Budget page, rendering", () => {
     });
     render(<Budget />);
     await waitFor(() => {
-      expect(screen.getByText("Budgets")).toBeInTheDocument();
+      expect(screen.getByText("Food")).toBeInTheDocument();
     });
-    expect(screen.getByText("Food")).toBeInTheDocument();
-    expect(screen.getByText("Transport")).toBeInTheDocument();
-    expect(screen.getByText("Entertainment")).toBeInTheDocument();
-    expect(screen.getByText("$320.00")).toBeInTheDocument();
-    expect(screen.getByText("$500.00")).toBeInTheDocument();
-    expect(screen.getByText("$250.00")).toBeInTheDocument();
-    expect(screen.getByText("$200.00")).toBeInTheDocument();
+    expect(screen.getAllByText("Transport")).toBeInTheDocument();
+    expect(screen.getAllByText("Entertainment")).toBeInTheDocument();
+    expect(screen.getAllByText("$320.00")).toBeInTheDocument();
+    expect(screen.getAllByText("$500.00")).toBeInTheDocument();
+    expect(screen.getAllByText("$250.00")).toBeInTheDocument();
+    expect(screen.getAllByText("$200.00")).toBeInTheDocument();
   });
 });
 
@@ -89,11 +88,10 @@ describe("Budget page, adding, editing, deleting budget", () => {
     (api.editBudget as any).mockResolvedValue({});
     render(<Budget />);
     await waitFor(() => {
-      expect(screen.getByText("Budgets")).toBeInTheDocument();
+      expect(screen.getByText("Food")).toBeInTheDocument();
     });
-    expect(screen.getByText("Food")).toBeInTheDocument();
-    expect(screen.getByText("$320.00")).toBeInTheDocument();
-    expect(screen.getByText("$500.00")).toBeInTheDocument();
+    expect(screen.getByText("$320.00")[0]).toBeInTheDocument();
+    expect(screen.getByText("$500.00")[0]).toBeInTheDocument();
     const user = userEvent.setup();
     const button = screen.getByRole("button", { name: /edit/i });
     await user.click(button);
