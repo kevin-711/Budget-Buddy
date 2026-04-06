@@ -6,7 +6,11 @@ async function send(
   data?: unknown,
   isRetry = false,
 ) {
-  const res = await fetch(`${url}`, {
+  const baseUrl = process.env.NEXT_PUBLIC_BACKEND || "http://localhost:4000";
+  
+  const fullUrl = url.startsWith("http") ? url : `${baseUrl}${url}`;
+
+  const res = await fetch(fullUrl, {
     method,
     headers: {
       "Content-Type": "application/json",
@@ -21,11 +25,10 @@ async function send(
     json = await res.json();
   } catch {}
 
-  // Token refresh if necessary
   if (res.status === 401 && !isRetry) {
     try {
       const refreshRes = await fetch(
-        `/api/refresh`,
+        `${baseUrl}/api/refresh`,
         {
           method: "POST",
           credentials: "include",
