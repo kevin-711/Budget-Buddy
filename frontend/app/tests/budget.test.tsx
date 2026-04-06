@@ -20,7 +20,7 @@ describe("Budget page, rendering", () => {
   it("renders budget page", async () => {
     render(<Budget />);
     await waitFor(() => {
-      expect(screen.getByText("Budget Overview")).toBeInTheDocument();
+      expect(screen.getByText("Budgets")).toBeInTheDocument();
     });
     expect(screen.getByText("Total Budget")).toBeInTheDocument();
     expect(
@@ -40,7 +40,7 @@ describe("Budget page, rendering", () => {
     });
     render(<Budget />);
     await waitFor(() => {
-      expect(screen.getByText("Budget Overview")).toBeInTheDocument();
+      expect(screen.getByText("Budgets")).toBeInTheDocument();
     });
     expect(screen.getByText("Food")).toBeInTheDocument();
     expect(screen.getByText("Transport")).toBeInTheDocument();
@@ -57,7 +57,7 @@ describe("Budget page, adding, editing, deleting budget", () => {
     });
     render(<Budget />);
     await waitFor(() => {
-      expect(screen.getByText("Budget Overview")).toBeInTheDocument();
+      expect(screen.getByText("Budgets")).toBeInTheDocument();
     });
     expect(
       screen.queryByRole("button", { name: /edit/i }),
@@ -87,7 +87,7 @@ describe("Budget page, adding, editing, deleting budget", () => {
     (api.editBudget as any).mockResolvedValue({});
     render(<Budget />);
     await waitFor(() => {
-      expect(screen.getByText("Budget Overview")).toBeInTheDocument();
+      expect(screen.getByText("Budgets")).toBeInTheDocument();
     });
     expect(screen.getByText("Food")).toBeInTheDocument();
     expect(screen.getByText("$320.00 of $500.00")).toBeInTheDocument();
