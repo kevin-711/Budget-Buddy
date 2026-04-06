@@ -24,10 +24,10 @@ describe("Budget page, rendering", () => {
     });
     expect(screen.getByText("Total Budget")).toBeInTheDocument();
     expect(
-      screen.getByRole("button", { name: /add budget/i }),
+      screen.getByRole("button", { name: /new budget/i }),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole("button", { name: /add expense/i }),
+      screen.getByRole("button", { name: /log an expense/i }),
     ).toBeInTheDocument();
   });
   it("add some budgets and shows on overview", async () => {
@@ -45,8 +45,10 @@ describe("Budget page, rendering", () => {
     expect(screen.getByText("Food")).toBeInTheDocument();
     expect(screen.getByText("Transport")).toBeInTheDocument();
     expect(screen.getByText("Entertainment")).toBeInTheDocument();
-    expect(screen.getByText("$320.00 of $500.00")).toBeInTheDocument();
-    expect(screen.getByText("$250.00 of $200.00")).toBeInTheDocument();
+    expect(screen.getByText("$320.00")).toBeInTheDocument();
+    expect(screen.getByText("$500.00")).toBeInTheDocument();
+    expect(screen.getByText("$250.00")).toBeInTheDocument();
+    expect(screen.getByText("$200.00")).toBeInTheDocument();
   });
 });
 
@@ -64,9 +66,9 @@ describe("Budget page, adding, editing, deleting budget", () => {
     ).not.toBeInTheDocument();
     const user = userEvent.setup();
     expect(
-      screen.getByRole("button", { name: /add budget/i }),
+      screen.getByRole("button", { name: /new budget/i }),
     ).toBeInTheDocument();
-    const button = screen.getByRole("button", { name: /add budget/i });
+    const button = screen.getByRole("button", { name: /new budget/i });
     await user.click(button);
     const dialog = await screen.findByRole("dialog");
     const categorySelect = within(dialog).getByRole("combobox");
@@ -90,7 +92,8 @@ describe("Budget page, adding, editing, deleting budget", () => {
       expect(screen.getByText("Budgets")).toBeInTheDocument();
     });
     expect(screen.getByText("Food")).toBeInTheDocument();
-    expect(screen.getByText("$320.00 of $500.00")).toBeInTheDocument();
+    expect(screen.getByText("$320.00")).toBeInTheDocument();
+    expect(screen.getByText("$500.00")).toBeInTheDocument();
     const user = userEvent.setup();
     const button = screen.getByRole("button", { name: /edit/i });
     await user.click(button);

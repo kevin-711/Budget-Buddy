@@ -277,7 +277,7 @@ export default function Budget() {
           }}
         >
           <Target className="w-8 h-8" />
-          {mode === "add" ? "Set Budget" : "Adjust Budget"}
+          {mode === "add" ? "Set Budget" : "Edit Budget"}
         </DialogTitle>
         <form onSubmit={handleSubmit}>
           <DialogContent sx={{ display: "flex", flexDirection: "column", gap: 3, p: 4, mt: 2 }}>
