@@ -43,13 +43,24 @@ docker kill -s HUP budget_proxy
 echo "Waiting $TEST_LOG_DURATION seconds for soak..."
 sleep $TEST_LOG_DURATION
 
-# Check API endpoint
+# Check Health endpoint
 echo "Checking API endpoint: $CANARY_URL$HEALTH_ENDPOINT"
 HTTP_STATUS=$(curl -s -o /dev/null -w "%{http_code}" "$CANARY_URL$HEALTH_ENDPOINT")
 
 if [ "$HTTP_STATUS" != "200" ]; then
     echo "API test failed with status $HTTP_STATUS."
     reject
+fi
+
+#Smoke Test
+LOGIN=$(curl -i -s -X POST http://localhost:4001/api/signin/ \
+  -H "Content-Type: application/json" \
+  -d '{"email":"test@example.com","password":"testpassword"}')
+TOKEN=$(echo "$LOGIN" | grep -i "Set-Cookie" | sed -n 's/.*token=\([^;]*\).*/\1/p')
+curl -H "Cookie: token=$TOKEN" http://localhost:4001/api/user
+if [ $? -ne 0 ]; then
+  echo "Smoke Test Failed!"
+  reject
 fi
 
 # Monitor logs for errors
