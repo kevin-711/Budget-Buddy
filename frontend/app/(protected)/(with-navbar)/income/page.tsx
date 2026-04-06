@@ -3,8 +3,8 @@
 import React, { useState, useEffect } from "react";
 import { getIncome, addIncome, deleteIncome } from "@/api/api";
 import { IncomeProps } from "../../../types/types";
-import { DollarSign, Plus, Calendar, X } from "lucide-react";
-import { motion } from "motion/react";
+import { DollarSign, Plus, Calendar, X, TrendingUp, History } from "lucide-react";
+import { motion } from "framer-motion";
 import {
   Button,
   Dialog,
@@ -12,7 +12,34 @@ import {
   DialogContentText,
   DialogActions,
   Pagination,
+  Typography
 } from "@mui/material";
+import { styled } from "@mui/material/styles";
+
+const Title = styled(Typography)(({ theme }) => ({
+  ...theme.typography.h2,
+}));
+
+const SecondaryButton = styled(Button)({
+  backgroundColor: "#ffffff",
+  color: "#000000",
+  border: "2px solid #000000",
+  borderRadius: "0px",
+  padding: "12px 24px",
+  fontWeight: "bold",
+  flex: 1,
+  boxShadow: "4px 4px 0px rgba(0,0,0,1)",
+  transition: "all 0.1s ease-in-out",
+  "&:hover": {
+    backgroundColor: "#f5f5f5",
+    transform: "translate(2px, 2px)",
+    boxShadow: "2px 2px 0px rgba(0,0,0,1)",
+  },
+  "&:active": {
+    transform: "translate(4px, 4px)",
+    boxShadow: "0px 0px 0px rgba(0,0,0,1)",
+  },
+});
 
 export default function Income() {
   const [incomes, setIncomes] = useState<IncomeProps[]>([]);
@@ -33,10 +60,10 @@ export default function Income() {
 
   const displayCycle = function (cycle: string | undefined) {
     if (cycle) {
-      if (cycle == "weekly") return "Weekly";
-      if (cycle == "biweekly") return "Bi-weekly";
-      if (cycle == "monthly") return "Monthly";
-      if (cycle == "yearly") return "Yearly";
+      if (cycle === "weekly") return "Weekly";
+      if (cycle === "biweekly") return "Bi-weekly";
+      if (cycle === "monthly") return "Monthly";
+      if (cycle === "yearly") return "Yearly";
     }
   };
 
@@ -71,7 +98,6 @@ export default function Income() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
-      // Sending 'once' or similar for non-recurring helps avoid backend validation 'missing' errors
       await addIncome(
         Number(amount),
         name,
@@ -125,58 +151,44 @@ export default function Income() {
         PaperProps={{
           sx: {
             backgroundColor: "#FFFFFF",
-            border: "3px solid #000000",
+            border: "4px solid #000000",
             color: "#000000",
-            borderRadius: 0,
+            borderRadius: "0px",
             boxShadow: "8px 8px 0px rgba(0,0,0,1)",
           },
         }}
       >
-        <DialogContent sx={{ padding: "32px", minWidth: "320px" }}>
-          <DialogContentText sx={{ color: "#000000", fontSize: "16px" }}>
+        <DialogContent sx={{ p: 4 }}>
+          <DialogContentText sx={{ color: "#000", fontWeight: 600, fontSize: "1.1rem" }}>
             {message}
           </DialogContentText>
         </DialogContent>
-        <DialogActions sx={{ padding: "0 32px 24px 32px" }}>
-          <Button
-            onClick={handleCloseMes}
-            sx={{
-              backgroundColor: "#000000",
-              color: "#ffffff",
-              padding: "10px 24px",
-              borderRadius: 0,
-              "&:hover": {
-                backgroundColor: "#333333",
-              },
-            }}
-          >
-            Close
-          </Button>
+        <DialogActions sx={{ p: 3, pt: 0 }}>
+          <SecondaryButton onClick={handleCloseMes}>CLOSE</SecondaryButton>
         </DialogActions>
       </Dialog>
-      <div className="min-h-screen p-6 bg-gray-50">
-        <div className="max-w-4xl mx-auto">
-          {/* Total Income Card - Adjusted to Slate/Black Gradient */}
+
+      <div className="min-h-screen bg-gray-50 font-sans pb-20">
+        <div className="max-w-5xl mx-auto px-6 py-12">
+          
+          {/* Header Section */}
+          <div className="mb-10" >
+            <Title>Income</Title>
+          </div>
+
           <motion.div
-            initial={{ opacity: 0, scale: 0.95 }}
-            animate={{ opacity: 1, scale: 1 }}
-            className="relative overflow-hidden bg-gradient-to-br from-gray-800 via-gray-900 to-black rounded-2xl p-8 mb-8 shadow-2xl"
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="bg-black text-white border-4 border-black p-8 mb-12 shadow-[8px_8px_0px_rgba(200,200,200,1)]"
           >
-            <div className="absolute top-0 right-0 w-64 h-64 bg-white/5 rounded-full -mr-32 -mt-32 blur-3xl"></div>
-            <div className="relative z-10">
-              <div className="flex items-center gap-2 mb-3">
-                <DollarSign className="w-6 h-6 text-gray-400" />
-                <h2 className="text-gray-400 text-lg font-medium">
-                  Total Income
-                </h2>
-              </div>
-              <div className="flex items-baseline gap-2">
-                <h1 className="text-6xl font-light text-white">
-                  $
-                  {Number(totalIncome).toLocaleString(undefined, {
-                    minimumFractionDigits: 2,
-                  })}
-                </h1>
+            <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+              <div>
+                <div className="text-sm text-gray-400 font-bold tracking-widest uppercase mb-2 flex items-center gap-2">
+                  <TrendingUp className="w-4 h-4" /> Total Income
+                </div>
+                <div className="text-6xl font-light tracking-tighter">
+                  ${Number(totalIncome).toLocaleString(undefined, { minimumFractionDigits: 2 })}
+                </div>
               </div>
             </div>
           </motion.div>
@@ -185,21 +197,21 @@ export default function Income() {
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            className="bg-white rounded-2xl shadow-sm p-8 mb-8 border border-gray-200"
+            transition={{ delay: 0.1 }}
+            className="bg-white border-4 border-black p-8 mb-12 shadow-[8px_8px_0px_rgba(0,0,0,1)]"
           >
-            <div className="flex items-center gap-3 mb-6">
-              <div className="p-2 bg-gray-100 rounded-lg">
-                <Plus className="w-5 h-5 text-gray-900" />
-              </div>
-              <h3 className="text-2xl font-semibold text-gray-800">
+            <div className="flex items-center gap-3 mb-8 pb-4 border-b-4 border-black">
+              <Plus className="w-8 h-8 text-black" />
+              <h3 className="text-3xl font-black text-black uppercase tracking-tight">
                 Add Entry
               </h3>
             </div>
-            <form onSubmit={handleSubmit} className="space-y-5">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+
+            <form onSubmit={handleSubmit} className="space-y-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>
-                  <label className="block text-sm font-medium text-gray-600 mb-2">
-                    Amount
+                  <label className="block text-sm font-black text-black uppercase tracking-wider mb-2">
+                    Amount ($)
                   </label>
                   <div className="relative">
                     <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
@@ -209,12 +221,13 @@ export default function Income() {
                       value={amount}
                       onChange={(e) => setAmount(e.target.value)}
                       required
-                      className="w-full pl-10 pr-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-black focus:border-transparent transition-all outline-none"
+                      className="w-full pl-10 pr-4 py-3 bg-white border-2 border-black focus:border-4 focus:ring-0 transition-all outline-none font-bold"
+                      placeholder="0.00"
                     />
                   </div>
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-600 mb-2">
+                  <label className="block text-sm font-black text-black uppercase tracking-wider mb-2">
                     Source Name
                   </label>
                   <input
@@ -222,13 +235,14 @@ export default function Income() {
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     required
-                    className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-black focus:border-transparent transition-all outline-none"
+                    className="w-full px-4 py-3 bg-white border-2 border-black focus:border-4 focus:ring-0 transition-all outline-none font-bold"
+                    placeholder="e.g. Salary, Freelance"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-600 mb-2">
+                <label className="block text-sm font-black text-black uppercase tracking-wider mb-2">
                   Date
                 </label>
                 <div className="relative">
@@ -238,31 +252,31 @@ export default function Income() {
                     value={date}
                     onChange={(e) => setDate(e.target.value)}
                     required
-                    className="w-full pl-10 pr-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-black transition-all outline-none"
+                    className="w-full pl-10 pr-4 py-3 bg-white border-2 border-black focus:border-4 focus:ring-0 transition-all outline-none font-bold"
                   />
                 </div>
               </div>
 
-              <div className="flex items-center justify-between p-4 bg-gray-50 rounded-xl border border-gray-100">
+              <div className="flex flex-col md:flex-row items-start md:items-center justify-between p-4 bg-gray-100 border-2 border-black gap-4">
                 <label className="flex items-center gap-3 cursor-pointer group">
                   <input
                     type="checkbox"
                     checked={isRecurring}
                     onChange={(e) => setIsRecurring(e.target.checked)}
-                    className="w-5 h-5 rounded border-gray-300 text-black focus:ring-black cursor-pointer"
+                    className="w-6 h-6 border-2 border-black text-black focus:ring-black cursor-pointer rounded-none"
                   />
-                  <span className="text-gray-700 font-medium">
+                  <span className="text-black font-black uppercase tracking-wider text-sm">
                     Recurring Income
                   </span>
                 </label>
 
                 {isRecurring && (
                   <motion.select
-                    initial={{ opacity: 0, x: 10 }}
+                    initial={{ opacity: 0, x: -10 }}
                     animate={{ opacity: 1, x: 0 }}
                     value={frequency}
                     onChange={(e) => setFrequency(e.target.value)}
-                    className="px-3 py-1 bg-white border border-gray-200 rounded-lg focus:ring-1 focus:ring-black outline-none text-sm"
+                    className="px-4 py-2 bg-white border-2 border-black font-bold outline-none cursor-pointer hover:bg-gray-50 focus:border-4"
                   >
                     <option value="weekly">Weekly</option>
                     <option value="biweekly">Bi-weekly</option>
@@ -274,63 +288,71 @@ export default function Income() {
 
               <button
                 type="submit"
-                className="w-full bg-black hover:bg-gray-800 text-white py-4 cursor-pointer rounded-xl font-bold shadow-lg transition-all duration-300 transform active:scale-[0.98] flex items-center justify-center gap-2"
+                className="w-full bg-black text-white py-4 font-black uppercase tracking-widest border-2 border-black hover:-translate-y-1 hover:shadow-[4px_4px_0px_rgba(0,0,0,1)] active:translate-y-0 active:shadow-none transition-all"
               >
-                Confirm Income
+                CONFIRM INCOME
               </button>
             </form>
           </motion.div>
 
           {/* History Section */}
           <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            className="bg-white rounded-2xl shadow-sm p-8 border border-gray-200"
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.2 }}
+            className="bg-white border-4 border-black p-8 shadow-[8px_8px_0px_rgba(0,0,0,1)]"
           >
-            <h3 className="text-xl font-bold text-gray-900 mb-6">
-              Recent Transactions
-            </h3>
+            <div className="flex items-center gap-2 mb-8">
+              <History className="w-6 h-6 text-black" />
+              <h3 className="text-2xl font-black text-black uppercase tracking-tight">
+                Recent
+              </h3>
+            </div>
+
             {incomes.length === 0 ? (
-              <div className="text-center py-12 border-2 border-dashed border-gray-100 rounded-2xl">
-                <p className="text-gray-400">No data available</p>
+              <div className="text-center py-16 border-4 border-dashed border-gray-300 bg-gray-50">
+                <p className="text-gray-400 font-black uppercase tracking-widest text-xl">No Records Found</p>
               </div>
             ) : (
               <div className="space-y-4">
                 {incomes.map((inc, index) => (
                   <motion.div
                     key={inc.id}
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
+                    initial={{ opacity: 0, x: -10 }}
+                    animate={{ opacity: 1, x: 0 }}
                     transition={{ delay: index * 0.05 }}
-                    className="flex justify-between items-center p-4 rounded-xl hover:bg-gray-50 border border-transparent hover:border-gray-100 transition-all"
+                    className="flex flex-col md:flex-row justify-between items-start md:items-center p-4 border-2 border-black bg-white hover:-translate-y-1 hover:shadow-[4px_4px_0px_rgba(0,0,0,1)] transition-all gap-4"
                   >
                     <div className="flex items-center gap-4">
                       <div>
-                        <p className="font-semibold text-gray-900">
+                        <p className="font-black text-lg text-black uppercase tracking-tight">
                           {inc.name}
                         </p>
-                        <div className="flex items-center gap-2 text-xs text-gray-500 uppercase tracking-wider">
-                          <span>{new Date(inc.date).toLocaleDateString()}</span>
+                        <div className="flex flex-wrap items-center gap-2 mt-1">
+                          <span className="text-xs font-bold text-gray-500 uppercase tracking-widest">
+                            {new Date(inc.date).toLocaleDateString()}
+                          </span>
                           {inc.isRecurring && (
-                            <span className="bg-gray-100 px-2 py-0.5 rounded text-gray-600 font-bold">
+                            <span className="bg-black text-white px-2 py-0.5 text-xs font-black uppercase tracking-wider">
                               {displayCycle(inc.frequency)}
                             </span>
                           )}
                         </div>
                       </div>
                     </div>
-                    <div className="flex items-center gap-6">
+                    
+                    <div className="flex items-center gap-6 w-full md:w-auto justify-between md:justify-end">
                       <div className="text-right">
-                        <p className="text-xl font-bold text-gray-900">
+                        <p className="text-2xl font-black text-black">
                           +${Number(inc.amount).toFixed(2)}
                         </p>
                       </div>
                       <button
                         onClick={() => handleDelete(inc.id)}
-                        className="p-2 text-gray-300 hover:text-red-500 hover:bg-red-50 cursor-pointer rounded-lg transition-all duration-200"
+                        className="p-2 border-2 border-black bg-white text-gray-400 hover:text-white hover:bg-red-600 hover:border-red-600 transition-colors"
                         aria-label="Delete income"
                       >
-                        <X className="w-5 h-5 text-gray-600 group-hover/btn:text-white" />
+                        <X className="w-5 h-5" />
                       </button>
                     </div>
                   </motion.div>
@@ -338,23 +360,38 @@ export default function Income() {
               </div>
             )}
           </motion.div>
+
+          {/* Pagination */}
           {totalPages > 1 && (
-            <Pagination
-              count={totalPages}
-              page={page}
-              onChange={handlePageChange}
-              shape="rounded"
-              sx={{
-                mt: 4,
-                "& .MuiPaginationItem-root.Mui-selected": {
-                  backgroundColor: "#222d3a",
-                  color: "#fff",
-                  "&:hover": {
-                    backgroundColor: "#1a222c",
+            <div className="flex justify-center mt-12 border-t-4 border-black pt-8">
+              <Pagination
+                count={totalPages}
+                page={page}
+                onChange={handlePageChange}
+                shape="rounded"
+                sx={{
+                  "& .MuiPaginationItem-root": {
+                    color: "#000",
+                    fontWeight: "bold",
+                    border: "2px solid transparent",
+                    borderRadius: "0px",
                   },
-                },
-              }}
-            />
+                  "& .MuiPaginationItem-root:hover": {
+                    backgroundColor: "#f3f4f6",
+                    border: "2px solid #000",
+                  },
+                  "& .MuiPaginationItem-root.Mui-selected": {
+                    backgroundColor: "#000",
+                    color: "#fff",
+                    border: "2px solid #000",
+                    boxShadow: "2px 2px 0px rgba(0,0,0,1)",
+                    "&:hover": {
+                      backgroundColor: "#222",
+                    },
+                  },
+                }}
+              />
+            </div>
           )}
         </div>
       </div>
