@@ -42,12 +42,12 @@ describe("Budget page, rendering", () => {
     await waitFor(() => {
       expect(screen.getByText("Food")).toBeInTheDocument();
     });
-    expect(screen.getAllByText("Transport")).toBeInTheDocument();
-    expect(screen.getAllByText("Entertainment")).toBeInTheDocument();
-    expect(screen.getAllByText("$320.00")).toBeInTheDocument();
-    expect(screen.getAllByText("$500.00")).toBeInTheDocument();
-    expect(screen.getAllByText("$250.00")).toBeInTheDocument();
-    expect(screen.getAllByText("$200.00")).toBeInTheDocument();
+    expect(screen.getAllByText("Transport")[0]).toBeInTheDocument();
+    expect(screen.getAllByText("Entertainment")[0]).toBeInTheDocument();
+    expect(screen.getAllByText("$320.00")[0]).toBeInTheDocument();
+    expect(screen.getAllByText("$500.00")[0]).toBeInTheDocument();
+    expect(screen.getAllByText("$250.00")[0]).toBeInTheDocument();
+    expect(screen.getAllByText("$200.00")[0]).toBeInTheDocument();
   });
 });
 
@@ -90,8 +90,8 @@ describe("Budget page, adding, editing, deleting budget", () => {
     await waitFor(() => {
       expect(screen.getByText("Food")).toBeInTheDocument();
     });
-    expect(screen.getByText("$320.00")[0]).toBeInTheDocument();
-    expect(screen.getByText("$500.00")[0]).toBeInTheDocument();
+    expect(screen.getAllByText("$320.00")[0]).toBeInTheDocument();
+    expect(screen.getAllByText("$500.00")[0]).toBeInTheDocument();
     const user = userEvent.setup();
     const button = screen.getByRole("button", { name: /edit/i });
     await user.click(button);
